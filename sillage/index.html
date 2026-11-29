@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sillage | Colognes &amp; Perfumes</title>
+<meta name="description" content="Designer and Arabian colognes and perfumes for him and her: Dior, Versace, Azzaro, Lattafa, Afnan and more. Order on WhatsApp with delivery across Nigeria.">
+<meta name="theme-color" content="#0f0d0b">
+<meta property="og:title" content="Sillage">
+<meta property="og:description" content="Colognes and perfumes, delivered across Nigeria.">
+<meta property="og:image" content="img/dior-homme-parfum.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f0d0b; --bg-2:#171410; --card:#1d1914; --line:#2f2920;
+    --text:#f3ebdf; --muted:#a59a8a; --gold:#c9a15a; --gold-2:#e2c48a; --amber:#8a5a22;
+    --serif:"Cormorant Garamond",Georgia,serif;
+    --sans:"Jost",system-ui,-apple-system,Segoe UI,sans-serif;
+    --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body.lock{overflow:hidden}
+  img{display:block;max-width:100%}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{background:none;border:0;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1200px,100% - 32px);margin-inline:auto}
+  .eyebrow{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:500}
+  h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.04;letter-spacing:-.01em}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;padding:.95em 1.7em;border-radius:999px;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;transition:.25s ease}
+  .btn-gold{background:var(--gold);color:#1a140c}
+  .btn-gold:hover{background:var(--gold-2)}
+  .btn-line{border:1px solid color-mix(in srgb,var(--text) 40%,transparent)}
+  .btn-line:hover{border-color:var(--gold);color:var(--gold-2)}
+  .btn-wa{background:#1f7a4d;color:#fff}
+  .btn-wa:hover{background:#25915c}
+  .btn svg{width:18px;height:18px;flex:none}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+
+  /* NAV */
+  .nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+  .logo{font-family:var(--serif);font-size:1.7rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500}
+  .logo span{color:var(--gold)}
+  .nav-links{display:flex;gap:28px;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase}
+  .nav-links a{color:var(--muted);transition:.2s}
+  .nav-links a:hover{color:var(--text)}
+  .bag-btn{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line)}
+  .bag-count[hidden]{display:none}
+  .bag-btn:hover{border-color:var(--gold)}
+  .bag-btn svg{width:20px;height:20px}
+  .bag-count{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--gold);color:#1a140c;font-size:.7rem;font-weight:600;display:grid;place-items:center}
+  @media (max-width:760px){.nav-links{display:none}}
+
+  /* HERO */
+  .hero{position:relative;min-height:min(88vh,780px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+  .hero-img{position:absolute;inset:0;z-index:-2}
+  .hero-img img{width:100%;height:100%;object-fit:cover;object-position:62% 40%}
+  .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(15,13,11,.94) 0%,rgba(15,13,11,.7) 42%,rgba(15,13,11,.1) 75%),linear-gradient(0deg,var(--bg) 0%,transparent 30%)}
+  .hero .wrap{padding:120px 0 84px}
+  .hero h1{font-size:clamp(3rem,8vw,6.4rem);max-width:10ch;margin:.25em 0 .3em}
+  .hero h1 em{color:var(--gold-2);font-style:italic}
+  .hero p{max-width:40ch;color:color-mix(in srgb,var(--text) 80%,transparent);font-size:1.05rem}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+  .hero-meta{display:flex;gap:28px;flex-wrap:wrap;margin-top:44px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .hero-meta b{display:block;font-family:var(--serif);font-size:1.6rem;letter-spacing:0;text-transform:none;color:var(--text);font-weight:500}
+  @media (max-width:760px){
+    .hero{min-height:auto}
+    .hero::before{background:linear-gradient(0deg,var(--bg) 8%,rgba(15,13,11,.72) 55%,rgba(15,13,11,.25) 100%)}
+    .hero .wrap{padding:300px 0 56px}
+  }
+
+  /* SECTIONS */
+  section{padding:88px 0}
+  .sec-head{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+  .sec-head h2{font-size:clamp(2.2rem,5vw,3.4rem);margin-top:.2em}
+  .sec-head p{color:var(--muted);max-width:42ch}
+
+  /* COLLECTIONS */
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .tile{position:relative;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;text-align:left;isolation:isolate}
+  .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .8s ease}
+  .tile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(10,8,6,.9),rgba(10,8,6,.05) 60%)}
+  .tile:hover img{transform:scale(1.05)}
+  .tile-body{position:absolute;left:22px;right:22px;bottom:22px}
+  .tile h3{font-size:2.1rem}
+  .tile span{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-2)}
+  @media (max-width:760px){.tiles{grid-template-columns:1fr;}.tile{aspect-ratio:16/11}}
+
+  /* SHOP */
+  #shop{background:var(--bg-2);border-block:1px solid var(--line)}
+  .toolbar{display:flex;flex-direction:column;gap:16px;margin-bottom:30px}
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .tab{padding:12px 18px;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .tab.on{color:var(--text);border-color:var(--gold)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{padding:.5em 1.1em;border-radius:999px;border:1px solid var(--line);font-size:.82rem;color:var(--muted);transition:.2s}
+  .chip:hover{border-color:var(--gold);color:var(--text)}
+  .chip.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+  .search{display:flex;gap:10px}
+  .field{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.65em 1.1em;font-size:.9rem;outline:none;min-width:0}
+  .field:focus{border-color:var(--gold)}
+  .search .field{width:220px}
+  @media (max-width:560px){.search{width:100%}.search .field{flex:1;width:auto}}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+  @media (max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:12px}}
+  .card{text-align:left;display:flex;flex-direction:column;gap:12px;cursor:pointer}
+  .card-img{position:relative;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;background:var(--card)}
+  .card-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease}
+  .card:hover .card-img img{transform:scale(1.05)}
+  .badge{position:absolute;top:10px;left:10px;padding:.3em .8em;border-radius:999px;background:rgba(15,13,11,.78);backdrop-filter:blur(6px);color:var(--gold-2);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+  .card-brand{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+  .card h3{font-size:1.3rem;line-height:1.15;margin-top:2px}
+  .card-foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.9rem}
+  .card-foot small{color:var(--muted);font-size:.78rem}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0}
+
+  /* EDITORIAL */
+  .story{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .story-imgs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .story-imgs img{border-radius:var(--r);aspect-ratio:3/4;object-fit:cover;width:100%}
+  .story-imgs img:last-child{margin-top:56px}
+  .story h2{font-size:clamp(2.2rem,5vw,3.4rem);margin:.25em 0 .5em}
+  .story p{color:var(--muted);margin-bottom:1em;max-width:46ch}
+  .families{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:26px}
+  .fam{padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);text-align:left;transition:.2s}
+  .fam:hover{border-color:var(--gold)}
+  .fam b{font-family:var(--serif);font-size:1.3rem;font-weight:500;display:block}
+  .fam small{color:var(--muted);font-size:.82rem}
+  @media (max-width:860px){.story{grid-template-columns:1fr;gap:36px}}
+
+  /* STEPS */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .step{padding:28px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg-2)}
+  .step b{font-family:var(--serif);font-size:2.6rem;color:var(--gold);font-weight:500;line-height:1}
+  .step h3{font-size:1.5rem;margin:.5em 0 .3em}
+  .step p{color:var(--muted);font-size:.95rem}
+  @media (max-width:760px){.steps{grid-template-columns:1fr}}
+
+  footer{border-top:1px solid var(--line);padding:48px 0 40px;color:var(--muted);font-size:.9rem}
+  footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+  .socials{display:flex;gap:18px}
+  .socials a:hover{color:var(--gold-2)}
+
+  /* OVERLAYS */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:60;opacity:0;pointer-events:none;transition:.3s}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;z-index:70;background:var(--bg-2);border:1px solid var(--line);transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s;overflow-y:auto;overscroll-behavior:contain}
+  .close{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(15,13,11,.7);border:1px solid var(--line);z-index:2;font-size:1.3rem;line-height:1}
+  .close:hover{border-color:var(--gold)}
+
+  /* product */
+  #product{left:50%;top:50%;width:min(980px,100% - 32px);max-height:min(88vh,760px);border-radius:20px;transform:translate(-50%,-46%);opacity:0;pointer-events:none}
+  #product.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+  .pd{display:grid;grid-template-columns:1fr 1fr}
+  .pd-media{background:var(--card);position:relative}
+  .pd-media>img{width:100%;height:100%;max-height:min(88vh,760px);object-fit:cover}
+  .thumbs{position:absolute;left:14px;bottom:14px;display:flex;gap:8px}
+  .thumbs button{width:52px;height:64px;border-radius:8px;overflow:hidden;border:2px solid transparent;opacity:.7}
+  .thumbs button.on{border-color:var(--gold);opacity:1}
+  .thumbs img{width:100%;height:100%;object-fit:cover}
+  .pd-body{padding:40px 36px;display:flex;flex-direction:column;gap:20px}
+  .pd-body h2{font-size:2.4rem}
+  .pd-desc{color:var(--muted)}
+  .pd-price{font-family:var(--serif);font-size:1.9rem}
+  .label{font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .sizes{display:flex;gap:8px;flex-wrap:wrap}
+  .size{padding:.6em 1.1em;border:1px solid var(--line);border-radius:10px;font-size:.88rem;text-align:left}
+  .size small{display:block;color:var(--muted);font-size:.76rem}
+  .size.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+  .pyramid{display:grid;gap:8px}
+  .note{display:grid;grid-template-columns:70px 1fr;gap:12px;padding:10px 14px;border-radius:10px;background:var(--card);font-size:.92rem}
+  .note span{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);padding-top:3px}
+  .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px}
+  .qty button{width:40px;height:44px;font-size:1.1rem}
+  .qty output{min-width:28px;text-align:center}
+  .pd-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .pd-actions .btn-gold{flex:1;min-width:180px}
+  @media (max-width:760px){
+    #product{left:0;right:0;top:auto;bottom:0;width:100%;max-height:92vh;border-radius:20px 20px 0 0;transform:translateY(100%);opacity:1}
+    #product.on{transform:translateY(0)}
+    .pd{grid-template-columns:1fr}
+    .pd-media>img{aspect-ratio:1/1;max-height:none}
+    .pd-body{padding:26px 20px 32px}
+  }
+
+  /* bag */
+  #bag{top:0;right:0;bottom:0;width:min(440px,100%);transform:translateX(100%);display:flex;flex-direction:column;border-width:0 0 0 1px}
+  #bag.on{transform:none}
+  .bag-head{padding:22px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .bag-head h2{font-size:1.9rem}
+  .bag-head .close{position:static}
+  .bag-body{flex:1;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+  .line{display:grid;grid-template-columns:70px 1fr auto;gap:14px;align-items:center}
+  .line img{width:70px;height:86px;border-radius:10px;object-fit:cover}
+  .line h4{font-family:var(--serif);font-size:1.15rem;font-weight:500;line-height:1.15}
+  .line small{color:var(--muted);display:block}
+  .line .qty button{width:30px;height:32px}
+  .line-right{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:end;font-size:.9rem}
+  .link{font-size:.76rem;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+  .bag-foot{padding:20px 24px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+  .sum{display:flex;justify-content:space-between;font-size:.95rem}
+  .sum.total{font-family:var(--serif);font-size:1.5rem}
+  .sum span:first-child{color:var(--muted)}
+  .form{display:flex;flex-direction:column;gap:12px}
+  .form label{display:flex;flex-direction:column;gap:6px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .form .field{border-radius:10px;font-size:.95rem;letter-spacing:0;text-transform:none;color:var(--text)}
+  .form select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+  .form .opt{flex-direction:row;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:.92rem;letter-spacing:0;text-transform:none;color:var(--text);cursor:pointer}
+  .opt:has(input:checked){border-color:var(--gold)}
+  .opt input{accent-color:var(--gold)}
+  .opt small{margin-left:auto;color:var(--muted)}
+  .err{color:#e58a7a;font-size:.85rem}
+  .bag-empty{text-align:center;color:var(--muted);margin:auto;padding:40px 0}
+  .bag-empty h3{color:var(--text);font-size:1.8rem;margin-bottom:.3em}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;z-index:90;background:var(--text);color:var(--bg);padding:.8em 1.4em;border-radius:999px;font-size:.88rem;transition:.3s;pointer-events:none;white-space:nowrap}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#top" class="logo">Sill<span>a</span>ge</a>
+    <nav class="nav-links">
+      <a href="#shop" data-go="him">For Him</a>
+      <a href="#shop" data-go="her">For Her</a>
+      <a href="#shop" data-go="unisex">Unisex</a>
+      <a href="#story">Scent guide</a>
+    </nav>
+    <button class="bag-btn" id="bagBtn" aria-label="Open bag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="bag-count" id="bagCount" hidden>0</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" style="padding:0">
+    <div class="hero-img"><img src="img/dior-homme-parfum.jpg" alt="A man in a suit spraying Dior Homme Parfum on his wrist"></div>
+    <div class="wrap">
+      <p class="eyebrow">Colognes &amp; perfumes</p>
+      <h1>Leave a <em>trail</em> they remember.</h1>
+      <p>Designer icons and rich Arabian scents for him and her, 100% authentic and delivered across Nigeria.</p>
+      <div class="hero-cta">
+        <a href="#shop" class="btn btn-gold">Shop fragrances</a>
+        <a href="#story" class="btn btn-line">Find your scent</a>
+      </div>
+      <div class="hero-meta">
+        <div><b id="countAll">14</b>Fragrances</div>
+        <div><b>100%</b>Authentic</div>
+        <div><b>1–6 days</b>Nationwide</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="collections">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">Collections</p><h2>Shop by who wears it</h2></div>
+        <p>From fresh daytime colognes to deep evening ouds, every bottle is boxed and ready to gift.</p>
+      </div>
+      <div class="tiles">
+        <button class="tile" data-go="him"><img src="img/azzaro-most-wanted.jpg" alt="" loading="lazy"><div class="tile-body"><span>Colognes</span><h3>For Him</h3></div></button>
+        <button class="tile" data-go="her"><img src="img/jpg-scandal.jpg" alt="" loading="lazy"><div class="tile-body"><span>Perfumes</span><h3>For Her</h3></div></button>
+        <button class="tile" data-go="unisex"><img src="img/rc-sultan.jpg" alt="" loading="lazy"><div class="tile-body"><span>Oud &amp; amber</span><h3>Unisex</h3></div></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="shop">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><p class="eyebrow">The collection</p><h2>All fragrances</h2></div>
+      </div>
+      <div class="toolbar">
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="row">
+          <div class="chips" id="chips"></div>
+          <div class="search">
+            <input class="field" id="q" type="search" placeholder="Search brand or note" aria-label="Search">
+            <select class="field" id="sort" aria-label="Sort">
+              <option value="feat">Featured</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section id="story">
+    <div class="wrap story">
+      <div class="story-imgs">
+        <img src="img/dang-zeus.jpg" alt="A woman holding a bottle of Dang! Zeus" loading="lazy">
+        <img src="img/dossier-better-days.jpg" alt="A woman holding a bottle of Dossier Better Days" loading="lazy">
+      </div>
+      <div>
+        <p class="eyebrow">Scent guide</p>
+        <h2>Not sure what to pick?</h2>
+        <p><em>Sillage</em> is the trail a fragrance leaves in the air after you walk past. Start with the mood you want to leave behind.</p>
+        <p>Tap a family to see matching scents, or send us a message on WhatsApp and we'll help you choose.</p>
+        <div class="families" id="families"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><div><p class="eyebrow">Ordering</p><h2>How it works</h2></div></div>
+      <div class="steps">
+        <div class="step"><b>01</b><h3>Pick your scent</h3><p>Choose a fragrance and size, then add it to your bag.</p></div>
+        <div class="step"><b>02</b><h3>Send your order</h3><p>Enter your delivery details. Your order opens in WhatsApp, ready to send.</p></div>
+        <div class="step"><b>03</b><h3>Pay &amp; receive</h3><p>We confirm stock and payment, then deliver to your door in 1–6 days.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><span class="logo" style="font-size:1.3rem">Sill<span>a</span>ge</span><br>Colognes &amp; perfumes, delivered across Nigeria.</div>
+    <div class="socials">
+      <a href="#" class="js-wa">WhatsApp</a>
+      <a href="#" id="igLink" target="_blank" rel="noopener">Instagram</a>
+      <a href="#" id="ttLink" target="_blank" rel="noopener">TikTok</a>
+    </div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="sheet" id="product" role="dialog" aria-modal="true" aria-label="Fragrance details"></div>
+
+<aside class="sheet" id="bag" role="dialog" aria-modal="true" aria-label="Your bag">
+  <div class="bag-head"><h2 id="bagTitle">Your bag</h2><button class="close" data-close aria-label="Close">×</button></div>
+  <div class="bag-body" id="bagBody"></div>
+  <div class="bag-foot" id="bagFoot"></div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="products.js"></script>
+<script>
+/* ===== Shop settings: edit these ===== */
+const SHOP = {
+  name: "Sillage",
+  whatsapp: "2349125837823",            // country code + number, no + or spaces
+  instagram: "https://www.instagram.com/shop_camorra",
+  tiktok: "https://www.tiktok.com/@shop_camorra",
+  currency: "₦",
+};
+
+/* ===== Delivery: fees by zone (shop is in Lagos) ===== */
+const DELIVERY = {
+  zones: {
+    lagos: {label:"Lagos",               fee:3500, days:[1,2]},
+    sw:    {label:"South-West",          fee:5000, days:[2,3]},
+    se:    {label:"South & East",        fee:6500, days:[3,4]},
+    nc:    {label:"North-Central & FCT", fee:7000, days:[3,5]},
+    n:     {label:"North",               fee:8500, days:[4,6]},
+  },
+  express: 6000,                         // Lagos same-day
+  freeOver: 250000,                      // free standard delivery at or above this subtotal (0 to turn off)
+  states: {
+    lagos:["Lagos"],
+    sw:["Ogun","Oyo","Osun","Ondo","Ekiti"],
+    se:["Edo","Delta","Rivers","Anambra","Enugu","Imo","Abia","Cross River","Akwa Ibom","Bayelsa","Ebonyi"],
+    nc:["FCT (Abuja)","Kwara","Kogi","Niger","Benue","Plateau","Nasarawa"],
+    n:["Kano","Kaduna","Katsina","Sokoto","Kebbi","Zamfara","Jigawa","Bauchi","Gombe","Adamawa","Taraba","Borno","Yobe"],
+  },
+};
+
+const TABS = [["all","All"],["him","For Him"],["her","For Her"],["unisex","Unisex"]];
+const FAMILIES = {
+  Fresh:  "Citrus, mint and clean musks. Daytime, heat, office.",
+  Woody:  "Cedar, sandalwood and iris. Polished and grown-up.",
+  Amber:  "Vanilla, tonka and spice. Warm, sweet, made for nights.",
+  Floral: "Rose, jasmine and white flowers. Soft to bold.",
+  Oud:    "Oud, saffron and resins. Rich, Arabian, long-lasting.",
+};
+
+/* ===== App ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => SHOP.currency + n.toLocaleString("en-NG");
+const byId = id => FRAGRANCES.find(p => p.id === id);
+const from = p => Math.min(...p.sizes.map(s => s[1]));
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+function openWA(text){
+  const url = `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
+  if (/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance|Snapchat/i.test(navigator.userAgent)){ location.href = url; return; }
+  const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200);
+}
+
+/* ----- catalogue ----- */
+const state = {tab:"all", family:"", q:"", sort:"feat"};
+
+function renderTabs(){
+  $("#tabs").innerHTML = TABS.map(([k,l]) => {
+    const n = k === "all" ? FRAGRANCES.length : FRAGRANCES.filter(p => p.for === k).length;
+    return `<button class="tab${state.tab===k?" on":""}" role="tab" aria-selected="${state.tab===k}" data-tab="${k}">${l} <small style="opacity:.6">${n}</small></button>`;
+  }).join("");
+  $("#chips").innerHTML = [["","All scents"], ...Object.keys(FAMILIES).map(f => [f,f])]
+    .map(([k,l]) => `<button class="chip${state.family===k?" on":""}" data-fam="${k}">${l}</button>`).join("");
+}
+
+function renderGrid(){
+  const q = state.q.trim().toLowerCase();
+  let list = FRAGRANCES.filter(p =>
+    (state.tab === "all" || p.for === state.tab) &&
+    (!state.family || p.family === state.family) &&
+    (!q || [p.name, p.brand, p.family, p.desc, ...p.notes].join(" ").toLowerCase().includes(q)));
+  if (state.sort === "low") list = [...list].sort((a,b) => from(a) - from(b));
+  if (state.sort === "high") list = [...list].sort((a,b) => from(b) - from(a));
+  $("#grid").innerHTML = list.length ? list.map(p => `
+    <article class="card" data-open="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}">
+      <div class="card-img"><img src="img/${p.imgs[0]}" alt="${esc(p.name)}" loading="lazy">${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}</div>
+      <div>
+        <div class="card-brand">${esc(p.brand)} · ${esc(p.family)}</div>
+        <h3>${esc(p.name)}</h3>
+      </div>
+      <div class="card-foot"><span>${p.sizes.length > 1 ? "From " : ""}${money(from(p))}</span><small>${esc(p.sizes[0][0])}${p.sizes.length > 1 ? " +" : ""}</small></div>
+    </article>`).join("")
+    : `<p class="empty">No fragrances match. <button class="link" data-reset>Clear filters</button></p>`;
+}
+
+function render(){ renderTabs(); renderGrid(); }
+
+function go(tab, family=""){
+  Object.assign(state, {tab, family, q:""}); $("#q").value = "";
+  render(); $("#shop").scrollIntoView({behavior:"smooth"});
+}
+
+/* ----- overlays ----- */
+let lastFocus = null;
+function openSheet(id){
+  lastFocus = document.activeElement;
+  document.querySelectorAll(".sheet.on").forEach(s => s.classList.remove("on"));
+  $("#"+id).classList.add("on"); $("#scrim").classList.add("on"); document.body.classList.add("lock");
+  setTimeout(() => $("#"+id).querySelector("button,input,select")?.focus(), 50);
+}
+function closeSheets(){
+  document.querySelectorAll(".sheet.on").forEach(s => s.classList.remove("on"));
+  $("#scrim").classList.remove("on"); document.body.classList.remove("lock");
+  lastFocus?.focus?.();
+}
+
+/* ----- product ----- */
+const pick = {id:null, size:0, img:0, qty:1};
+function showProduct(id){
+  Object.assign(pick, {id, size:0, img:0, qty:1});
+  renderProduct(); openSheet("product");
+}
+function renderProduct(){
+  const p = byId(pick.id); if (!p) return;
+  const [label, price] = p.sizes[pick.size];
+  $("#product").innerHTML = `
+    <button class="close" data-close aria-label="Close">×</button>
+    <div class="pd">
+      <div class="pd-media">
+        <img src="img/${p.imgs[pick.img]}" alt="${esc(p.name)}">
+        ${p.imgs.length > 1 ? `<div class="thumbs">${p.imgs.map((im,i) => `<button class="${i===pick.img?"on":""}" data-img="${i}" aria-label="Photo ${i+1}"><img src="img/${im}" alt=""></button>`).join("")}</div>` : ""}
+      </div>
+      <div class="pd-body">
+        <div>
+          <p class="eyebrow">${esc(p.brand)} · ${p.for === "him" ? "For him" : p.for === "her" ? "For her" : "Unisex"}</p>
+          <h2>${esc(p.name)}</h2>
+        </div>
+        <div class="pd-price">${money(price * pick.qty)}</div>
+        <p class="pd-desc">${esc(p.desc)}</p>
+        <div>
+          <p class="label">Size</p>
+          <div class="sizes">${p.sizes.map(([l,pr],i) => `<button class="size${i===pick.size?" on":""}" data-size="${i}">${esc(l)}<small>${money(pr)}</small></button>`).join("")}</div>
+        </div>
+        <div>
+          <p class="label">Notes · ${esc(p.family)}</p>
+          <div class="pyramid">${["Top","Heart","Base"].map((t,i) => `<div class="note"><span>${t}</span>${esc(p.notes[i])}</div>`).join("")}</div>
+        </div>
+        <div class="pd-actions">
+          <div class="qty"><button data-qty="-1" aria-label="Less">−</button><output>${pick.qty}</output><button data-qty="1" aria-label="More">+</button></div>
+          <button class="btn btn-gold" data-add>Add to bag · ${esc(label)}</button>
+        </div>
+        <button class="link" style="align-self:start" data-ask>Ask about this scent on WhatsApp</button>
+      </div>
+    </div>`;
+}
+
+/* ----- bag ----- */
+let bag = store.get("sillageBag", []).filter(l => byId(l.id) && byId(l.id).sizes[l.size]);
+let step = "bag";
+const lineKey = l => l.id + "|" + l.size;
+const subtotal = () => bag.reduce((s,l) => s + byId(l.id).sizes[l.size][1] * l.qty, 0);
+function saveBag(){
+  store.set("sillageBag", bag);
+  const n = bag.reduce((s,l) => s + l.qty, 0);
+  $("#bagCount").textContent = n; $("#bagCount").hidden = !n;
+}
+function addToBag(id, size, qty){
+  const hit = bag.find(l => lineKey(l) === id + "|" + size);
+  hit ? hit.qty += qty : bag.push({id, size, qty});
+  saveBag();
+}
+
+const order = store.get("sillageDetails", {name:"", phone:"", state:"", address:"", ship:"std", note:""});
+function zoneOf(st){ return Object.keys(DELIVERY.states).find(z => DELIVERY.states[z].includes(st)); }
+function deliveryFee(){
+  const z = zoneOf(order.state); if (!z) return null;
+  if (z === "lagos" && order.ship === "exp") return DELIVERY.express;
+  if (DELIVERY.freeOver && subtotal() >= DELIVERY.freeOver) return 0;
+  return DELIVERY.zones[z].fee;
+}
+
+function renderBag(){
+  const body = $("#bagBody"), foot = $("#bagFoot");
+  $("#bagTitle").textContent = step === "bag" ? "Your bag" : "Delivery";
+  if (!bag.length){
+    step = "bag";
+    body.innerHTML = `<div class="bag-empty"><h3>Your bag is empty</h3><p>Find a scent you love.</p><br><button class="btn btn-gold" data-close data-go="all">Shop fragrances</button></div>`;
+    foot.innerHTML = ""; return;
+  }
+  const sub = subtotal();
+  if (step === "bag"){
+    body.innerHTML = bag.map((l,i) => { const p = byId(l.id), [lab, pr] = p.sizes[l.size]; return `
+      <div class="line">
+        <img src="img/${p.imgs[0]}" alt="">
+        <div><h4>${esc(p.name)}</h4><small>${esc(lab)} · ${money(pr)}</small>
+          <div class="qty" style="margin-top:8px"><button data-lq="${i}|-1" aria-label="Less">−</button><output>${l.qty}</output><button data-lq="${i}|1" aria-label="More">+</button></div></div>
+        <div class="line-right"><b style="font-weight:500">${money(pr * l.qty)}</b><button class="link" data-rm="${i}">Remove</button></div>
+      </div>`; }).join("");
+    const left = DELIVERY.freeOver - sub;
+    foot.innerHTML = `
+      <div class="sum"><span>Subtotal</span><span>${money(sub)}</span></div>
+      ${DELIVERY.freeOver ? `<small style="color:var(--muted)">${left > 0 ? `Add ${money(left)} more for free delivery.` : "You get free standard delivery."}</small>` : ""}
+      <button class="btn btn-gold" data-step="details">Checkout</button>`;
+    return;
+  }
+  const states = Object.values(DELIVERY.states).flat().sort();
+  const z = zoneOf(order.state), fee = deliveryFee();
+  body.innerHTML = `
+    <form class="form" id="orderForm" novalidate>
+      <label>Full name<input class="field" name="name" autocomplete="name" value="${esc(order.name)}" required></label>
+      <label>Phone / WhatsApp<input class="field" name="phone" type="tel" autocomplete="tel" value="${esc(order.phone)}" required></label>
+      <label>State<select class="field" name="state" required><option value="">Choose your state</option>${states.map(s => `<option${s===order.state?" selected":""}>${esc(s)}</option>`).join("")}</select></label>
+      <label>Delivery address<textarea class="field" name="address" rows="3" autocomplete="street-address" required>${esc(order.address)}</textarea></label>
+      ${z ? `<div style="display:flex;flex-direction:column;gap:8px">
+        <label class="opt"><input type="radio" name="ship" value="std"${order.ship!=="exp"||z!=="lagos"?" checked":""}> Standard, ${DELIVERY.zones[z].days.join("–")} days<small>${DELIVERY.freeOver && sub >= DELIVERY.freeOver ? "Free" : money(DELIVERY.zones[z].fee)}</small></label>
+        ${z === "lagos" ? `<label class="opt"><input type="radio" name="ship" value="exp"${order.ship==="exp"?" checked":""}> Lagos same-day<small>${money(DELIVERY.express)}</small></label>` : ""}
+      </div>` : ""}
+      <label>Note (optional)<input class="field" name="note" value="${esc(order.note)}" placeholder="Gift wrap, landmark, preferred time…"></label>
+      <p class="err" id="formErr" hidden></p>
+    </form>`;
+  foot.innerHTML = `
+    <div class="sum"><span>Subtotal</span><span>${money(sub)}</span></div>
+    <div class="sum"><span>Delivery</span><span>${fee === null ? "Choose a state" : fee === 0 ? "Free" : money(fee)}</span></div>
+    <div class="sum total"><span>Total</span><span>${money(sub + (fee || 0))}</span></div>
+    <button class="btn btn-wa" data-send><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>Send order on WhatsApp</button>
+    <button class="link" style="align-self:center" data-step="bag">Back to bag</button>`;
+}
+
+function sendOrder(){
+  const missing = ["name","phone","state","address"].filter(k => !order[k].trim());
+  const err = $("#formErr");
+  if (missing.length){ err.textContent = "Please fill in your name, phone, state and address."; err.hidden = false; return; }
+  if (order.phone.replace(/\D/g,"").length < 10){ err.textContent = "Please enter a valid phone number."; err.hidden = false; return; }
+  const fee = deliveryFee(), z = zoneOf(order.state), sub = subtotal();
+  const ref = "SLG-" + Date.now().toString(36).toUpperCase().slice(-6);
+  const lines = bag.map(l => { const p = byId(l.id), [lab, pr] = p.sizes[l.size]; return `• ${p.name} (${lab}) × ${l.qty}: ${money(pr * l.qty)}`; });
+  const ship = z === "lagos" && order.ship === "exp" ? "Lagos same-day" : `Standard (${DELIVERY.zones[z].days.join("–")} days)`;
+  const text = [
+    `Hello ${SHOP.name}! I'd like to place an order.`, `Order ${ref}`, "",
+    ...lines, "",
+    `Subtotal: ${money(sub)}`, `Delivery: ${fee === 0 ? "Free" : money(fee)} – ${ship}`, `Total: ${money(sub + fee)}`, "",
+    `Name: ${order.name}`, `Phone: ${order.phone}`, `Address: ${order.address}, ${order.state}`,
+    order.note ? `Note: ${order.note}` : "",
+  ].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
+  openWA(text);
+  bag = []; saveBag(); step = "bag";
+  renderBag(); closeSheets();
+  toast(`Order ${ref} sent to WhatsApp. Thank you!`);
+}
+
+/* ----- events ----- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("button,a,[data-open]"); if (!t) return;
+  const d = t.dataset;
+  if (d.close !== undefined) closeSheets();
+  if (d.go){ e.preventDefault(); go(d.go); return; }
+  if (d.tab){ state.tab = d.tab; render(); }
+  if (d.fam !== undefined && t.classList.contains("chip")){ state.family = d.fam; render(); }
+  if (d.famgo){ go("all", d.famgo); }
+  if (d.reset !== undefined){ Object.assign(state, {tab:"all", family:"", q:""}); $("#q").value = ""; render(); }
+  if (d.open) showProduct(d.open);
+  if (d.size){ pick.size = +d.size; renderProduct(); }
+  if (d.img){ pick.img = +d.img; renderProduct(); }
+  if (d.qty){ pick.qty = Math.max(1, Math.min(10, pick.qty + +d.qty)); renderProduct(); }
+  if (d.add !== undefined){
+    const p = byId(pick.id); addToBag(pick.id, pick.size, pick.qty);
+    toast(`${p.name} added to your bag`); step = "bag"; renderBag(); openSheet("bag");
+  }
+  if (d.ask !== undefined){ const p = byId(pick.id); openWA(`Hello ${SHOP.name}! I'd like to know more about ${p.name} (${p.sizes[pick.size][0]}).`); }
+  if (d.lq){ const [i, n] = d.lq.split("|").map(Number); bag[i].qty += n; if (bag[i].qty < 1) bag.splice(i,1); saveBag(); renderBag(); }
+  if (d.rm){ bag.splice(+d.rm, 1); saveBag(); renderBag(); }
+  if (d.step){ step = d.step; renderBag(); $("#bag").scrollTop = 0; }
+  if (d.send !== undefined) sendOrder();
+  if (t.classList.contains("js-wa")){ e.preventDefault(); openWA(`Hello ${SHOP.name}! I'd like help choosing a fragrance.`); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeSheets();
+  if ((e.key === "Enter" || e.key === " ") && e.target.dataset?.open){ e.preventDefault(); showProduct(e.target.dataset.open); }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "q"){ state.q = e.target.value; renderGrid(); }
+  if (e.target.closest("#orderForm")){
+    const f = e.target; order[f.name] = f.value; store.set("sillageDetails", order);
+    if (f.name === "state" || f.name === "ship") renderBag();
+    else if ($("#formErr")) $("#formErr").hidden = true;
+  }
+});
+$("#sort").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
+$("#scrim").addEventListener("click", closeSheets);
+$("#bagBtn").addEventListener("click", () => { renderBag(); openSheet("bag"); });
+
+/* ----- start ----- */
+$("#igLink").href = SHOP.instagram; $("#ttLink").href = SHOP.tiktok;
+$("#countAll").textContent = FRAGRANCES.length;
+$("#families").innerHTML = Object.entries(FAMILIES).map(([f, d]) =>
+  `<button class="fam" data-famgo="${f}"><b>${f}</b><small>${d}</small></button>`).join("");
+render(); saveBag();
+</script>
+</body>
+</html>

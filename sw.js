@@ -22,6 +22,7 @@ self.addEventListener("fetch", (e) => {
   const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (url.origin !== location.origin && !fonts) return;    // leave other sites (WhatsApp, Apps Script) alone
   if (url.pathname.includes("/blush/")) return;           // Blush (blush/) has its own offline support
+  if (url.pathname.includes("/sillage/")) return;         // Sillage (sillage/) is a separate shop
 
   if (req.mode === "navigate") {                           // the page itself: fresh first, saved copy offline
     e.respondWith(fetch(req)
