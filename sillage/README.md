@@ -1,6 +1,6 @@
 # Sillage
 
-A cologne and perfume store, separate from Strut and Blush: designer and Arabian fragrances for him, for her and unisex. Customers filter by who it's for and by scent family (Fresh, Woody, Amber, Floral, Oud), pick a size, and check out with delivery fees by state. The order opens in WhatsApp, ready to send to the shop.
+A cologne and perfume store, separate from Strut and Blush: designer and Arabian fragrances for him, for her and unisex. Customers filter by who it's for and by scent family (Fresh, Woody, Amber, Floral, Oud, Gourmand), pick a size, and check out with delivery fees by state. The order opens in WhatsApp, ready to send to the shop.
 
 Everything for this site lives in this `sillage/` folder. Plain HTML, no build step. Open `index.html` in a browser to preview.
 
