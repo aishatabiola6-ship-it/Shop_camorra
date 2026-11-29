@@ -13,3 +13,7 @@ Everything for this site lives in this `sillage/` folder. Plain HTML, no build s
 - Photos live in `img/`.
 
 The bag and the customer's delivery details are kept in their browser, so they are still there when they come back.
+
+## For Her and For Him looks
+
+The For Her tab switches the shop to a soft rose look (italic type, rounded shapes, pink glow) and For Him to a black-and-steel look (bold uppercase type, sharp edges). Product pages take the look of the product. Banner photos and words are in `MODES` in `index.html`; colours are in the `[data-mode=her]` and `[data-mode=him]` styles.

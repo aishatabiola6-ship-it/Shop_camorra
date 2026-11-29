@@ -11,7 +11,7 @@
 <meta property="og:image" content="img/dior-homme-parfum.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Oswald:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0f0d0b; --bg-2:#171410; --card:#1d1914; --line:#2f2920;
@@ -22,7 +22,7 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{transition:background-color .5s ease,color .5s ease;background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
   body.lock{overflow:hidden}
   img{display:block;max-width:100%}
   button,input,select,textarea{font:inherit;color:inherit}
@@ -224,6 +224,69 @@
   .toast.on{opacity:1;transform:translate(-50%,0)}
   :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+  /* ===== MODES: For Her (sensual) and For Him (masculine) ===== */
+  [data-mode=her]{
+    --bg:#13090c; --bg-2:#1c0b11; --card:#2a111a; --line:#43202d;
+    --text:#fbecf0; --muted:#c99eac; --gold:#e98aa2; --gold-2:#f7bccb; --r:24px;
+  }
+  [data-mode=him]{
+    --bg:#0a0b0c; --bg-2:#101214; --card:#171a1d; --line:#2b3035;
+    --text:#e8ebee; --muted:#8c949c; --gold:#9fb4c9; --gold-2:#d2dde8; --r:3px;
+    --display:"Oswald",Impact,"Arial Narrow",sans-serif;
+  }
+  #shop,.sheet,.card-img,.chip,.tab,.field{transition:background-color .5s ease,border-color .5s ease,color .3s ease,border-radius .4s ease}
+
+  /* her: soft curves, italic serif, rosy glow */
+  [data-mode=her] #shop{background:radial-gradient(120% 60% at 50% 0%,#3a1322 0%,var(--bg-2) 60%)}
+  [data-mode=her] .sec-head h2,[data-mode=her] .card h3,[data-mode=her] .pd-body h2,[data-mode=her] .bag-head h2{font-style:italic;font-weight:600}
+  [data-mode=her] .card-img{box-shadow:0 18px 40px -22px rgba(233,138,162,.55)}
+  [data-mode=her] .card:hover .card-img{box-shadow:0 22px 50px -18px rgba(233,138,162,.8)}
+  [data-mode=her] .badge{background:rgba(42,10,22,.72);color:var(--gold-2)}
+  [data-mode=her] .tab.on{border-color:var(--gold)}
+  [data-mode=her] .chip.on{background:var(--gold);border-color:var(--gold);color:#2a0b16}
+  [data-mode=her] .btn-gold{background:linear-gradient(135deg,#f2a3b7,#d76a88);color:#2a0b16}
+  [data-mode=her] .btn-gold:hover{background:linear-gradient(135deg,#f7bccb,#e27a96)}
+  [data-mode=her] .size,[data-mode=her] .note,[data-mode=her] .field,[data-mode=her] .opt,[data-mode=her] .thumbs button{border-radius:16px}
+
+  /* him: hard edges, condensed uppercase, steel */
+  [data-mode=him] #shop{background:linear-gradient(180deg,#14171a 0%,var(--bg-2) 40%)}
+  [data-mode=him] .sec-head h2,[data-mode=him] .card h3,[data-mode=him] .pd-body h2,[data-mode=him] .bag-head h2,[data-mode=him] .line h4{
+    font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-weight:500}
+  [data-mode=him] .sec-head h2{font-size:clamp(2rem,4.4vw,3rem)}
+  [data-mode=him] .card h3{font-size:1.05rem;line-height:1.25}
+  [data-mode=him] .pd-body h2{font-size:2rem}
+  [data-mode=him] .badge{border-radius:2px;background:#0a0b0c;color:var(--gold-2);border:1px solid var(--line)}
+  [data-mode=him] .chip,[data-mode=him] .field,[data-mode=him] .btn,[data-mode=him] .qty,[data-mode=him] .size,[data-mode=him] .note,[data-mode=him] .opt,[data-mode=him] .bag-btn,[data-mode=him] .close,[data-mode=him] .thumbs button{border-radius:3px}
+  [data-mode=him] .chip.on{background:var(--gold);border-color:var(--gold);color:#0a0b0c}
+  [data-mode=him] .btn-gold{background:linear-gradient(180deg,#c9d5e1,#8fa3b8);color:#0a0b0c}
+  [data-mode=him] .btn-gold:hover{background:linear-gradient(180deg,#dde6ee,#a5b7c9)}
+  [data-mode=him] .tab{font-family:var(--display);letter-spacing:.14em}
+  [data-mode=him] .tab.on{border-color:var(--gold);border-bottom-width:3px}
+  [data-mode=him] .card-img img{filter:saturate(.85) contrast(1.05)}
+
+  /* mode banner */
+  .mode-banner{position:relative;display:none;min-height:300px;border-radius:var(--r);overflow:hidden;margin-bottom:36px;isolation:isolate;border:1px solid var(--line)}
+  [data-mode=her] .mode-banner,[data-mode=him] .mode-banner{display:grid;align-items:center;animation:bannerIn .6s ease}
+  .mode-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+  .mode-banner::before{content:"";position:absolute;inset:0;z-index:-1}
+  [data-mode=her] .mode-banner::before{background:linear-gradient(90deg,rgba(28,8,16,.95) 0%,rgba(60,14,32,.65) 45%,rgba(60,14,32,0) 80%)}
+  [data-mode=him] .mode-banner::before{background:linear-gradient(90deg,rgba(8,9,10,.96) 0%,rgba(8,9,10,.7) 45%,rgba(8,9,10,.05) 80%)}
+  .mode-banner .mb-body{padding:40px;max-width:520px}
+  .mode-banner h2{font-size:clamp(2.4rem,5.5vw,4rem);margin:.15em 0 .3em}
+  [data-mode=her] .mode-banner h2{font-style:italic;font-weight:600}
+  [data-mode=her] .mode-banner h2 em{color:var(--gold-2)}
+  [data-mode=him] .mode-banner h2{font-family:var(--display);text-transform:uppercase;letter-spacing:.03em;font-weight:600;line-height:1}
+  [data-mode=him] .mode-banner h2 em{font-style:normal;color:var(--gold)}
+  .mode-banner p{color:color-mix(in srgb,var(--text) 82%,transparent);max-width:38ch}
+  @keyframes bannerIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (max-width:760px){
+    .mode-banner{min-height:380px;align-items:end!important}
+    .mode-banner .mb-body{padding:24px}
+    [data-mode=her] .mode-banner::before{background:linear-gradient(0deg,rgba(28,8,16,.96) 25%,rgba(60,14,32,.2) 80%)}
+    [data-mode=him] .mode-banner::before{background:linear-gradient(0deg,rgba(8,9,10,.96) 25%,rgba(8,9,10,.2) 80%)}
+  }
+  @media (prefers-reduced-motion:reduce){.mode-banner{animation:none!important}}
 </style>
 </head>
 <body>
@@ -279,8 +342,9 @@
 
   <section id="shop">
     <div class="wrap">
+      <div class="mode-banner" id="modeBanner"></div>
       <div class="sec-head">
-        <div><p class="eyebrow">The collection</p><h2>All fragrances</h2></div>
+        <div><p class="eyebrow" id="shopEyebrow">The collection</p><h2 id="shopTitle">All fragrances</h2></div>
       </div>
       <div class="toolbar">
         <div class="tabs" role="tablist" id="tabs"></div>
@@ -446,7 +510,21 @@ function renderGrid(){
     : `<p class="empty">No fragrances match. <button class="link" data-reset>Clear filters</button></p>`;
 }
 
-function render(){ renderTabs(); renderGrid(); }
+/* Each tab can have its own look: see the [data-mode=her] and [data-mode=him] styles. */
+const MODES = {
+  her: {img:"ysl-libre-spray.jpg", pos:"70% 55%", eyebrow:"For her", title:"<em>Seductive</em> by nature.",
+        text:"Velvet roses, warm vanilla and skin-close musks. Scents made to be noticed up close.", heading:"For Her"},
+  him: {img:"chanel-bleu.jpg", pos:"60% 50%", eyebrow:"For him", title:"Built to be <em>remembered.</em>",
+        text:"Smoky woods, leather, spice and amber. Bold, confident and lasting from morning to midnight.", heading:"For Him"},
+};
+function applyMode(){
+  const m = MODES[state.tab];
+  document.body.dataset.mode = m ? state.tab : "";
+  $("#shopTitle").textContent = m ? m.heading : state.tab === "unisex" ? "Unisex" : "All fragrances";
+  $("#modeBanner").innerHTML = m ? `<img src="img/${m.img}" alt="" style="object-position:${m.pos}">
+    <div class="mb-body"><p class="eyebrow">${m.eyebrow}</p><h2>${m.title}</h2><p>${m.text}</p></div>` : "";
+}
+function render(){ renderTabs(); renderGrid(); applyMode(); }
 
 function go(tab, family=""){
   Object.assign(state, {tab, family, q:""}); $("#q").value = "";
@@ -476,6 +554,7 @@ function showProduct(id){
 function renderProduct(){
   const p = byId(pick.id); if (!p) return;
   const price = p.sizes[pick.size][1];
+  $("#product").dataset.mode = p.for;
   $("#product").innerHTML = `
     <button class="close" data-close aria-label="Close">×</button>
     <div class="pd">
