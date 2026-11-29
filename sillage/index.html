@@ -225,6 +225,103 @@
   :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
+  /* ===== WELCOME + ACCOUNTS ===== */
+  .welcome{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px 16px;overflow-y:auto;background:#0b0908;transition:opacity .6s ease,visibility .6s}
+  .welcome.gone{opacity:0;visibility:hidden}
+  .w-bg{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;z-index:0}
+  .w-bg img{width:100%;height:100%;object-fit:cover;filter:saturate(.9)}
+  .w-bg img:first-child{object-position:65% 50%}
+  .w-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 50%,rgba(11,9,8,.55),rgba(11,9,8,.92))}
+  @media (max-width:760px){.w-bg{grid-template-columns:1fr}.w-bg img:last-child{display:none}}
+  .w-card{position:relative;z-index:1;width:min(440px,100%);background:color-mix(in srgb,#14110e 82%,transparent);backdrop-filter:blur(16px);border:1px solid rgba(201,161,90,.28);border-radius:22px;padding:34px 28px;color:#f3ebdf;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:wIn .7s cubic-bezier(.2,.8,.2,1)}
+  @keyframes wIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+  .w-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#a59a8a;font-size:1.3rem}
+  .w-x:hover{color:#f3ebdf}
+  .w-logo{font-family:var(--serif);font-size:2rem;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+  .w-logo span{color:#c9a15a}
+  .a-step{display:flex;flex-direction:column;gap:14px}
+  .a-step[hidden]{display:none}
+  .a-step h2{font-size:2.2rem;text-align:center;line-height:1.05}
+  .a-step h2 em{color:#e2c48a}
+  .a-step .sub{color:#a59a8a;text-align:center;font-size:.95rem}
+  .welcome .field{width:100%;min-width:0;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:#f3ebdf;border-radius:12px}
+  .welcome .field:focus{border-color:#c9a15a}
+  .welcome .form label{color:#a59a8a}
+  .welcome .btn-gold{background:#c9a15a;color:#1a140c;width:100%}
+  .welcome .btn-gold:hover{background:#e2c48a}
+  .welcome .btn-line{width:100%;border-color:rgba(243,235,223,.35)}
+  .a-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.86rem;color:#a59a8a}
+  .a-links button{color:#e2c48a;text-decoration:underline;text-underline-offset:3px}
+  .a-center{justify-content:center}
+  .pw{position:relative;display:block}
+  .pw .field{width:100%;padding-right:64px}
+  .pw .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:#a59a8a}
+  .code-in{font-size:1.8rem!important;letter-spacing:.5em;text-align:center;padding:.5em 0 .5em .5em!important}
+  .rules{list-style:none;display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:#a59a8a}
+  .rules li::before{content:"○ "}
+  .rules li.ok{color:#9fd3a8}
+  .rules li.ok::before{content:"● "}
+  .a-err{color:#e58a7a;font-size:.86rem;min-height:1.2em;text-align:center}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .w-perks{display:grid;gap:8px;font-size:.9rem;color:#cfc4b4;margin:4px 0}
+  .w-perks div::before{content:"✦ ";color:#c9a15a}
+
+  .nav-right{display:flex;gap:10px;align-items:center}
+  .acct-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--line);font-size:.82rem}
+  .acct-btn:hover{border-color:var(--gold)}
+  .acct-btn svg{width:18px;height:18px}
+  .acct-btn .dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+  .acct-btn .dot[hidden]{display:none}
+  @media (max-width:560px){.acct-btn span.lbl{display:none}.acct-btn{padding:0;width:44px;justify-content:center;position:relative}.acct-btn .dot{position:absolute;top:6px;right:6px}}
+  #acct{top:0;right:0;bottom:0;width:min(440px,100%);transform:translateX(100%);display:flex;flex-direction:column;border-width:0 0 0 1px}
+  #acct.on{transform:none}
+  .acct-hi{padding:6px 0 10px}
+  .acct-hi h3{font-size:2rem}
+  .acct-hi small{color:var(--muted)}
+  .row-btn{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);text-align:left}
+  .row-btn:hover{border-color:var(--gold)}
+  .row-btn small{display:block;color:var(--muted);font-size:.8rem}
+  .pill{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--gold);color:#1a140c;font-size:.72rem;font-weight:600;display:inline-grid;place-items:center}
+  .mail-row{display:grid;grid-template-columns:10px 1fr auto;gap:12px;align-items:start;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid var(--line)}
+  .mail-row i{width:8px;height:8px;border-radius:50%;margin-top:7px}
+  .mail-row.unread i{background:var(--gold)}
+  .mail-row b{display:block;font-weight:500}
+  .mail-row span span{display:block;color:var(--muted);font-size:.85rem}
+  .mail-row small{color:var(--muted);font-size:.78rem}
+  .order-card{padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);display:grid;gap:4px;font-size:.9rem}
+  .order-card b{font-weight:500}
+  .order-card small{color:var(--muted)}
+  .em{background:#f6f0e8;color:#1b1714;border-radius:16px;overflow:hidden;font-weight:400}
+  .em-head{background:#0f0d0b;color:#f3ebdf;text-align:center;padding:18px;font-family:var(--serif);font-size:1.7rem;letter-spacing:.2em;text-transform:uppercase}
+  .em-head span{color:#c9a15a}
+  .em-body{padding:22px 20px 8px;font-size:.95rem}
+  .em-body h3{font-family:var(--serif);font-size:1.7rem;margin-bottom:8px}
+  .em-body p{margin-bottom:12px;color:#4b433c}
+  .em-code{font-size:2rem;letter-spacing:.4em;text-align:center;background:#fffaf3;border-radius:12px;padding:14px 0 14px .4em;margin:6px 0 14px;font-weight:600}
+  .em-box{background:#fffaf3;border-radius:12px;padding:12px 14px;font-size:.88rem;margin-bottom:12px}
+  .em-table{width:100%;border-collapse:collapse;font-size:.88rem;margin:4px 0 14px}
+  .em-table td{padding:7px 0;border-bottom:1px solid #ddd0bf;vertical-align:middle}
+  .em-table td:last-child{text-align:right;white-space:nowrap}
+  .em-table tr.t td{font-weight:600;border:0}
+  .em-table small{color:#6f655c}
+  .em-btn{display:inline-block;background:#0f0d0b;color:#fff;padding:10px 20px;border-radius:999px;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;margin:4px 0 14px}
+  .em-foot{padding:12px 20px 18px;font-size:.75rem;color:#6f655c;border-top:1px solid #ddd0bf}
+  .notif{position:fixed;top:12px;left:50%;transform:translate(-50%,-140%);z-index:120;width:min(400px,calc(100% - 24px));display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:18px;background:rgba(30,26,22,.94);backdrop-filter:blur(14px);color:#f3ebdf;box-shadow:0 18px 50px rgba(0,0,0,.45);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .notif.on{transform:translate(-50%,0)}
+  .notif .ic{width:38px;height:38px;border-radius:10px;background:#c9a15a;color:#1a140c;display:grid;place-items:center;font-family:var(--serif);font-size:1.3rem;font-weight:600}
+  .notif>span:last-child{min-width:0}
+  .notif small{display:flex;justify-content:space-between;color:#a59a8a;font-size:.72rem}
+  .notif b{display:block;font-weight:500;font-size:.92rem}
+  .notif .pv{display:block;color:#cfc4b4;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gate{text-align:center;display:flex;flex-direction:column;gap:12px;margin:auto 0;padding:20px 0}
+  .gate h3{font-size:1.8rem}
+  .gate p{color:var(--muted)}
+  .done{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;margin:auto 0;padding:20px 0}
+  .done .tick{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold);font-size:1.8rem}
+  .done h3{font-size:2rem}
+  .done p{color:var(--muted);max-width:32ch}
+
   /* ===== MODES: For Her (sensual) and For Him (masculine) ===== */
   [data-mode=her]{
     --bg:#13090c; --bg-2:#1c0b11; --card:#2a111a; --line:#43202d;
@@ -300,10 +397,16 @@
       <a href="#shop" data-go="unisex">Unisex</a>
       <a href="#story">Scent guide</a>
     </nav>
+    <div class="nav-right">
+    <button class="acct-btn" id="acctBtn" aria-label="Your account">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      <span class="lbl" id="acctLbl">Sign in</span><span class="dot" id="acctDot" hidden></span>
+    </button>
     <button class="bag-btn" id="bagBtn" aria-label="Open bag">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
       <span class="bag-count" id="bagCount" hidden>0</span>
     </button>
+    </div>
   </div>
 </header>
 
@@ -415,9 +518,93 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<aside class="sheet" id="acct" role="dialog" aria-modal="true" aria-label="Your account">
+  <div class="bag-head"><h2 id="acctTitle">Account</h2><button class="close" data-close aria-label="Close">×</button></div>
+  <div class="bag-body" id="acctBody"></div>
+</aside>
+
+<button class="notif" id="notif" type="button" aria-live="polite"></button>
+
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-label="Welcome to Sillage" hidden>
+  <div class="w-bg"><img src="img/ysl-libre-spray.jpg" alt=""><img src="img/dior-homme-parfum.jpg" alt=""></div>
+  <div class="w-card">
+    <button class="w-x" type="button" data-wclose aria-label="Close and browse">×</button>
+
+    <div class="a-step" data-step="start">
+      <div class="w-logo">Sill<span>a</span>ge</div>
+      <h2>Leave a <em>trail</em> they remember.</h2>
+      <p class="sub">Designer and Arabian colognes and perfumes, 100% authentic and delivered across Nigeria.</p>
+      <div class="w-perks"><div>Order confirmations straight to your email</div><div>Your delivery details saved for next time</div><div>All your orders in one place</div></div>
+      <button class="btn btn-gold" type="button" data-wgo="up">Create an account</button>
+      <button class="btn btn-line" type="button" data-wgo="in">I have an account · Sign in</button>
+      <div class="a-links a-center"><button type="button" data-wclose>Browse first</button></div>
+    </div>
+
+    <form class="a-step form" data-step="in" novalidate hidden>
+      <h2>Welcome <em>back</em>.</h2>
+      <p class="sub">Sign in to your Sillage account.</p>
+      <label>Email<input class="field" name="email" type="email" autocomplete="email" required></label>
+      <label>Password<span class="pw"><input class="field" name="pass" type="password" autocomplete="current-password" required><button class="eye" type="button">Show</button></span></label>
+      <p class="a-err"></p>
+      <button class="btn btn-gold" type="submit">Sign in</button>
+      <div class="a-links"><button type="button" data-wgo="forgot">Forgot password?</button><button type="button" data-wgo="up">Create an account</button></div>
+    </form>
+
+    <form class="a-step form" data-step="up" novalidate hidden>
+      <h2>Create your <em>account</em>.</h2>
+      <p class="sub">We'll email you a 6-digit code to confirm it's you.</p>
+      <label>Full name<input class="field" name="name" autocomplete="name" required></label>
+      <label>Email<input class="field" name="email" type="email" autocomplete="email" required></label>
+      <p class="a-err"></p>
+      <button class="btn btn-gold" type="submit">Send my code</button>
+      <div class="a-links a-center"><span>Already have an account? <button type="button" data-wgo="in">Sign in</button></span></div>
+    </form>
+
+    <form class="a-step form" data-step="code" novalidate hidden>
+      <h2>Check your <em>email</em>.</h2>
+      <p class="sub">We sent a 6-digit code to <b class="a-to"></b>. It expires in 10 minutes.</p>
+      <input class="field code-in" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" required>
+      <p class="a-err"></p>
+      <button class="btn btn-gold" type="submit">Verify</button>
+      <div class="a-links"><button type="button" class="a-back">Change email</button><button type="button" class="a-resend" disabled>Resend code</button></div>
+    </form>
+
+    <form class="a-step form" data-step="pass" novalidate hidden>
+      <h2 class="a-pass-title">Create a <em>password</em>.</h2>
+      <label>Password<span class="pw"><input class="field" name="pass" type="password" autocomplete="new-password" required><button class="eye" type="button">Show</button></span></label>
+      <ul class="rules"><li data-r="len">8+ characters</li><li data-r="let">A letter</li><li data-r="num">A number</li></ul>
+      <label>Confirm password<input class="field" name="pass2" type="password" autocomplete="new-password" required></label>
+      <p class="a-err"></p>
+      <button class="btn btn-gold a-pass-btn" type="submit">Create account</button>
+    </form>
+
+    <form class="a-step form" data-step="forgot" novalidate hidden>
+      <h2>Reset your <em>password</em>.</h2>
+      <p class="sub">Enter your email and we'll send you a code.</p>
+      <label>Email<input class="field" name="email" type="email" autocomplete="email" required></label>
+      <p class="a-err"></p>
+      <button class="btn btn-gold" type="submit">Send code</button>
+      <div class="a-links a-center"><button type="button" data-wgo="in">Back to sign in</button></div>
+    </form>
+
+    <div class="a-step" data-step="done" hidden>
+      <div class="w-logo">Sill<span>a</span>ge</div>
+      <h2 class="a-done-title">Welcome.</h2>
+      <p class="sub a-done-text"></p>
+      <button class="btn btn-gold" type="button" data-wclose>Start shopping</button>
+    </div>
+  </div>
+</div>
+
 <script src="products.js"></script>
 <script>
 /* ===== Shop settings: edit these ===== */
+/* ===== Email: paste the Sillage Google Apps Script web app URL to send real emails (see email/SETUP.md).
+   Leave blank and emails only appear in the on-site inbox (Account → Inbox). ===== */
+const EMAIL = {
+  scriptUrl: "",
+};
+
 const SHOP = {
   name: "Sillage",
   whatsapp: "2349125837823",            // country code + number, no + or spaces
@@ -614,6 +801,7 @@ function deliveryFee(){
 function renderBag(){
   const body = $("#bagBody"), foot = $("#bagFoot");
   $("#bagTitle").textContent = step === "bag" ? "Your bag" : "Delivery";
+  if (step === "done") return renderDone();
   if (!bag.length){
     step = "bag";
     body.innerHTML = `<div class="bag-empty"><h3>Your bag is empty</h3><p>Find a scent you love.</p><br><button class="btn btn-gold" data-close data-go="all">Shop fragrances</button></div>`;
@@ -635,6 +823,14 @@ function renderBag(){
       <button class="btn btn-gold" data-step="details">Checkout</button>`;
     return;
   }
+  if (step === "done") return renderDone();
+  if (!getUser()){
+    body.innerHTML = `<div class="gate"><h3>Almost there</h3><p>Sign in or create an account to check out. We'll email your order confirmation and save your details for next time.</p>
+      <button class="btn btn-gold" data-auth="in">Sign in</button><button class="btn btn-line" data-auth="up">Create an account</button></div>`;
+    foot.innerHTML = `<button class="link" style="align-self:center" data-step="bag">Back to bag</button>`;
+    return;
+  }
+  if (!order.name) order.name = getUser().name;
   const states = Object.values(DELIVERY.states).flat().sort();
   const z = zoneOf(order.state), fee = deliveryFee();
   body.innerHTML = `
@@ -674,10 +870,29 @@ function sendOrder(){
     `Name: ${order.name}`, `Phone: ${order.phone}`, `Address: ${order.address}, ${order.state}`,
     order.note ? `Note: ${order.note}` : "",
   ].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
+  const u = getUser();
+  const o = {no: ref, at: Date.now(), name: order.name, phone: order.phone, address: order.address, state: order.state, note: order.note,
+    ship, days: z === "lagos" && order.ship === "exp" ? [0,0] : DELIVERY.zones[z].days, sub, fee, total: sub + fee,
+    items: bag.map(l => ({id: l.id, size: l.size, qty: l.qty}))};
+  const all = store.get("sillageOrders", {}); (all[u.email] = all[u.email] || []).unshift(o); store.set("sillageOrders", all);
+  mailOrder(o, u.email);
   openWA(text);
-  bag = []; saveBag(); step = "bag";
-  renderBag(); closeSheets();
-  toast(`Order ${ref} sent to WhatsApp. Thank you!`);
+  bag = []; saveBag(); lastOrder = o; step = "done";
+  renderBag();
+}
+let lastOrder = null;
+function renderDone(){
+  const o = lastOrder, u = getUser();
+  $("#bagTitle").textContent = "Order placed";
+  $("#bagBody").innerHTML = `<div class="done"><div class="tick">✓</div><h3>Thank you, ${esc((o ? o.name : u ? u.name : "").split(" ")[0])}.</h3>
+    <p>Order <b>${o ? o.no : ""}</b> is in. We've emailed your confirmation to <b>${esc(u ? u.email : "")}</b> and opened WhatsApp so you can send it to us.</p>
+    <p>We'll confirm stock and payment, then deliver ${o ? etaText(o) : "soon"}.</p></div>`;
+  $("#bagFoot").innerHTML = `<button class="btn btn-gold" data-close data-doneok>Keep shopping</button><button class="link" style="align-self:center" data-acctview="orders">View my orders</button>`;
+}
+function etaText(o){
+  if (!o.days[1]) return "today (Lagos same-day)";
+  const d = n => new Date(o.at + n*864e5).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  return `between ${d(o.days[0])} and ${d(o.days[1])}`;
 }
 
 /* ----- events ----- */
@@ -703,9 +918,13 @@ document.addEventListener("click", e => {
   if (d.rm){ bag.splice(+d.rm, 1); saveBag(); renderBag(); }
   if (d.step){ step = d.step; renderBag(); $("#bag").scrollTop = 0; }
   if (d.send !== undefined) sendOrder();
+  if (d.doneok !== undefined){ step = "bag"; }
+  if (d.auth){ authReturn = "checkout"; closeSheets(); showWelcome(d.auth); }
+  if (d.acctview){ openAcct(d.acctview); }
   if (t.classList.contains("js-wa")){ e.preventDefault(); openWA(`Hello ${SHOP.name}! I'd like help choosing a fragrance.`); }
 });
 document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("#welcome").hidden){ finishWelcome(); return; }
   if (e.key === "Escape") closeSheets();
   if ((e.key === "Enter" || e.key === " ") && e.target.dataset?.open){ e.preventDefault(); showProduct(e.target.dataset.open); }
 });
@@ -719,14 +938,282 @@ document.addEventListener("input", e => {
 });
 $("#sort").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
 $("#scrim").addEventListener("click", closeSheets);
-$("#bagBtn").addEventListener("click", () => { renderBag(); openSheet("bag"); });
+$("#bagBtn").addEventListener("click", () => { if (step === "done") step = "bag"; renderBag(); openSheet("bag"); });
+
+
+/* ===== accounts (kept in this browser; passwords are salted + hashed with PBKDF2, never stored as text) ===== */
+const normEmail = e => String(e || "").trim().toLowerCase();
+const validEmail = e => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e);
+const accounts = () => store.get("sillageAccounts", {});
+const getUser = () => { const s = store.get("sillageSession", null), a = s && accounts()[s]; return a ? {name: a.name, email: s} : null; };
+const first = n => String(n || "").trim().split(/\s+/)[0];
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+async function hashPassword(pass, saltHex){
+  const salt = saltHex ? new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16))) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256"}, key, 256);
+  return {salt: hex(salt), hash: hex(bits)};
+}
+
+/* ===== email: on-site inbox, plus real emails through Google Apps Script when EMAIL.scriptUrl is set ===== */
+const liveMail = () => /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(EMAIL.scriptUrl || "");
+async function callMail(action, data){
+  if (!liveMail()) return null;
+  try {
+    const r = await fetch(EMAIL.scriptUrl, {method: "POST", body: JSON.stringify(Object.assign({action}, data))});
+    return await r.json();
+  } catch (e){ console.warn("Email service unreachable", e); return null; }
+}
+const inbox = () => store.get("sillageInbox", []);
+const myMail = () => { const u = getUser(); return u ? inbox().filter(m => m.to === u.email) : []; };
+const mailHTML = inner => `<div class="em"><div class="em-head">Sill<span>a</span>ge</div><div class="em-body">${inner}</div>
+  <div class="em-foot">You're receiving this because you used ${esc(SHOP.name)}. Questions? Reply to this email or message us on WhatsApp.</div></div>`;
+function saveMail({to, subject, preview, inner}, pop = true){
+  const m = {id: Date.now() + Math.random().toString(36).slice(2, 6), to: normEmail(to), subject, preview, html: mailHTML(inner), at: Date.now(), read: false};
+  const box = inbox(); box.unshift(m); store.set("sillageInbox", box.slice(0, 60));
+  if (pop) notify(m);
+  refreshUser();
+  return m;
+}
+let notifT;
+function notify(m){
+  const n = $("#notif");
+  n.innerHTML = `<span class="ic">S</span><span><small><span>Sillage · Email</span><span>now</span></small><b>${esc(m.subject)}</b><span class="pv">${esc(m.preview)}</span></span>`;
+  n.dataset.id = m.id; n.classList.add("on");
+  clearTimeout(notifT); notifT = setTimeout(() => n.classList.remove("on"), 7000);
+}
+$("#notif").addEventListener("click", () => { $("#notif").classList.remove("on"); if (getUser()) openAcct("mail", $("#notif").dataset.id); });
+
+const mailCode = (to, code, what) => saveMail({to, subject: `Your Sillage code: ${code}`, preview: `Use ${code} to ${what}. It expires in 10 minutes.`,
+  inner: `<h3>Your code</h3><p>Use this code to ${what}:</p><div class="em-code">${code}</div><p>It expires in 10 minutes. If you didn't ask for this, you can ignore this email.</p>`});
+function mailWelcome(u){
+  callMail("welcome", {email: u.email, name: u.name});
+  return saveMail({to: u.email, subject: `Welcome to Sillage, ${first(u.name)}`, preview: "Your account is ready. Here's what you can do next.",
+    inner: `<img src="img/ysl-libre-spray.jpg" alt="" style="display:block;width:100%;height:180px;object-fit:cover;border-radius:12px;margin:0 0 16px"><h3>Welcome, ${esc(first(u.name))}.</h3>
+    <p>Your Sillage account is ready. Every bottle we sell is 100% authentic, and we're always happy to help you find your signature scent.</p>
+    <div class="em-box"><b>With your account you can:</b><br>· Check out faster with your saved details<br>· Get every order confirmation by email<br>· See all your orders in one place</div>
+    <p>See you soon,<br>The Sillage team</p>`}, false);
+}
+function mailOrder(o, to){
+  const items = o.items.map(l => { const p = byId(l.id), [lab, pr] = p.sizes[l.size]; return {p, lab, total: pr * l.qty, qty: l.qty}; });
+  const where = `${o.address}, ${o.state}`;
+  callMail("order", {email: to, order: {
+    no: o.no, name: o.name, ship: o.ship, note: o.note || "",
+    items: items.map(i => ({name: i.p.name, img: i.p.imgs[0], detail: `${i.lab} · Qty ${i.qty}`, price: money(i.total)})),
+    sub: money(o.sub), fee: o.fee ? money(o.fee) : "Free", total: money(o.total),
+    payText: `We've received your order on WhatsApp. We'll confirm stock and send payment details there before we dispatch.`,
+    whereLabel: "Delivery", where, eta: etaText(o)}});
+  const rows = items.map(i => `<tr><td style="width:58px;padding-right:10px"><img src="img/thumb/${i.p.imgs[0]}" alt="" style="display:block;width:50px;height:50px;object-fit:cover;border-radius:8px"></td><td>${esc(i.p.name)}<br><small>${esc(i.lab)} · Qty ${i.qty}</small></td><td>${money(i.total)}</td></tr>`).join("");
+  return saveMail({to, subject: `Order confirmed #${o.no}`, preview: `Thank you, ${first(o.name)}! ${money(o.total)} · arriving ${etaText(o)}`,
+    inner: `<h3>Thank you, ${esc(first(o.name))}.</h3><p>Your order <b>#${o.no}</b> is confirmed and being packed with care.</p>
+    <table class="em-table">${rows}<tr><td></td><td>Subtotal</td><td>${money(o.sub)}</td></tr><tr><td></td><td>Delivery (${esc(o.ship)})</td><td>${o.fee ? money(o.fee) : "Free"}</td></tr><tr class="t"><td></td><td>Total</td><td>${money(o.total)}</td></tr></table>
+    ${o.note ? `<div class="em-box"><b>Your note</b><br><i>“${esc(o.note)}”</i></div>` : ""}
+    <div class="em-box">We've received your order on WhatsApp. We'll confirm stock and send payment details there before we dispatch.</div>
+    <p><b>Delivery:</b> ${esc(where)}<br>Estimated: ${etaText(o)}</p>`});
+}
+
+/* ===== account panel ===== */
+function refreshUser(){
+  const u = getUser(), unread = myMail().filter(m => !m.read).length;
+  $("#acctLbl").textContent = u ? first(u.name) : "Sign in";
+  $("#acctDot").hidden = !unread;
+}
+let acctView = "main";
+function openAcct(view = "main", mailId){
+  if (!getUser()){ showWelcome("start"); return; }
+  acctView = view; renderAcct(mailId);
+  if (!$("#acct").classList.contains("on")) openSheet("acct");
+}
+function renderAcct(mailId){
+  const u = getUser(); if (!u){ closeSheets(); return; }
+  const body = $("#acctBody"), mails = myMail(), unread = mails.filter(m => !m.read).length;
+  const orders = (store.get("sillageOrders", {})[u.email] || []);
+  const back = `<button class="link" style="align-self:start" data-acctview="main">← Back</button>`;
+  if (acctView === "inbox"){
+    $("#acctTitle").textContent = "Inbox";
+    body.innerHTML = back + (mails.length ? mails.map(m => `<button class="mail-row${m.read ? "" : " unread"}" data-mail="${m.id}"><i></i><span><b>${esc(m.subject)}</b><span>${esc(m.preview)}</span></span><small>${new Date(m.at).toLocaleDateString("en-GB", {day: "numeric", month: "short"})}</small></button>`).join("")
+      : `<p style="color:var(--muted)">No emails yet.</p>`) + (liveMail() ? `<p style="color:var(--muted);font-size:.82rem">Copies of the emails we sent to ${esc(u.email)}.</p>` : "");
+  } else if (acctView === "mail"){
+    const box = inbox(), m = box.find(x => x.id === mailId);
+    if (!m){ acctView = "inbox"; return renderAcct(); }
+    m.read = true; store.set("sillageInbox", box); refreshUser();
+    $("#acctTitle").textContent = "Email";
+    body.innerHTML = `<button class="link" style="align-self:start" data-acctview="inbox">← Inbox</button>
+      <div><b style="font-weight:500">${esc(m.subject)}</b><br><small style="color:var(--muted)">From Sillage · to ${esc(m.to)} · ${new Date(m.at).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"})}</small></div>${m.html}`;
+  } else if (acctView === "orders"){
+    $("#acctTitle").textContent = "My orders";
+    body.innerHTML = back + (orders.length ? orders.map(o => `<div class="order-card"><b>#${o.no} · ${money(o.total)}</b>
+      <small>${new Date(o.at).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"})} · ${esc(o.ship)}</small>
+      <span>${o.items.map(l => { const p = byId(l.id); return p ? `${esc(p.name)} (${esc(p.sizes[l.size][0])}) × ${l.qty}` : ""; }).join("<br>")}</span>
+      <small>Delivering to ${esc(o.address)}, ${esc(o.state)}</small></div>`).join("") : `<p style="color:var(--muted)">No orders yet.</p>`);
+  } else {
+    $("#acctTitle").textContent = "Account";
+    body.innerHTML = `<div class="acct-hi"><h3>Hi, ${esc(first(u.name))}.</h3><small>${esc(u.email)}</small></div>
+      <button class="row-btn" data-acctview="inbox"><span>Inbox<small>Codes, welcome and order emails</small></span>${unread ? `<span class="pill">${unread}</span>` : "›"}</button>
+      <button class="row-btn" data-acctview="orders"><span>My orders<small>${orders.length ? orders.length + " order" + (orders.length > 1 ? "s" : "") : "Nothing yet"}</small></span>›</button>
+      <button class="row-btn" data-signout><span>Sign out<small>You can sign back in any time</small></span>›</button>`;
+  }
+  $("#acct").scrollTop = 0;
+}
+$("#acctBody").addEventListener("click", e => {
+  const m = e.target.closest("[data-mail]"); if (m){ acctView = "mail"; renderAcct(m.dataset.mail); return; }
+  if (e.target.closest("[data-signout]")){
+    store.set("sillageSession", null); refreshUser(); closeSheets(); toast("You're signed out"); if (step !== "bag"){ step = "bag"; }
+  }
+});
+$("#acctBtn").addEventListener("click", () => openAcct("main"));
+
+/* ===== welcome page + sign in / create account ===== */
+const W = $("#welcome");
+const steps = [...W.querySelectorAll(".a-step")];
+const stepEl = n => steps.find(s => s.dataset.step === n);
+const flow = {mode: null, name: "", email: "", code: null, exp: 0, tries: 0, verified: false, server: false};
+let authReturn = null;
+function showStep(n){
+  steps.forEach(s => s.hidden = s.dataset.step !== n);
+  const s = stepEl(n), e = s.querySelector(".a-err"); if (e) e.textContent = "";
+  setTimeout(() => { const f = s.querySelector("input"); if (f) f.focus(); }, 60);
+}
+function showWelcome(step = "start"){
+  W.hidden = false; requestAnimationFrame(() => W.classList.remove("gone"));
+  document.body.classList.add("lock"); showStep(step);
+}
+function finishWelcome(){
+  W.classList.add("gone"); document.body.classList.remove("lock");
+  try { sessionStorage.setItem("sillageWelcomed", "1"); } catch (e) {}
+  setTimeout(() => { W.hidden = true; }, 600);
+  if (authReturn === "checkout" && getUser() && bag.length){ step = "details"; renderBag(); openSheet("bag"); }
+  authReturn = null;
+}
+const err = (n, t) => { stepEl(n).querySelector(".a-err").textContent = t; return false; };
+function busy(form, on, label){
+  const b = form.querySelector('button[type="submit"]'); b.disabled = on;
+  if (on){ b.dataset.l = b.textContent; b.innerHTML = `<span class="spin"></span> ${label}`; } else b.textContent = b.dataset.l || b.textContent;
+}
+W.addEventListener("click", e => {
+  const g = e.target.closest("[data-wgo]");
+  if (g){
+    const from = g.closest(".a-step"), em = from.querySelector('[name="email"]');
+    showStep(g.dataset.wgo);
+    const to = stepEl(g.dataset.wgo).querySelector('[name="email"]');
+    if (em && to && em.value && !to.value) to.value = em.value;
+  }
+  if (e.target.closest("[data-wclose]")) finishWelcome();
+  const eye = e.target.closest(".eye");
+  if (eye){ const i = eye.previousElementSibling, show = i.type === "password"; i.type = show ? "text" : "password"; eye.textContent = show ? "Hide" : "Show"; }
+});
+
+let resendT;
+async function sendCode(){
+  const from = flow.mode === "reset" ? "forgot" : "up";
+  Object.assign(flow, {exp: Date.now() + 600000, tries: 0, verified: false, server: false, code: null});
+  if (liveMail()){
+    const form = stepEl(from); busy(form, true, "Sending…");
+    const r = await callMail("code", {email: flow.email, name: flow.name, purpose: flow.mode === "reset" ? "reset" : "signup"});
+    busy(form, false);
+    if (r && r.ok) flow.server = true;
+    else if (r && r.error === "too_many") return err(from, "Too many codes requested. Please wait a minute and try again.");
+    else if (r && r.error === "bad_email") return err(from, "Please check the email address.");
+  }
+  if (!flow.server){
+    flow.code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+    mailCode(flow.email, flow.code, flow.mode === "reset" ? "reset your password" : "confirm your email");
+  }
+  const s = stepEl("code"), r = s.querySelector(".a-resend");
+  s.querySelector(".a-to").textContent = flow.email; s.code.value = "";
+  let left = 30; r.disabled = true; r.textContent = `Resend in ${left}s`;
+  clearInterval(resendT); resendT = setInterval(() => { left--; if (left <= 0){ clearInterval(resendT); r.disabled = false; r.textContent = "Resend code"; } else r.textContent = `Resend in ${left}s`; }, 1000);
+  showStep("code");
+}
+stepEl("code").querySelector(".a-resend").addEventListener("click", sendCode);
+stepEl("code").querySelector(".a-back").addEventListener("click", () => showStep(flow.mode === "reset" ? "forgot" : "up"));
+stepEl("code").code.addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); if (e.target.value.length === 6) stepEl("code").requestSubmit(); });
+
+stepEl("in").addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target;
+  const email = normEmail(f.email.value), pass = f.pass.value, acct = accounts()[email];
+  if (!validEmail(email)) return err("in", "Please enter a valid email.");
+  if (!pass) return err("in", "Please enter your password.");
+  if (!acct) return err("in", "No account with this email yet. Create one instead.");
+  busy(f, true, "Signing in…");
+  const {hash} = await hashPassword(pass, acct.salt);
+  busy(f, false);
+  if (hash !== acct.hash) return err("in", "That password isn't right. Try again or reset it.");
+  store.set("sillageSession", email); f.pass.value = "";
+  refreshUser(); finishWelcome(); toast(`Welcome back, ${first(acct.name)}`);
+});
+stepEl("up").addEventListener("submit", e => {
+  e.preventDefault(); const f = e.target;
+  const name = f.name.value.trim().replace(/\s+/g, " "), email = normEmail(f.email.value);
+  if (name.length < 2) return err("up", "Please enter your name.");
+  if (!validEmail(email)) return err("up", "Please enter a valid email.");
+  if (accounts()[email]) return err("up", "An account already uses this email. Sign in instead.");
+  Object.assign(flow, {mode: "up", name, email}); sendCode();
+});
+stepEl("forgot").addEventListener("submit", e => {
+  e.preventDefault(); const email = normEmail(e.target.email.value);
+  if (!validEmail(email)) return err("forgot", "Please enter a valid email.");
+  if (!accounts()[email]) return err("forgot", "No account with this email.");
+  Object.assign(flow, {mode: "reset", name: accounts()[email].name, email}); sendCode();
+});
+let verifying = false;
+stepEl("code").addEventListener("submit", async e => {
+  e.preventDefault(); const v = e.target.code.value.trim();
+  if (verifying) return;
+  if (Date.now() > flow.exp) return err("code", "This code has expired. Tap Resend code.");
+  if (++flow.tries > 5) return err("code", "Too many attempts. Tap Resend code for a new one.");
+  if (flow.server){
+    verifying = true; busy(e.target, true, "Checking…");
+    const r = await callMail("verify", {email: flow.email, code: v});
+    busy(e.target, false); verifying = false;
+    if (!r) return err("code", "Couldn't check the code. Check your connection and try again.");
+    if (!r.ok) return err("code", r.error === "expired" ? "This code has expired. Tap Resend code." : r.error === "too_many" ? "Too many attempts. Tap Resend code for a new one." : "That code isn't right. Check your email and try again.");
+  } else if (v !== flow.code) return err("code", "That code isn't right. Check your email and try again.");
+  flow.verified = true; flow.code = null;
+  const s = stepEl("pass");
+  s.querySelector(".a-pass-title").innerHTML = flow.mode === "reset" ? "Choose a new <em>password</em>." : "Create a <em>password</em>.";
+  s.querySelector(".a-pass-btn").textContent = flow.mode === "reset" ? "Save password" : "Create account";
+  s.pass.value = s.pass2.value = ""; checkRules(); showStep("pass");
+});
+const RULES = {len: p => p.length >= 8, let: p => /[a-z]/i.test(p), num: p => /\d/.test(p)};
+function checkRules(){ const p = stepEl("pass").pass.value; stepEl("pass").querySelectorAll(".rules li").forEach(li => li.classList.toggle("ok", RULES[li.dataset.r](p))); }
+stepEl("pass").pass.addEventListener("input", checkRules);
+stepEl("pass").addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target;
+  if (!flow.verified) return showStep(flow.mode === "reset" ? "forgot" : "up");
+  if (!Object.values(RULES).every(r => r(f.pass.value))) return err("pass", "Use at least 8 characters with a letter and a number.");
+  if (f.pass.value !== f.pass2.value) return err("pass", "The passwords don't match.");
+  busy(f, true, "Saving…");
+  const {salt, hash} = await hashPassword(f.pass.value);
+  busy(f, false);
+  const all = accounts(), isNew = flow.mode !== "reset";
+  all[flow.email] = Object.assign(all[flow.email] || {name: flow.name, created: Date.now()}, {salt, hash});
+  store.set("sillageAccounts", all); store.set("sillageSession", flow.email);
+  flow.verified = false; f.pass.value = f.pass2.value = "";
+  const u = getUser();
+  if (isNew) mailWelcome(u);
+  refreshUser();
+  const d = stepEl("done");
+  d.querySelector(".a-done-title").innerHTML = isNew ? `Welcome, <em>${esc(first(u.name))}</em>.` : "Password <em>saved</em>.";
+  d.querySelector(".a-done-text").textContent = isNew
+    ? `Your account is ready, and we've sent a welcome email to ${u.email}. Time to find your signature scent.`
+    : "You're signed in with your new password.";
+  d.querySelector("[data-wclose]").textContent = authReturn === "checkout" ? "Continue to checkout" : "Start shopping";
+  showStep("done");
+});
 
 /* ----- start ----- */
 $("#igLink").href = SHOP.instagram; $("#ttLink").href = SHOP.tiktok;
 $("#countAll").textContent = FRAGRANCES.length;
 $("#families").innerHTML = Object.entries(FAMILIES).map(([f, d]) =>
   `<button class="fam" data-famgo="${f}"><b>${f}</b><small>${d}</small></button>`).join("");
-render(); saveBag();
+render(); saveBag(); refreshUser();
+(function(){
+  let seen = false; try { seen = sessionStorage.getItem("sillageWelcomed") === "1"; } catch (e) {}
+  const u = getUser();
+  if (!u && !seen) showWelcome("start");
+  else if (u && !seen){ try { sessionStorage.setItem("sillageWelcomed", "1"); } catch (e) {} setTimeout(() => toast(`Welcome back, ${first(u.name)}`), 400); }
+})();
 </script>
 </body>
 </html>
