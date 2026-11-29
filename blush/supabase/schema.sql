@@ -98,3 +98,45 @@ create policy "admins list product photos" on storage.objects for select to auth
 drop policy if exists "admins delete product photos" on storage.objects;
 create policy "admins delete product photos" on storage.objects for delete to authenticated
   using (bucket_id = 'product-photos' and public.is_admin());
+
+-- ===== Stock =====
+-- Each product has a stock count. Placing an order takes it down (and is refused if there isn't enough);
+-- cancelling an order puts it back. The shop shows "Sold out" at 0.
+alter table public.products add column if not exists stock integer not null default 10 check (stock >= 0);
+alter table public.products drop column if exists sold_out;
+
+create or replace function public.take_stock() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare it jsonb; q int;
+begin
+  for it in select * from jsonb_array_elements(new.items) loop
+    q := greatest(coalesce((it->>'qty')::int, 1), 1);
+    update public.products set stock = stock - q, updated_at = now()
+      where id = it->>'id' and stock >= q;
+    if not found then
+      raise exception 'out_of_stock:%', it->>'id' using errcode = 'P0001';
+    end if;
+  end loop;
+  return new;
+end $$;
+drop trigger if exists orders_take_stock on public.orders;
+create trigger orders_take_stock before insert on public.orders
+  for each row execute function public.take_stock();
+
+create or replace function public.restock_on_cancel() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare it jsonb; q int; dir int;
+begin
+  if new.status = old.status then return new; end if;
+  if new.status = 'Cancelled' then dir := 1;          -- cancelled: put items back
+  elsif old.status = 'Cancelled' then dir := -1;      -- un-cancelled: take them again
+  else return new; end if;
+  for it in select * from jsonb_array_elements(new.items) loop
+    q := greatest(coalesce((it->>'qty')::int, 1), 1);
+    update public.products set stock = greatest(stock + dir * q, 0), updated_at = now() where id = it->>'id';
+  end loop;
+  return new;
+end $$;
+drop trigger if exists orders_restock on public.orders;
+create trigger orders_restock after update of status on public.orders
+  for each row execute function public.restock_on_cancel();

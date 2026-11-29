@@ -76,6 +76,12 @@
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);background:var(--ink);color:#fff;padding:.8em 1.4em;border-radius:999px;font-size:.88rem;transition:transform .35s;z-index:20}
   .toast.on{transform:translateX(-50%) translateY(0)}
   .rm{color:#a0182c;font-size:.8rem;text-decoration:underline}
+  .ed{color:var(--ink);font-size:.8rem;text-decoration:underline;margin-right:8px}
+  td .stockcell{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  td input.stock{width:80px}
+  .pill{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:.3em .7em;border-radius:999px;white-space:nowrap}
+  .pill.out{background:#f5e6e8;color:#a0182c}
+  .pill.low{background:#fff4e0;color:#8a5a00}
   /* add product */
   .sheet{position:fixed;inset:0;z-index:30;background:rgba(42,22,25,.45);display:flex;justify-content:flex-end}
   .sheet-box{background:var(--paper);width:min(520px,100%);height:100%;overflow:auto;padding:26px 24px 40px;box-shadow:-20px 0 40px -20px rgba(0,0,0,.3)}
@@ -147,7 +153,7 @@
       <div class="bar"><input id="pq" type="search" placeholder="Search products…"><button class="btn" id="addBtn" type="button">+ Add product</button></div>
       <p style="color:var(--muted);font-size:.85rem;margin:-4px 0 12px">Price and sold-out changes save automatically and show on the shop at once.</p>
       <table>
-        <thead><tr><th></th><th>Product</th><th class="hide-sm">Category</th><th>Price (₦)</th><th>Sold out</th><th></th></tr></thead>
+        <thead><tr><th></th><th>Product</th><th class="hide-sm">Category</th><th>Price (₦)</th><th>Stock</th><th></th></tr></thead>
         <tbody id="products"></tbody>
       </table>
     </section>
@@ -157,8 +163,8 @@
 
 <div class="sheet" id="sheet" hidden>
   <form class="sheet-box" id="addForm" novalidate>
-    <h2>Add product</h2>
-    <p class="sub">It appears at the top of the shop as soon as you save.</p>
+    <h2 id="sheetTitle">Add product</h2>
+    <p class="sub" id="sheetSub">It appears at the top of the shop as soon as you save.</p>
     <div class="field"><span>Photos (first one is the main photo)</span>
       <div class="photos" id="photos"><label class="addph" id="addPh">+ Add<br>photos<input type="file" id="phInput" accept="image/*" multiple hidden></label></div>
     </div>
@@ -169,7 +175,11 @@
     </div>
     <div class="two">
       <label class="field"><span>Price (₦)</span><input name="price" type="number" min="0" step="500" placeholder="25000"></label>
+      <label class="field"><span>Stock (how many you have)</span><input name="stock" type="number" min="0" step="1" placeholder="10"></label>
+    </div>
+    <div class="two">
       <label class="field"><span>Label (optional)</span><select name="badge"><option value="">None</option><option selected>New</option><option>Bestseller</option><option>Limited</option><option>Statement</option></select></label>
+      <span></span>
     </div>
     <label class="field"><span>Description</span><textarea name="desc" maxlength="300" placeholder="What it is, the finish, the size…"></textarea></label>
     <div class="field"><span>Shades / options</span><div id="shades"></div>
@@ -272,6 +282,8 @@ async function loadProducts(){
   if (error){ $("#products").innerHTML = `<tr><td colspan="6">Couldn't load products.</td></tr>`; return; }
   PRODUCTS = data; renderProducts(); renderOrders();
 }
+const LOW_STOCK = 3;
+const stockPill = n => n <= 0 ? `<span class="pill out">Sold out</span>` : n <= LOW_STOCK ? `<span class="pill low">Only ${n} left</span>` : "";
 function renderProducts(){
   const q = $("#pq").value.trim().toLowerCase();
   $("#products").innerHTML = PRODUCTS.filter(p => !q || (p.data.name + " " + p.data.cat).toLowerCase().includes(q)).map(p => `
@@ -280,8 +292,8 @@ function renderProducts(){
       <td>${esc(p.data.name)}</td>
       <td class="hide-sm">${esc(p.data.cat)}</td>
       <td><input type="number" min="0" step="500" value="${p.price}" data-f="price"></td>
-      <td><label class="tog"><input type="checkbox" data-f="sold_out" ${p.sold_out ? "checked" : ""}> <span class="hide-sm">Sold out</span></label></td>
-      <td><span class="saved">Saved ✓</span> <button class="rm" type="button" data-rm>Remove</button></td>
+      <td><div class="stockcell"><input class="stock" type="number" min="0" step="1" value="${p.stock}" data-f="stock" aria-label="Stock">${stockPill(p.stock)}</div></td>
+      <td><span class="saved">Saved ✓</span> <button class="ed" type="button" data-ed>Edit</button><button class="rm" type="button" data-rm>Remove</button></td>
     </tr>`).join("");
 }
 $("#pq").addEventListener("input", renderProducts);
@@ -297,34 +309,51 @@ $("#products").addEventListener("click", async e => {
   PRODUCTS = PRODUCTS.filter(x => x.id !== id); renderProducts(); toast("Product removed");
 });
 
-// ---- add a product
-let newPhotos = [];
+// ---- add or edit a product (same form)
+let photos = [], editing = null;          // photos: {src} already saved, or {file, url} new from this device
 const sheet = $("#sheet"), form = $("#addForm");
-function shadeRow(name = "", color = "#c98a7e"){
+const isUploaded = src => /\/product-photos\//.test(src || "");
+function shadeRow(name = "", color = "#c98a7e", idx){
   const d = document.createElement("div"); d.className = "shade";
-  d.innerHTML = `<input type="text" maxlength="40" placeholder="Shade name, e.g. Rose" value="${esc(name)}"><input type="color" value="${color}"><button type="button" aria-label="Remove shade">×</button>`;
+  if (idx !== undefined) d.dataset.idx = idx;          // which photo this shade shows
+  d.innerHTML = `<input type="text" maxlength="40" placeholder="Shade name, e.g. Rose" value="${esc(name)}"><input type="color" value="${esc(color)}"><button type="button" aria-label="Remove shade">×</button>`;
   d.querySelector("button").onclick = () => d.remove();
   $("#shades").appendChild(d);
 }
+const asHex = c => /^#[0-9a-f]{6}$/i.test(c || "") ? c : "#c98a7e";
 function drawPhotos(){
   $("#photos").querySelectorAll(".ph").forEach(x => x.remove());
-  newPhotos.forEach((f, i) => {
+  photos.forEach((ph, i) => {
     const d = document.createElement("div"); d.className = "ph";
-    d.innerHTML = `<img src="${f.url}" alt="">${i === 0 ? "<em>Main</em>" : ""}<button type="button" aria-label="Remove photo">×</button>`;
-    d.querySelector("button").onclick = () => { URL.revokeObjectURL(f.url); newPhotos.splice(i, 1); drawPhotos(); };
+    d.innerHTML = `<img src="${esc(ph.url || (/^https?:/.test(ph.src) ? ph.src : "img/" + ph.src))}" alt="">${i === 0 ? "<em>Main</em>" : ""}<button type="button" aria-label="Remove photo">×</button>`;
+    d.querySelector("button").onclick = () => { if (ph.url) URL.revokeObjectURL(ph.url); photos.splice(i, 1); drawPhotos(); };
     $("#photos").insertBefore(d, $("#addPh"));
   });
 }
-$("#addBtn").addEventListener("click", () => {
-  form.reset(); newPhotos = []; drawPhotos(); $("#shades").innerHTML = ""; shadeRow(); $("#addErr").textContent = "";
-  $("#brands").innerHTML = [...new Set(PRODUCTS.map(p => p.data.brand || p.data.name.split(" ")[0]))].sort().map(b => `<option value="${esc(b)}">`).join("");
-  sheet.hidden = false; form.name.focus();
-});
+function openSheet(p){
+  editing = p ? p.id : null;
+  form.reset(); $("#shades").innerHTML = ""; $("#addErr").textContent = "";
+  $("#brands").innerHTML = [...new Set(PRODUCTS.map(x => x.data.brand || x.data.name.split(" ")[0]))].sort().map(b => `<option value="${esc(b)}">`).join("");
+  $("#sheetTitle").textContent = p ? "Edit product" : "Add product";
+  $("#sheetSub").textContent = p ? "Changes show on the shop as soon as you save." : "It appears at the top of the shop as soon as you save.";
+  $("#addSave").textContent = p ? "Save changes" : "Save product";
+  if (p){
+    const d = p.data;
+    photos = (d.imgs || []).map(src => ({src}));
+    form.name.value = d.name || ""; form.brand.value = d.brand || ""; form.cat.value = d.cat || "Lips";
+    form.price.value = p.price; form.stock.value = p.stock; form.badge.value = d.badge || ""; form.desc.value = d.desc || "";
+    (d.colors || []).forEach(c => c[0] === "Tell us your shade" ? (form.tellShade.checked = true) : shadeRow(c[0], asHex(c[1]), c[2]));
+    if (!$("#shades").children.length) shadeRow();
+  } else { photos = []; form.stock.value = 10; shadeRow(); }
+  drawPhotos(); sheet.hidden = false; form.name.focus();
+}
+$("#addBtn").addEventListener("click", () => openSheet(null));
+$("#products").addEventListener("click", e => { const b = e.target.closest("[data-ed]"); if (b) openSheet(PRODUCTS.find(x => x.id === b.closest("tr").dataset.id)); });
 $("#addCancel").addEventListener("click", () => sheet.hidden = true);
 sheet.addEventListener("click", e => { if (e.target === sheet) sheet.hidden = true; });
 $("#addShade").addEventListener("click", () => shadeRow());
 $("#phInput").addEventListener("change", e => {
-  [...e.target.files].slice(0, 6 - newPhotos.length).forEach(f => newPhotos.push({file: f, url: URL.createObjectURL(f)}));
+  [...e.target.files].slice(0, 6 - photos.length).forEach(f => photos.push({file: f, url: URL.createObjectURL(f)}));
   e.target.value = ""; drawPhotos();
 });
 // shrink photos before upload: max 1000px, JPEG
@@ -344,44 +373,60 @@ function shrink(file){
 const slug = t => t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "product";
 form.addEventListener("submit", async e => {
   e.preventDefault(); const f = form, errEl = $("#addErr"); errEl.textContent = "";
-  const name = f.name.value.trim(), price = Math.round(+f.price.value);
-  const colors = [...$("#shades").querySelectorAll(".shade")].map(d => [d.querySelector("input[type=text]").value.trim(), d.querySelector("input[type=color]").value]).filter(c => c[0]);
+  const name = f.name.value.trim(), price = Math.round(+f.price.value), stock = Math.round(+f.stock.value);
+  const colors = [...$("#shades").querySelectorAll(".shade")].map(d => {
+    const c = [d.querySelector("input[type=text]").value.trim(), d.querySelector("input[type=color]").value];
+    if (d.dataset.idx !== undefined && +d.dataset.idx < photos.length) c.push(+d.dataset.idx);
+    return c;
+  }).filter(c => c[0]);
   if (f.tellShade.checked) colors.push(["Tell us your shade", "#c99a74"]);
-  if (!newPhotos.length) return errEl.textContent = "Add at least one photo.";
+  if (!photos.length) return errEl.textContent = "Add at least one photo.";
   if (name.length < 3) return errEl.textContent = "Enter the product name.";
   if (!(price > 0)) return errEl.textContent = "Enter a price.";
+  if (!(stock >= 0) || f.stock.value === "") return errEl.textContent = "Enter how many you have in stock (0 if sold out).";
   if (!colors.length) return errEl.textContent = "Add at least one shade (or tick \"Tell us your shade\").";
-  const btn = $("#addSave"); btn.disabled = true;
+  const btn = $("#addSave"), label = btn.textContent; btn.disabled = true;
   try {
-    const id = slug(name) + "-" + Math.random().toString(36).slice(2, 6), imgs = [];
-    for (let i = 0; i < newPhotos.length; i++){
-      btn.textContent = `Uploading photo ${i + 1} of ${newPhotos.length}…`;
-      const blob = await shrink(newPhotos[i].file), path = `${id}/${i + 1}-${Date.now()}.jpg`;
+    const old = editing ? PRODUCTS.find(x => x.id === editing) : null;
+    const id = old ? old.id : slug(name) + "-" + Math.random().toString(36).slice(2, 6), imgs = [];
+    const fresh = photos.filter(ph => ph.file).length; let n = 0;
+    for (let i = 0; i < photos.length; i++){
+      const ph = photos[i];
+      if (!ph.file){ imgs.push(ph.src); continue; }
+      btn.textContent = `Uploading photo ${++n} of ${fresh}…`;
+      const blob = await shrink(ph.file), path = `${id}/${i + 1}-${Date.now()}.jpg`;
       const {error} = await sb.storage.from("product-photos").upload(path, blob, {contentType: "image/jpeg", cacheControl: "31536000"});
       if (error) throw error;
       imgs.push(sb.storage.from("product-photos").getPublicUrl(path).data.publicUrl);
     }
     btn.textContent = "Saving…";
-    const top = PRODUCTS.reduce((m, p) => Math.min(m, p.sort), 0) - 1;
-    const data = {group: "Beauty", name, cat: f.cat.value, imgs, colors, desc: f.desc.value.trim()};
-    if (f.brand.value.trim()) data.brand = f.brand.value.trim();
-    if (f.badge.value) data.badge = f.badge.value;
-    if (f.badge.value === "Limited") data.badgeWine = true;
-    const {error} = await sb.from("products").insert({id, data, price, sort: top});
-    if (error) throw error;
-    sheet.hidden = true; newPhotos = []; await loadProducts(); toast(`"${name}" added to the shop`);
+    const data = Object.assign({}, old ? old.data : {group: "Beauty"}, {name, cat: f.cat.value, imgs, colors, desc: f.desc.value.trim()});
+    if (f.brand.value.trim()) data.brand = f.brand.value.trim(); else delete data.brand;
+    if (f.badge.value) data.badge = f.badge.value; else delete data.badge;
+    if (f.badge.value === "Limited") data.badgeWine = true; else delete data.badgeWine;
+    const res = old
+      ? await sb.from("products").update({data, price, stock, updated_at: new Date().toISOString()}).eq("id", id)
+      : await sb.from("products").insert({id, data, price, stock, sort: PRODUCTS.reduce((m, p) => Math.min(m, p.sort), 0) - 1});
+    if (res.error) throw res.error;
+    if (old){                                   // tidy up uploaded photos that were taken off
+      const gone = (old.data.imgs || []).filter(u => isUploaded(u) && !imgs.includes(u)).map(u => decodeURIComponent(u.split("/product-photos/")[1]));
+      if (gone.length) sb.storage.from("product-photos").remove(gone).then(() => {});
+    }
+    sheet.hidden = true; photos = []; await loadProducts(); toast(old ? `"${name}" updated` : `"${name}" added to the shop`);
   } catch(err){ errEl.textContent = "Couldn't save the product. Check your connection and try again."; }
-  btn.disabled = false; btn.textContent = "Save product";
+  btn.disabled = false; btn.textContent = label;
 });
 
 $("#products").addEventListener("change", async e => {
   const el = e.target.closest("[data-f]"); if (!el) return;
   const tr = el.closest("tr"), id = tr.dataset.id;
-  const patch = el.dataset.f === "price" ? {price: Math.max(0, Math.round(+el.value || 0))} : {sold_out: el.checked};
+  const n = Math.max(0, Math.round(+el.value || 0)); el.value = n;
+  const patch = el.dataset.f === "price" ? {price: n} : {stock: n};
   patch.updated_at = new Date().toISOString();
   const {error} = await sb.from("products").update(patch).eq("id", id);
   if (error){ toast("Couldn't save. Try again."); return loadProducts(); }
   Object.assign(PRODUCTS.find(p => p.id === id), patch);
+  if (patch.stock !== undefined){ const old = tr.querySelector(".pill"); if (old) old.remove(); el.insertAdjacentHTML("afterend", stockPill(patch.stock)); }
   const s = tr.querySelector(".saved"); s.classList.add("on"); setTimeout(() => s.classList.remove("on"), 1500);
 });
 </script>
