@@ -1,23 +1,28 @@
 # Oriel
 
-A cinematic one-page site for Oriel, a Lagos perfume house. Instead of scrolling down a page, visitors move through five full-screen scenes. Each scroll, swipe, arrow key or click on the chapter bar zooms into the next one:
+A Lagos perfume house selling designer perfumes (YSL, Chanel, Dior, Tom Ford…), Arabian perfumes (Lattafa, Afnan, Armaf, Rasasi…) and its own house blends. It's built like Blush: customers browse, pick a size, and check out with delivery fees by state. Payment is simulated (no money is charged), and every order can also be sent on WhatsApp.
 
-1. **Arrival**: an aerial view of the city and the maison
-2. **The Maison**: the building's entrance with the name on the front
-3. **The Atelier**: inside, where the perfumes are made
-4. **Collection**: four fragrances with notes and prices, ordered on WhatsApp
-5. **Visit**: address, hours, consultation booking
+Everything for this site lives in this `oriel/` folder, so it can move to its own repository or domain as it is. It's plain HTML with no build step: open `index.html` in a browser to preview.
 
-Everything for this site lives in this `oriel/` folder, separate from Strut and Blush, so it can move to its own repository or domain as it is. It's plain HTML with no build step: open `index.html` in a browser to preview.
+## How it works
+
+1. **Splash and cinematic intro**: five full-screen scenes (Arrival → The Maison → The Atelier → Collection → Visit) that zoom into each other on scroll, swipe or tap.
+2. **Shop**: delivery state picker, search (by name, brand or note), scent-family chips (Oud, Amber, Floral, Fresh, Woody, Sweet), a campaign banner, tabs (Designer, Arabian, Oriel house, Saved) and the product grid.
+3. **Perfume page**: sizes with prices, scent notes (top, heart, base), delivery estimate to the chosen state, quantity, add to bag, ask on WhatsApp.
+4. **Bag and checkout**: contact details; delivery by state (standard, plus same-day express and pickup in Lagos; free over a set amount); payment by card (simulated, with a live card preview), bank transfer, or pay on delivery (Lagos only); optional gift wrap with a note.
+5. **Confirmation**: order number, delivery date, a tracking strip, payment instructions for transfers, and "Share order on WhatsApp". Past orders are under the orders icon.
+
+Bag, saved perfumes, address and orders live in the visitor's browser. To make orders reach the shop on any device, connect Supabase the same way Blush does (see `../blush/supabase/README.md`).
 
 ## Editing
 
-At the top of the `<script>` in `index.html`:
-
-- `BRAND`: name, city, WhatsApp number, Instagram, address, hours, optional ambient sound
-- `CHAPTERS`: each scene's photo or video and the text on its card
-- `FRAGRANCES`: name, notes, price and bottle colour
+- `products.js`: every perfume's brand, name, line (designer, arabian, house), for whom, scent families, sizes and prices, notes, description and photo. Products without a photo show a drawn bottle in their own colours.
+- Top of the `<script>` in `index.html`:
+  - `BRAND`: name, WhatsApp number, Instagram, address, hours, gift wrap price
+  - `DELIVERY`: zones, fees, days, states, free-delivery threshold, pickup point, bank details for transfers
+  - `CHAPTERS`: the intro scenes and their text
+- Photos live in `img/`. Put a perfume's photo there and set its `img` in `products.js`.
 
 ## Images
 
-Until real photos exist, each scene shows a placeholder gradient (and a drawn bottle on the collection scene). Drop `scene-1.jpg` … `scene-5.jpg` into `img/` and they replace the placeholders automatically. [PROMPTS.md](PROMPTS.md) has a ready-made AI image prompt for each scene.
+Scene 4 and the YSL Libre product use `img/libre.jpg`. Scenes 1, 2, 3 and 5 still show placeholder gradients: drop `scene-1.jpg`, `scene-2.jpg`, `scene-3.jpg` and `scene-5.jpg` into `img/` and they replace them automatically. [PROMPTS.md](PROMPTS.md) has an AI image prompt for each.

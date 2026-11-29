@@ -1,6 +1,6 @@
 # Oriel: image prompts
 
-Make one image per scene, save it in `oriel/img/` with the file name shown, and the site uses it automatically. You don't need to change any code.
+Make one image for each of scenes 1, 2, 3 and 5, save it in `oriel/img/` with the file name shown, and the site uses it automatically. You don't need to change any code.
 
 **Tips**
 - Use a wide format: **16:9** (Midjourney: `--ar 16:9`; other tools have a "landscape" or "widescreen" option). Aim for at least 2400 px wide.
@@ -22,10 +22,8 @@ Street-level view of the same building's entrance: a tall façade of warm traver
 ### 3 · The Atelier → `img/scene-3.jpg`
 Inside the perfume house: a perfumer's atelier with a curved wooden "perfume organ" holding hundreds of small amber glass vials, brass details, walnut shelves, warm pools of lamplight, raw ingredients in bowls (vanilla pods, oud wood, dried rose petals), soft depth of field. *(+ style line)*
 
-### 4 · The Collection → `img/scene-4.jpg`
-A dark, warm studio still life: on the right half of the frame, four luxury square glass perfume bottles with heavy gold caps, filled with amber, pale sea-blue, deep burgundy and honey-gold liquid, on a travertine plinth, dramatic side light, soft reflections. Leave the left half calm and dark for text. *(+ style line)*
-
-> Once this photo is in, the drawn bottle on this scene hides automatically.
+### 4 · The Collection: done
+This scene uses the YSL Libre campaign photo (`img/libre.jpg`). To change it, set `portrait` for the Collection chapter at the top of the script in `index.html`.
 
 ### 5 · Visit → `img/scene-5.jpg`
 The same building entrance at blue hour/night: the gold "ORIEL" lettering softly lit, the boutique glowing warm through the glass, palm silhouettes, a quiet wet street reflecting the lights. Leave the lower centre calm for text. *(+ style line, swap "golden hour" for "blue hour")*
