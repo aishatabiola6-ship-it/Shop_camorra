@@ -11,12 +11,13 @@
 <meta property="og:image" content="img/dior-homme-parfum.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Oswald:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Oswald:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0e1d2c; --bg-2:#12253a; --card:#182f47; --line:#26425a;
     --text:#f1eef5; --muted:#9fb2c8; --gold:#86a8cf; --gold-2:#e1cbd7;
     --serif:"Cormorant Garamond",Georgia,serif;
+    --brand:"Cinzel","Trajan Pro",Georgia,serif;
     --sans:"Jost",system-ui,-apple-system,Segoe UI,sans-serif;
     --r:14px;
   }
@@ -44,7 +45,7 @@
   /* NAV */
   .nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
   .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
-  .logo{font-family:var(--serif);font-size:1.7rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500}
+  .logo{font-family:var(--brand);font-size:1.45rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500}
   .logo span{color:var(--gold)}
   .nav-links{display:flex;gap:28px;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase}
   .nav-links a{color:var(--muted);transition:.2s}
@@ -237,7 +238,7 @@
   @keyframes wIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
   .w-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#a59a8a;font-size:1.3rem}
   .w-x:hover{color:#f3ebdf}
-  .w-logo{font-family:var(--serif);font-size:2rem;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+  .w-logo{font-family:var(--brand);font-size:1.7rem;letter-spacing:.22em;font-weight:500;text-transform:uppercase;text-align:center}
   .w-logo span{color:#c9a15a}
   .a-step{display:flex;flex-direction:column;gap:14px}
   .a-step[hidden]{display:none}
@@ -293,7 +294,7 @@
   .order-card b{font-weight:500}
   .order-card small{color:var(--muted)}
   .em{background:#f6f0e8;color:#1b1714;border-radius:16px;overflow:hidden;font-weight:400}
-  .em-head{background:#0f0d0b;color:#f3ebdf;text-align:center;padding:18px;font-family:var(--serif);font-size:1.7rem;letter-spacing:.2em;text-transform:uppercase}
+  .em-head{background:#0f0d0b;color:#f3ebdf;text-align:center;padding:18px;font-family:var(--brand);font-size:1.4rem;letter-spacing:.22em;text-transform:uppercase}
   .em-head span{color:#c9a15a}
   .em-body{padding:22px 20px 8px;font-size:.95rem}
   .em-body h3{font-family:var(--serif);font-size:1.7rem;margin-bottom:8px}
@@ -328,7 +329,7 @@
   .welcome[data-stage=splash] .w-bg,.welcome[data-stage=feature] .w-bg,.welcome[data-stage=splash] .w-card,.welcome[data-stage=feature] .w-card{opacity:0;visibility:hidden}
   .w-bg,.w-card{transition:opacity .9s ease,visibility .9s}
   .w-splash{background:radial-gradient(60% 50% at 50% 50%,#1b1610 0%,#0b0908 70%);cursor:pointer}
-  .sp-word{font-family:var(--serif);font-size:clamp(3rem,11vw,7.5rem);letter-spacing:.32em;margin-right:-.32em;text-transform:uppercase;color:#f3ebdf;font-weight:500;display:flex;justify-content:center}
+  .sp-word{font-family:var(--brand);font-size:clamp(2.4rem,9vw,6.4rem);letter-spacing:.28em;margin-right:-.28em;text-transform:uppercase;color:#f3ebdf;font-weight:500;display:flex;justify-content:center}
   .sp-word span{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(18px)}
   .sp-word span.g{color:#c9a15a}
   .welcome[data-stage=splash] .sp-word span{animation:letterIn 1.1s cubic-bezier(.2,.8,.2,1) forwards}
@@ -385,6 +386,52 @@
     .welcome .sp-word span,.welcome .sp-line,.welcome .sp-tag,.welcome .ft-arch,.welcome .ft-glow,.welcome .ft-copy>*{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
     .welcome .sp-line{width:min(320px,60vw)}
     .welcome .ft-mist{display:none}
+  }
+
+  /* ===== MOTION: hero slideshow, marquee, reveals ===== */
+  .hero-img img{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;transform:scale(1.04)}
+  .hero-img img.on{opacity:1;animation:kenburns 9s ease-out forwards}
+  @keyframes kenburns{from{transform:scale(1.12)}to{transform:scale(1.02)}}
+  .hero .wrap>*{opacity:0;transform:translateY(22px)}
+  body.hero-in .hero .wrap>*{animation:heroUp .9s cubic-bezier(.2,.8,.2,1) forwards}
+  body.hero-in .hero .wrap>*:nth-child(2){animation-delay:.12s}
+  body.hero-in .hero .wrap>*:nth-child(3){animation-delay:.24s}
+  body.hero-in .hero .wrap>*:nth-child(4){animation-delay:.36s}
+  body.hero-in .hero .wrap>*:nth-child(5){animation-delay:.5s}
+  @keyframes heroUp{to{opacity:1;transform:none}}
+  .hero-dots{position:absolute;right:24px;bottom:28px;display:flex;gap:8px;z-index:2}
+  .hero-dots button{width:28px;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}
+  .hero-dots button.on{background:var(--gold-2)}
+  @media (max-width:760px){.hero-dots{right:16px;bottom:18px}}
+
+  .marquee{overflow:hidden;border-block:1px solid var(--line);background:var(--bg-2);padding:18px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+  .mq-track{display:flex;width:max-content;animation:mq 40s linear infinite}
+  .marquee:hover .mq-track{animation-play-state:paused}
+  .mq-track span{font-family:var(--brand);font-size:1.05rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);padding:0 28px;white-space:nowrap;display:flex;align-items:center;gap:56px}
+  .mq-track span::after{content:"✦";color:var(--gold);font-size:.7rem;letter-spacing:0}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  .trust{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:34px 0 0}
+  .trust div{padding:18px 18px 18px 22px;border-left:1px solid var(--gold)}
+  .trust b{display:block;font-family:var(--serif);font-size:1.3rem;font-weight:500}
+  .trust span{color:var(--muted);font-size:.86rem}
+  @media (max-width:860px){.trust{grid-template-columns:1fr 1fr}}
+  @media (max-width:480px){.trust{gap:14px 10px;padding-top:26px}.trust div{padding:4px 0 4px 12px}.trust b{font-size:1.08rem}.trust span{font-size:.76rem;display:block;line-height:1.35}}
+
+  .rv{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+  .rv.in{opacity:1;transform:none}
+  .grid .card{animation:cardIn .6s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .card-img .alt{position:absolute;inset:0;opacity:0;transition:opacity .5s ease}
+  .card:hover .card-img .alt{opacity:1}
+  .tile span,.tile h3{transition:transform .5s ease}
+  .tile:hover h3{transform:translateX(6px)}
+  @media (prefers-reduced-motion:reduce){
+    .hero-img img.on{animation:none}
+    .hero .wrap>*,.rv{opacity:1!important;transform:none!important;animation:none!important}
+    .mq-track{animation:none}
+    .marquee{overflow-x:auto}
+    .grid .card{animation:none}
   }
 
   /* ===== MODES: For Her (sensual) and For Him (masculine) ===== */
@@ -477,7 +524,11 @@
 
 <main id="top">
   <section class="hero" style="padding:0">
-    <div class="hero-img"><img src="img/dior-homme-parfum.jpg" alt="A man in a suit spraying Dior Homme Parfum on his wrist"></div>
+    <div class="hero-img" id="heroImgs">
+      <img class="on" src="img/dior-homme-parfum.jpg" alt="A man in a suit spraying Dior Homme Parfum on his wrist" style="object-position:62% 40%">
+      <img src="img/ysl-libre-spray.jpg" alt="A woman spraying YSL Libre on her neck in golden light" style="object-position:70% 50%" loading="lazy">
+      <img src="img/armani-swy-intensely.jpg" alt="Armani Stronger With You Intensely held up in a perfume boutique" style="object-position:50% 45%" loading="lazy">
+    </div>
     <div class="wrap">
       <p class="eyebrow">Colognes &amp; perfumes</p>
       <h1>Leave a <em>trail</em> they remember.</h1>
@@ -494,13 +545,21 @@
     </div>
   </section>
 
+  <div class="marquee" aria-label="Fragrance houses we carry"><div class="mq-track" id="mqTrack"></div></div>
+  <div class="trust wrap rv">
+    <div><b>100% authentic</b><span>Sourced from trusted distributors</span></div>
+    <div><b>Nationwide delivery</b><span>Lagos same-day, 1–6 days elsewhere</span></div>
+    <div><b>Gift-ready</b><span>Boxed and ready to give</span></div>
+    <div><b>Order on WhatsApp</b><span>Real people, quick answers</span></div>
+  </div>
+
   <section id="collections">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head rv">
         <div><p class="eyebrow">Collections</p><h2>Shop by who wears it</h2></div>
         <p>From fresh daytime colognes to deep evening ouds, every bottle is boxed and ready to gift.</p>
       </div>
-      <div class="tiles">
+      <div class="tiles rv">
         <button class="tile" data-go="him"><img src="img/azzaro-most-wanted.jpg" alt="" loading="lazy"><div class="tile-body"><span>Colognes</span><h3>For Him</h3></div></button>
         <button class="tile" data-go="her"><img src="img/ysl-libre-spray.jpg" alt="" loading="lazy" style="object-position:70% 60%"><div class="tile-body"><span>Perfumes</span><h3>For Her</h3></div></button>
         <button class="tile" data-go="unisex"><img src="img/rc-sultan.jpg" alt="" loading="lazy"><div class="tile-body"><span>Oud &amp; amber</span><h3>Unisex</h3></div></button>
@@ -533,7 +592,7 @@
   </section>
 
   <section id="story">
-    <div class="wrap story">
+    <div class="wrap story rv">
       <div class="story-imgs">
         <img src="img/dang-zeus.jpg" alt="A woman holding a bottle of Dang! Zeus" loading="lazy">
         <img src="img/dossier-better-days.jpg" alt="A woman holding a bottle of Dossier Better Days" loading="lazy">
@@ -551,7 +610,7 @@
   <section id="how" style="padding-top:0">
     <div class="wrap">
       <div class="sec-head"><div><p class="eyebrow">Ordering</p><h2>How it works</h2></div></div>
-      <div class="steps">
+      <div class="steps rv">
         <div class="step"><b>01</b><h3>Pick your scent</h3><p>Choose a fragrance and size, then add it to your bag.</p></div>
         <div class="step"><b>02</b><h3>Send your order</h3><p>Enter your delivery details. Your order opens in WhatsApp, ready to send.</p></div>
         <div class="step"><b>03</b><h3>Pay &amp; receive</h3><p>We confirm stock and payment, then deliver to your door in 1–6 days.</p></div>
@@ -758,9 +817,9 @@ function renderGrid(){
     (!q || [p.name, p.brand, p.family, p.desc, ...p.notes].join(" ").toLowerCase().includes(q)));
   if (state.sort === "low") list = [...list].sort((a,b) => from(a) - from(b));
   if (state.sort === "high") list = [...list].sort((a,b) => from(b) - from(a));
-  $("#grid").innerHTML = list.length ? list.map(p => `
-    <article class="card" data-open="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}">
-      <div class="card-img"><img src="img/${p.imgs[0]}" alt="${esc(p.name)}" loading="lazy">${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}</div>
+  $("#grid").innerHTML = list.length ? list.map((p, i) => `
+    <article class="card" data-open="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}" style="animation-delay:${Math.min(i, 8) * 55}ms">
+      <div class="card-img"><img src="img/${p.imgs[0]}" alt="${esc(p.name)}" loading="lazy">${p.imgs[1] ? `<img class="alt" src="img/${p.imgs[1]}" alt="" loading="lazy">` : ""}${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ""}</div>
       <div>
         <div class="card-brand">${esc(p.brand)} · ${esc(p.family)}</div>
         <h3>${esc(p.name)}</h3>
@@ -1190,7 +1249,7 @@ W.addEventListener("click", e => {
   if (W.dataset.stage === "splash") toFeature(); else if (W.dataset.stage === "feature") toAuth();
 });
 function finishWelcome(){
-  clearTimeout(introT);
+  clearTimeout(introT); playHero();
   W.classList.add("gone"); document.body.classList.remove("lock");
   try { sessionStorage.setItem("sillageWelcomed", "1"); } catch (e) {}
   setTimeout(() => { W.hidden = true; }, 600);
@@ -1314,6 +1373,28 @@ stepEl("pass").addEventListener("submit", async e => {
   showStep("done");
 });
 
+
+/* ===== motion: hero slideshow, brand marquee, reveal on scroll ===== */
+const calmMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function heroShow(){
+  const imgs = [...document.querySelectorAll("#heroImgs img")]; if (imgs.length < 2) return;
+  const dots = document.createElement("div"); dots.className = "hero-dots";
+  dots.innerHTML = imgs.map((_, i) => `<button type="button" aria-label="Photo ${i + 1}"${i ? "" : ' class="on"'}></button>`).join("");
+  document.querySelector(".hero").appendChild(dots);
+  let cur = 0, t;
+  const show = n => { imgs[cur].classList.remove("on"); dots.children[cur].classList.remove("on"); cur = n; imgs[cur].classList.add("on"); dots.children[cur].classList.add("on"); };
+  const loop = () => { clearInterval(t); if (!calmMotion) t = setInterval(() => show((cur + 1) % imgs.length), 6500); };
+  dots.addEventListener("click", e => { const b = e.target.closest("button"); if (b){ show([...dots.children].indexOf(b)); loop(); } });
+  loop();
+})();
+const HOUSES = ["Dior", "Chanel", "YSL", "Prada", "Amouage", "Parfums de Marly", "Versace", "Armani", "Jean Paul Gaultier", "Azzaro", "Lattafa", "Afnan", "Maison Asrar", "Royal Crown"];
+$("#mqTrack").innerHTML = [...HOUSES, ...HOUSES].map(h => `<span>${esc(h)}</span>`).join("");
+const playHero = () => document.body.classList.add("hero-in");
+if ("IntersectionObserver" in window && !calmMotion){
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .15});
+  document.querySelectorAll(".rv").forEach(el => io.observe(el));
+} else document.querySelectorAll(".rv").forEach(el => el.classList.add("in"));
+
 /* ----- start ----- */
 $("#igLink").href = SHOP.instagram; $("#ttLink").href = SHOP.tiktok;
 $("#countAll").textContent = FRAGRANCES.length;
@@ -1324,7 +1405,8 @@ render(); saveBag(); refreshUser();
   let seen = false; try { seen = sessionStorage.getItem("sillageWelcomed") === "1"; } catch (e) {}
   const u = getUser();
   if (!u && !seen) showIntro();
-  else if (u && !seen){ try { sessionStorage.setItem("sillageWelcomed", "1"); } catch (e) {} setTimeout(() => toast(`Welcome back, ${first(u.name)}`), 400); }
+  else playHero();
+  if (u && !seen){ try { sessionStorage.setItem("sillageWelcomed", "1"); } catch (e) {} setTimeout(() => toast(`Welcome back, ${first(u.name)}`), 400); }
 })();
 </script>
 </body>
