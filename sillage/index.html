@@ -158,8 +158,8 @@
   #product{left:50%;top:50%;width:min(980px,100% - 32px);max-height:min(88vh,760px);border-radius:20px;transform:translate(-50%,-46%);opacity:0;pointer-events:none}
   #product.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
   .pd{display:grid;grid-template-columns:1fr 1fr}
-  .pd-media{background:var(--card);position:relative}
-  .pd-media>img{width:100%;height:100%;max-height:min(88vh,760px);object-fit:cover}
+  .pd-media{background:var(--card);position:sticky;top:0;align-self:start;height:min(88vh,760px)}
+  .pd-media>img{width:100%;height:100%;object-fit:cover}
   .thumbs{position:absolute;left:14px;bottom:14px;display:flex;gap:8px}
   .thumbs button{width:52px;height:64px;border-radius:8px;overflow:hidden;border:2px solid transparent;opacity:.7}
   .thumbs button.on{border-color:var(--gold);opacity:1}
@@ -185,7 +185,8 @@
     #product{left:0;right:0;top:auto;bottom:0;width:100%;max-height:92vh;border-radius:20px 20px 0 0;transform:translateY(100%);opacity:1}
     #product.on{transform:translateY(0)}
     .pd{grid-template-columns:1fr}
-    .pd-media>img{aspect-ratio:1/1;max-height:none}
+    .pd-media{position:relative;height:auto}
+    .pd-media>img{aspect-ratio:1/1;height:auto}
     .pd-body{padding:26px 20px 32px}
   }
 
@@ -270,7 +271,7 @@
       </div>
       <div class="tiles">
         <button class="tile" data-go="him"><img src="img/azzaro-most-wanted.jpg" alt="" loading="lazy"><div class="tile-body"><span>Colognes</span><h3>For Him</h3></div></button>
-        <button class="tile" data-go="her"><img src="img/jpg-scandal.jpg" alt="" loading="lazy"><div class="tile-body"><span>Perfumes</span><h3>For Her</h3></div></button>
+        <button class="tile" data-go="her"><img src="img/ysl-libre-spray.jpg" alt="" loading="lazy" style="object-position:70% 60%"><div class="tile-body"><span>Perfumes</span><h3>For Her</h3></div></button>
         <button class="tile" data-go="unisex"><img src="img/rc-sultan.jpg" alt="" loading="lazy"><div class="tile-body"><span>Oud &amp; amber</span><h3>Unisex</h3></div></button>
       </div>
     </div>
@@ -473,7 +474,7 @@ function showProduct(id){
 }
 function renderProduct(){
   const p = byId(pick.id); if (!p) return;
-  const [label, price] = p.sizes[pick.size];
+  const price = p.sizes[pick.size][1];
   $("#product").innerHTML = `
     <button class="close" data-close aria-label="Close">×</button>
     <div class="pd">
@@ -498,7 +499,7 @@ function renderProduct(){
         </div>
         <div class="pd-actions">
           <div class="qty"><button data-qty="-1" aria-label="Less">−</button><output>${pick.qty}</output><button data-qty="1" aria-label="More">+</button></div>
-          <button class="btn btn-gold" data-add>Add to bag · ${esc(label)}</button>
+          <button class="btn btn-gold" data-add>Add to bag</button>
         </div>
         <button class="link" style="align-self:start" data-ask>Ask about this scent on WhatsApp</button>
       </div>
