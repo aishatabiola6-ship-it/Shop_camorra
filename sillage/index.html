@@ -229,6 +229,7 @@
   /* ===== WELCOME + ACCOUNTS ===== */
   .welcome{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px 16px;overflow-y:auto;background:#0b0908;transition:opacity .6s ease,visibility .6s}
   .welcome.gone{opacity:0;visibility:hidden}
+  .welcome[hidden]{display:none}
   .w-bg{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;z-index:0}
   .w-bg img{width:100%;height:100%;object-fit:cover;filter:saturate(.9)}
   .w-bg img:first-child{object-position:65% 50%}
@@ -351,12 +352,12 @@
   .hero-img img{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;transform:scale(1.04)}
   .hero-img img.on{opacity:1;animation:kenburns 9s ease-out forwards}
   @keyframes kenburns{from{transform:scale(1.12)}to{transform:scale(1.02)}}
-  .hero .wrap>*{opacity:0;transform:translateY(22px)}
-  body.hero-in .hero .wrap>*{animation:heroUp .9s cubic-bezier(.2,.8,.2,1) forwards}
-  body.hero-in .hero .wrap>*:nth-child(2){animation-delay:.12s}
-  body.hero-in .hero .wrap>*:nth-child(3){animation-delay:.24s}
-  body.hero-in .hero .wrap>*:nth-child(4){animation-delay:.36s}
-  body.hero-in .hero .wrap>*:nth-child(5){animation-delay:.5s}
+  .hero .hero-copy>*{opacity:0;transform:translateY(22px)}
+  body.hero-in .hero .hero-copy>*{animation:heroUp .9s cubic-bezier(.2,.8,.2,1) forwards}
+  body.hero-in .hero .hero-copy>*:nth-child(2){animation-delay:.12s}
+  body.hero-in .hero .hero-copy>*:nth-child(3){animation-delay:.24s}
+  body.hero-in .hero .hero-copy>*:nth-child(4){animation-delay:.36s}
+  body.hero-in .hero .hero-copy>*:nth-child(5){animation-delay:.5s}
   @keyframes heroUp{to{opacity:1;transform:none}}
   .hero-dots{position:absolute;right:24px;bottom:28px;display:flex;gap:8px;z-index:2}
   .hero-dots button{width:28px;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}
@@ -387,7 +388,7 @@
   .tile:hover h3{transform:translateX(6px)}
   @media (prefers-reduced-motion:reduce){
     .hero-img img.on{animation:none}
-    .hero .wrap>*,.rv{opacity:1!important;transform:none!important;animation:none!important}
+    .hero .hero-copy>*,.rv{opacity:1!important;transform:none!important;animation:none!important}
     .mq-track{animation:none}
     .marquee{overflow-x:auto}
     .grid .card{animation:none}
@@ -478,6 +479,39 @@
     .nav-right .bag-btn,.nav-right .acct-btn{display:none}
   }
 
+  /* ===== HERO: Strut-style collage of sharp product photos that cross-fade ===== */
+  .hero.split{min-height:auto;display:block;background:radial-gradient(55% 65% at 76% 45%,rgba(217,183,126,.16),transparent 62%),var(--bg)}
+  .hero.split::before{display:none}
+  .hero.split .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:64px 0 88px}
+  .hero.split h1{font-size:clamp(3rem,6.2vw,5.4rem)}
+  .hero-art{position:relative;aspect-ratio:4/5;width:100%;max-width:540px;justify-self:end;opacity:0;transform:translateY(24px) scale(.98)}
+  body.hero-in .hero-art{animation:heroUp 1.1s .2s cubic-bezier(.2,.8,.2,1) forwards}
+  .ha{position:absolute;overflow:hidden;background:var(--card);box-shadow:0 30px 60px -26px rgba(0,0,0,.75)}
+  .ha img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.07);transition:opacity 1.1s ease,transform 6.5s ease}
+  .ha img.on{opacity:1;transform:scale(1)}
+  .ha.a{inset:0 22% 12% 0;border-radius:999px 999px 18px 18px;border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+  .ha.b{width:44%;aspect-ratio:3/4;right:0;bottom:0;border-radius:16px;border:6px solid var(--bg)}
+  .ha.c{width:31%;aspect-ratio:1;right:3%;top:6%;border-radius:50%;border:6px solid var(--bg)}
+  .ha.c img{transition-delay:.15s}
+  .ha.b img{transition-delay:.3s}
+  .hero-art .tag{position:absolute;left:-20px;bottom:17%;z-index:2;background:#fbf6ef;color:#2a1813;padding:.85rem 1.1rem;border-radius:14px;box-shadow:0 18px 40px -14px rgba(0,0,0,.65);text-align:left;font-size:.8rem;max-width:240px;transition:opacity .45s ease,transform .45s ease}
+  .hero-art .tag small{display:block;letter-spacing:.2em;text-transform:uppercase;font-size:.6rem;color:#a0703a;margin-bottom:2px}
+  .hero-art .tag b{display:block;font-family:var(--serif);font-size:1.22rem;font-weight:600;line-height:1.15}
+  .hero-art .tag span{color:#7a655a}
+  .hero-art .tag span i{font-style:normal;color:#2a1813;font-weight:500;margin-left:6px;border-bottom:1px solid #a0703a}
+  .hero-art .tag.swap{opacity:0;transform:translateY(8px)}
+  .hero-art .hero-dots{position:absolute;left:0;right:auto;bottom:-28px}
+  @media (max-width:860px){
+    .hero.split .wrap{grid-template-columns:1fr;gap:44px;padding:26px 0 56px}
+    .hero-art{order:-1;width:86%;max-width:420px;justify-self:center}
+    .hero-art .tag{left:-8px;bottom:6%;max-width:168px;padding:.55rem .75rem;font-size:.72rem}
+    .hero-art .tag b{font-size:.98rem}
+    .hero-art .tag small{font-size:.54rem}
+    .hero-art .hero-dots{left:50%;transform:translateX(-50%);bottom:-26px}
+    .hero.split h1{font-size:clamp(2.6rem,11vw,3.6rem)}
+  }
+  @media (prefers-reduced-motion:reduce){.hero-art{opacity:1!important;transform:none!important;animation:none!important}.ha img{transition:none}}
+
   /* ===== MODES: For Her (sensual) and For Him (masculine) ===== */
   [data-mode=her]{
     --bg:#13090c; --bg-2:#1c0b11; --card:#2a111a; --line:#43202d;
@@ -567,26 +601,23 @@
 </header>
 
 <main id="top">
-  <section class="hero" style="padding:0">
-    <div class="hero-img" id="heroImgs">
-      <img class="on half" src="img/ysl-libre-portrait.jpg" alt="A woman holding YSL Libre over one eye" style="object-position:60% 28%">
-      <img src="img/dior-homme-parfum.jpg" alt="A man in a suit spraying Dior Homme Parfum on his wrist" style="object-position:62% 40%" loading="lazy">
-      <img src="img/ysl-libre-spray.jpg" alt="A woman spraying YSL Libre on her neck in golden light" style="object-position:70% 50%" loading="lazy">
-      <img src="img/armani-swy-intensely.jpg" alt="Armani Stronger With You Intensely held up in a perfume boutique" style="object-position:50% 45%" loading="lazy">
-    </div>
+  <section class="hero split" style="padding:0">
     <div class="wrap">
-      <p class="eyebrow">Colognes &amp; perfumes</p>
-      <h1>Leave a <em>trail</em> they remember.</h1>
-      <p>Designer icons and rich Arabian scents for him and her, 100% authentic and delivered across Nigeria.</p>
-      <div class="hero-cta">
-        <a href="#shop" class="btn btn-gold">Shop fragrances</a>
-        <a href="#story" class="btn btn-line">Find your scent</a>
+      <div class="hero-copy">
+        <p class="eyebrow">Colognes &amp; perfumes</p>
+        <h1>Leave a <em>trail</em> they remember.</h1>
+        <p>Designer icons and rich Arabian scents for him and her, 100% authentic and delivered across Nigeria.</p>
+        <div class="hero-cta">
+          <a href="#shop" class="btn btn-gold">Shop fragrances</a>
+          <a href="#story" class="btn btn-line">Find your scent</a>
+        </div>
+        <div class="hero-meta">
+          <div><b id="countAll">14</b>Fragrances</div>
+          <div><b>100%</b>Authentic</div>
+          <div><b>1–6 days</b>Nationwide</div>
+        </div>
       </div>
-      <div class="hero-meta">
-        <div><b id="countAll">14</b>Fragrances</div>
-        <div><b>100%</b>Authentic</div>
-        <div><b>1–6 days</b>Nationwide</div>
-      </div>
+      <div class="hero-art" id="heroArt" aria-label="Featured fragrances"></div>
     </div>
   </section>
 
@@ -1441,16 +1472,38 @@ stepEl("pass").addEventListener("submit", async e => {
 
 /* ===== motion: hero slideshow, brand marquee, reveal on scroll ===== */
 const calmMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Hero collage: each set fills the arch, the circle and the side photo. Use sharp, well-lit product photos. */
+const HERO_SETS = [
+  {main: "amouage-guidance-46", circle: "prada-paradoxe", side: "dior-hypnotic-poison"},
+  {main: "lattafa-musamam", circle: "rc-sultan", side: "ysl-y"},
+  {main: "ysl-libre-intense", mainImg: "ysl-libre-portrait.jpg", circle: "laverne-sense", side: "chanel-bleu"},
+  {main: "dior-sauvage-parfum", circle: "versace-eros", side: "dior-homme-edt"},
+].filter(h => byId(h.main) && byId(h.circle) && byId(h.side));
 (function heroShow(){
-  const imgs = [...document.querySelectorAll("#heroImgs img")]; if (imgs.length < 2) return;
-  const dots = document.createElement("div"); dots.className = "hero-dots";
-  dots.innerHTML = imgs.map((_, i) => `<button type="button" aria-label="Photo ${i + 1}"${i ? "" : ' class="on"'}></button>`).join("");
-  document.querySelector(".hero").appendChild(dots);
+  const art = $("#heroArt"); if (!art || !HERO_SETS.length) return;
+  const pic = (id, i, alt) => `<img src="img/${byId(id).imgs[0]}" alt="${alt ? esc(byId(id).name) : ""}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}${i ? "" : ' class="on"'}>`;
+  art.innerHTML =
+    `<div class="ha a">${HERO_SETS.map((h, i) => `<img src="img/${h.mainImg || byId(h.main).imgs[0]}" alt="${esc(byId(h.main).name)}"${i ? ' loading="lazy"' : ' class="on" fetchpriority="high"'}>`).join("")}</div>` +
+    `<div class="ha c">${HERO_SETS.map((h, i) => pic(h.circle, i)).join("")}</div>` +
+    `<div class="ha b">${HERO_SETS.map((h, i) => pic(h.side, i)).join("")}</div>` +
+    `<button class="tag" type="button"></button>` +
+    `<div class="hero-dots">${HERO_SETS.map((_, i) => `<button type="button" aria-label="Featured set ${i + 1}"${i ? "" : ' class="on"'}></button>`).join("")}</div>`;
+  const tag = art.querySelector(".tag"), dots = art.querySelector(".hero-dots");
   let cur = 0, t;
-  const show = n => { imgs[cur].classList.remove("on"); dots.children[cur].classList.remove("on"); cur = n; imgs[cur].classList.add("on"); dots.children[cur].classList.add("on"); };
-  const loop = () => { clearInterval(t); if (!calmMotion) t = setInterval(() => show((cur + 1) % imgs.length), 6500); };
-  dots.addEventListener("click", e => { const b = e.target.closest("button"); if (b){ show([...dots.children].indexOf(b)); loop(); } });
-  loop();
+  const label = n => {
+    const p = byId(HERO_SETS[n].main);
+    tag.dataset.open = p.id;
+    tag.innerHTML = `<small>Featured · ${p.for === "him" ? "For him" : p.for === "her" ? "For her" : "Unisex"}</small><b>${esc(p.name)}</b><span>${p.sizes.length > 1 ? "From " : ""}${money(from(p))}<i>Shop now</i></span>`;
+  };
+  const show = n => {
+    art.querySelectorAll(".ha").forEach(f => { f.children[cur].classList.remove("on"); f.children[n].classList.add("on"); });
+    dots.children[cur].classList.remove("on"); dots.children[n].classList.add("on");
+    tag.classList.add("swap"); setTimeout(() => { label(n); tag.classList.remove("swap"); }, 450);
+    cur = n;
+  };
+  const loop = () => { clearInterval(t); if (!calmMotion) t = setInterval(() => show((cur + 1) % HERO_SETS.length), 5200); };
+  dots.addEventListener("click", e => { const b = e.target.closest("button"); const n = [...dots.children].indexOf(b); if (b && n !== cur){ show(n); loop(); } });
+  label(0); loop();
 })();
 const HOUSES = ["Dior", "Chanel", "YSL", "Prada", "Amouage", "Parfums de Marly", "Versace", "Armani", "Jean Paul Gaultier", "Azzaro", "Lattafa", "Afnan", "Maison Asrar", "Royal Crown"];
 $("#mqTrack").innerHTML = [...HOUSES, ...HOUSES].map(h => `<span>${esc(h)}</span>`).join("");
