@@ -227,40 +227,40 @@
 
   /* ===== MODES: For Her (sensual) and For Him (masculine) ===== */
   [data-mode=her]{
-    --bg:#0c1440; --bg-2:#111a4f; --card:#1c2460; --line:#3a3d7a;
-    --text:#f8eef4; --muted:#cdb6cf; --gold:#c38eb4; --gold-2:#e1cbd7; --r:24px;
+    --bg:#13090c; --bg-2:#1c0b11; --card:#2a111a; --line:#43202d;
+    --text:#fbecf0; --muted:#c99eac; --gold:#e98aa2; --gold-2:#f7bccb; --r:24px;
   }
   [data-mode=him]{
-    --bg:#05161a; --bg-2:#061d22; --card:#0a2a30; --line:#0e4048;
-    --text:#e4f1f2; --muted:#80a9b0; --gold:#0f969c; --gold-2:#6da5c0; --r:3px;
+    --bg:#0a0b0c; --bg-2:#101214; --card:#171a1d; --line:#2b3035;
+    --text:#e8ebee; --muted:#8c949c; --gold:#9fb4c9; --gold-2:#d2dde8; --r:3px;
     --display:"Oswald",Impact,"Arial Narrow",sans-serif;
   }
   #shop,.sheet,.card-img,.chip,.tab,.field{transition:background-color .5s ease,border-color .5s ease,color .3s ease,border-radius .4s ease}
 
   /* her: soft curves, italic serif, rosy glow */
-  [data-mode=her] #shop{background:radial-gradient(120% 60% at 50% 0%,#4a3478 0%,var(--bg-2) 60%)}
+  [data-mode=her] #shop{background:radial-gradient(120% 60% at 50% 0%,#3a1322 0%,var(--bg-2) 60%)}
   [data-mode=her] .sec-head h2,[data-mode=her] .card h3,[data-mode=her] .pd-body h2,[data-mode=her] .bag-head h2{font-style:italic;font-weight:600}
-  [data-mode=her] .card-img{box-shadow:0 18px 40px -22px rgba(195,142,180,.55)}
-  [data-mode=her] .card:hover .card-img{box-shadow:0 22px 50px -18px rgba(195,142,180,.8)}
-  [data-mode=her] .badge{background:rgba(12,20,64,.72);color:var(--gold-2)}
+  [data-mode=her] .card-img{box-shadow:0 18px 40px -22px rgba(233,138,162,.55)}
+  [data-mode=her] .card:hover .card-img{box-shadow:0 22px 50px -18px rgba(233,138,162,.8)}
+  [data-mode=her] .badge{background:rgba(42,10,22,.72);color:var(--gold-2)}
   [data-mode=her] .tab.on{border-color:var(--gold)}
-  [data-mode=her] .chip.on{background:var(--gold);border-color:var(--gold);color:#160f35}
-  [data-mode=her] .btn-gold{background:linear-gradient(135deg,#e1cbd7,#c38eb4);color:#160f35}
-  [data-mode=her] .btn-gold:hover{background:linear-gradient(135deg,#efdde7,#d09fc2)}
+  [data-mode=her] .chip.on{background:var(--gold);border-color:var(--gold);color:#2a0b16}
+  [data-mode=her] .btn-gold{background:linear-gradient(135deg,#f2a3b7,#d76a88);color:#2a0b16}
+  [data-mode=her] .btn-gold:hover{background:linear-gradient(135deg,#f7bccb,#e27a96)}
   [data-mode=her] .size,[data-mode=her] .note,[data-mode=her] .field,[data-mode=her] .opt,[data-mode=her] .thumbs button{border-radius:16px}
 
   /* him: hard edges, condensed uppercase, steel */
-  [data-mode=him] #shop{background:linear-gradient(180deg,#072e33 0%,var(--bg-2) 40%)}
+  [data-mode=him] #shop{background:linear-gradient(180deg,#14171a 0%,var(--bg-2) 40%)}
   [data-mode=him] .sec-head h2,[data-mode=him] .card h3,[data-mode=him] .pd-body h2,[data-mode=him] .bag-head h2,[data-mode=him] .line h4{
     font-family:var(--display);text-transform:uppercase;letter-spacing:.04em;font-weight:500}
   [data-mode=him] .sec-head h2{font-size:clamp(2rem,4.4vw,3rem)}
   [data-mode=him] .card h3{font-size:1.05rem;line-height:1.25}
   [data-mode=him] .pd-body h2{font-size:2rem}
-  [data-mode=him] .badge{border-radius:2px;background:#05161a;color:var(--gold-2);border:1px solid var(--line)}
+  [data-mode=him] .badge{border-radius:2px;background:#0a0b0c;color:var(--gold-2);border:1px solid var(--line)}
   [data-mode=him] .chip,[data-mode=him] .field,[data-mode=him] .btn,[data-mode=him] .qty,[data-mode=him] .size,[data-mode=him] .note,[data-mode=him] .opt,[data-mode=him] .bag-btn,[data-mode=him] .close,[data-mode=him] .thumbs button{border-radius:3px}
-  [data-mode=him] .chip.on{background:var(--gold);border-color:var(--gold);color:#04151a}
-  [data-mode=him] .btn-gold{background:linear-gradient(180deg,#86b6cd,#0f969c);color:#04151a}
-  [data-mode=him] .btn-gold:hover{background:linear-gradient(180deg,#a3c8da,#22aab0)}
+  [data-mode=him] .chip.on{background:var(--gold);border-color:var(--gold);color:#0a0b0c}
+  [data-mode=him] .btn-gold{background:linear-gradient(180deg,#c9d5e1,#8fa3b8);color:#0a0b0c}
+  [data-mode=him] .btn-gold:hover{background:linear-gradient(180deg,#dde6ee,#a5b7c9)}
   [data-mode=him] .tab{font-family:var(--display);letter-spacing:.14em}
   [data-mode=him] .tab.on{border-color:var(--gold);border-bottom-width:3px}
   [data-mode=him] .card-img img{filter:saturate(.85) contrast(1.05)}
@@ -270,8 +270,8 @@
   [data-mode=her] .mode-banner,[data-mode=him] .mode-banner{display:grid;align-items:center;animation:bannerIn .6s ease}
   .mode-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
   .mode-banner::before{content:"";position:absolute;inset:0;z-index:-1}
-  [data-mode=her] .mode-banner::before{background:linear-gradient(90deg,rgba(12,20,64,.95) 0%,rgba(70,45,110,.65) 45%,rgba(70,45,110,0) 80%)}
-  [data-mode=him] .mode-banner::before{background:linear-gradient(90deg,rgba(5,22,26,.96) 0%,rgba(5,22,26,.7) 45%,rgba(5,22,26,.05) 80%)}
+  [data-mode=her] .mode-banner::before{background:linear-gradient(90deg,rgba(28,8,16,.95) 0%,rgba(60,14,32,.65) 45%,rgba(60,14,32,0) 80%)}
+  [data-mode=him] .mode-banner::before{background:linear-gradient(90deg,rgba(8,9,10,.96) 0%,rgba(8,9,10,.7) 45%,rgba(8,9,10,.05) 80%)}
   .mode-banner .mb-body{padding:40px;max-width:520px}
   .mode-banner h2{font-size:clamp(2.4rem,5.5vw,4rem);margin:.15em 0 .3em}
   [data-mode=her] .mode-banner h2{font-style:italic;font-weight:600}
@@ -283,8 +283,8 @@
   @media (max-width:760px){
     .mode-banner{min-height:380px;align-items:end!important}
     .mode-banner .mb-body{padding:24px}
-    [data-mode=her] .mode-banner::before{background:linear-gradient(0deg,rgba(12,20,64,.96) 25%,rgba(70,45,110,.2) 80%)}
-    [data-mode=him] .mode-banner::before{background:linear-gradient(0deg,rgba(5,22,26,.96) 25%,rgba(5,22,26,.2) 80%)}
+    [data-mode=her] .mode-banner::before{background:linear-gradient(0deg,rgba(28,8,16,.96) 25%,rgba(60,14,32,.2) 80%)}
+    [data-mode=him] .mode-banner::before{background:linear-gradient(0deg,rgba(8,9,10,.96) 25%,rgba(8,9,10,.2) 80%)}
   }
   @media (prefers-reduced-motion:reduce){.mode-banner{animation:none!important}}
 </style>
