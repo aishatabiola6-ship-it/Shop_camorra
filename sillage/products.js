@@ -94,7 +94,7 @@ const FRAGRANCES = [
    notes:["Pear, bergamot","Jasmine, rose, ylang-ylang","Musk, vanilla"],
    desc:"Eau de Toilette. A luminous bouquet of jasmine and rose in the gold-necked amphora bottle."},
   {id:"ysl-libre-intense", name:"YSL Libre Eau de Parfum Intense", brand:"YSL", for:"her", family:"Amber", badge:"Bestseller",
-   imgs:["ysl-libre-intense.jpg","ysl-libre-intense-2.jpg","ysl-libre-spray.jpg","prada-libre-flatlay.jpg"], sizes:[["50 ml",150000],["90 ml",195000]],
+   imgs:["ysl-libre-portrait.jpg","ysl-libre-intense.jpg","ysl-libre-intense-2.jpg","ysl-libre-spray.jpg","prada-libre-flatlay.jpg"], sizes:[["50 ml",150000],["90 ml",195000]],
    notes:["Lavender, mandarin, bergamot","Orange blossom, jasmine, orchid","Vanilla, tonka bean, ambergris"],
    desc:"Lavender and orange blossom on a rich vanilla base, in the bottle with the gold YSL cassandre. Sensual and long-lasting."},
   {id:"prada-paradoxe", name:"Prada Paradoxe", brand:"Prada", for:"her", family:"Floral", badge:"New",
