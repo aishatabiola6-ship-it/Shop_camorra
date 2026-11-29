@@ -307,8 +307,8 @@
   .em-table small{color:#6f655c}
   .em-btn{display:inline-block;background:#0f0d0b;color:#fff;padding:10px 20px;border-radius:999px;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;margin:4px 0 14px}
   .em-foot{padding:12px 20px 18px;font-size:.75rem;color:#6f655c;border-top:1px solid #ddd0bf}
-  .notif{position:fixed;top:12px;left:50%;transform:translate(-50%,-140%);z-index:120;width:min(400px,calc(100% - 24px));display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:18px;background:rgba(30,26,22,.94);backdrop-filter:blur(14px);color:#f3ebdf;box-shadow:0 18px 50px rgba(0,0,0,.45);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-  .notif.on{transform:translate(-50%,0)}
+  .notif{position:fixed;top:12px;left:50%;transform:translate(-50%,-140%);z-index:120;width:min(400px,calc(100% - 24px));display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:18px;background:rgba(30,26,22,.94);backdrop-filter:blur(14px);color:#f3ebdf;box-shadow:0 18px 50px rgba(0,0,0,.45);visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility .45s}
+  .notif.on{transform:translate(-50%,0);visibility:visible}
   .notif .ic{width:38px;height:38px;border-radius:10px;background:#c9a15a;color:#1a140c;display:grid;place-items:center;font-family:var(--serif);font-size:1.3rem;font-weight:600}
   .notif>span:last-child{min-width:0}
   .notif small{display:flex;justify-content:space-between;color:#a59a8a;font-size:.72rem}
@@ -321,6 +321,71 @@
   .done .tick{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold);font-size:1.8rem}
   .done h3{font-size:2rem}
   .done p{color:var(--muted);max-width:32ch}
+
+  /* ===== INTRO: brand reveal, then a featured perfume ===== */
+  .w-splash,.w-feature{position:fixed;inset:0;z-index:2;display:grid;place-items:center;text-align:center;padding:24px 16px;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s}
+  .welcome[data-stage=splash] .w-splash,.welcome[data-stage=feature] .w-feature{opacity:1;visibility:visible}
+  .welcome[data-stage=splash] .w-bg,.welcome[data-stage=feature] .w-bg,.welcome[data-stage=splash] .w-card,.welcome[data-stage=feature] .w-card{opacity:0;visibility:hidden}
+  .w-bg,.w-card{transition:opacity .9s ease,visibility .9s}
+  .w-splash{background:radial-gradient(60% 50% at 50% 50%,#1b1610 0%,#0b0908 70%);cursor:pointer}
+  .sp-word{font-family:var(--serif);font-size:clamp(3rem,11vw,7.5rem);letter-spacing:.32em;margin-right:-.32em;text-transform:uppercase;color:#f3ebdf;font-weight:500;display:flex;justify-content:center}
+  .sp-word span{display:inline-block;opacity:0;filter:blur(14px);transform:translateY(18px)}
+  .sp-word span.g{color:#c9a15a}
+  .welcome[data-stage=splash] .sp-word span{animation:letterIn 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+  .sp-line{width:0;height:1px;margin:22px auto 18px;background:linear-gradient(90deg,transparent,#c9a15a,transparent)}
+  .welcome[data-stage=splash] .sp-line{animation:lineIn 1.2s .9s ease forwards}
+  .sp-tag{font-size:.74rem;letter-spacing:.42em;text-transform:uppercase;color:#a59a8a;opacity:0}
+  .welcome[data-stage=splash] .sp-tag{animation:fadeUp .9s 1.3s ease forwards}
+  @keyframes letterIn{to{opacity:1;filter:blur(0);transform:none}}
+  @keyframes lineIn{to{width:min(320px,60vw)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .w-feature{background:radial-gradient(55% 45% at 50% 38%,#2a2014 0%,#0b0908 72%);overflow-y:auto}
+  .ft-inner{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:440px;width:100%}
+  .ft-stage{position:relative;width:min(250px,62vw);aspect-ratio:5/7;margin-bottom:6px}
+  .ft-glow{position:absolute;inset:-30% -40%;background:radial-gradient(50% 50% at 50% 55%,rgba(201,161,90,.45),transparent 70%);filter:blur(10px);opacity:0}
+  .ft-arch{position:absolute;inset:0;border-radius:999px 999px 18px 18px;overflow:hidden;border:1px solid rgba(201,161,90,.45);box-shadow:0 30px 70px rgba(0,0,0,.6);opacity:0;transform:translateY(40px) scale(.94)}
+  .ft-arch img{width:100%;height:100%;object-fit:cover}
+  .ft-arch::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,9,8,.35),transparent 40%)}
+  .ft-mist{position:absolute;inset:0;pointer-events:none}
+  .ft-mist i{position:absolute;bottom:10%;width:6px;height:6px;border-radius:50%;background:rgba(226,196,138,.75);filter:blur(1px);opacity:0}
+  .welcome[data-stage=feature] .ft-glow{animation:glowIn 1.6s .2s ease forwards,breathe 4s 1.8s ease-in-out infinite}
+  .welcome[data-stage=feature] .ft-arch{animation:riseIn 1.2s .15s cubic-bezier(.2,.8,.2,1) forwards}
+  .welcome[data-stage=feature] .ft-mist i{animation:mist 5s ease-in infinite}
+  .ft-mist i:nth-child(1){left:18%;animation-delay:1s!important}
+  .ft-mist i:nth-child(2){left:42%;animation-delay:2.2s!important;width:4px;height:4px}
+  .ft-mist i:nth-child(3){left:66%;animation-delay:1.6s!important}
+  .ft-mist i:nth-child(4){left:84%;animation-delay:3s!important;width:4px;height:4px}
+  .ft-mist i:nth-child(5){left:30%;animation-delay:3.6s!important;width:3px;height:3px}
+  @keyframes riseIn{to{opacity:1;transform:none}}
+  @keyframes glowIn{to{opacity:1}}
+  @keyframes breathe{50%{opacity:.6;transform:scale(1.05)}}
+  @keyframes mist{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-260px) translateX(14px)}}
+  .ft-copy>*{opacity:0}
+  .welcome[data-stage=feature] .ft-copy>*{animation:fadeUp .8s ease forwards}
+  .welcome[data-stage=feature] .ft-copy>*:nth-child(1){animation-delay:.9s}
+  .welcome[data-stage=feature] .ft-copy>*:nth-child(2){animation-delay:1.05s}
+  .welcome[data-stage=feature] .ft-copy>*:nth-child(3){animation-delay:1.2s}
+  .welcome[data-stage=feature] .ft-copy>*:nth-child(4){animation-delay:1.35s}
+  .welcome[data-stage=feature] .ft-copy>*:nth-child(5){animation-delay:1.5s}
+  .ft-copy{display:flex;flex-direction:column;align-items:center;gap:10px;color:#f3ebdf}
+  .ft-copy .eyebrow{color:#c9a15a}
+  .ft-copy h2{font-size:clamp(2rem,6vw,2.8rem)}
+  .ft-copy p{color:#cfc4b4;max-width:38ch;font-size:.98rem}
+  .ft-notes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .ft-notes span{font-size:.78rem;padding:.35em .9em;border:1px solid rgba(201,161,90,.35);border-radius:999px;color:#e2c48a}
+  .ft-go{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
+  .ft-go .btn{background:#c9a15a;color:#1a140c;min-width:220px}
+  .ft-go .btn:hover{background:#e2c48a}
+  .ft-bar{width:160px;height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
+  .ft-bar i{display:block;height:100%;width:0;background:#c9a15a}
+  .welcome[data-stage=feature] .ft-bar i{animation:bar 7s 1.6s linear forwards}
+  @keyframes bar{to{width:100%}}
+  @media (prefers-reduced-motion:reduce){
+    .welcome .sp-word span,.welcome .sp-line,.welcome .sp-tag,.welcome .ft-arch,.welcome .ft-glow,.welcome .ft-copy>*{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}
+    .welcome .sp-line{width:min(320px,60vw)}
+    .welcome .ft-mist{display:none}
+  }
 
   /* ===== MODES: For Her (sensual) and For Him (masculine) ===== */
   [data-mode=her]{
@@ -526,6 +591,14 @@
 <button class="notif" id="notif" type="button" aria-live="polite"></button>
 
 <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-label="Welcome to Sillage" hidden>
+  <div class="w-splash" data-skip>
+    <div>
+      <div class="sp-word" aria-label="Sillage"><span style="animation-delay:.05s">S</span><span style="animation-delay:.15s">I</span><span style="animation-delay:.25s">L</span><span style="animation-delay:.35s">L</span><span class="g" style="animation-delay:.45s">A</span><span style="animation-delay:.55s">G</span><span style="animation-delay:.65s">E</span></div>
+      <div class="sp-line"></div>
+      <div class="sp-tag">Colognes &amp; perfumes · Lagos</div>
+    </div>
+  </div>
+  <div class="w-feature" id="wFeature"></div>
   <div class="w-bg"><img src="img/ysl-libre-spray.jpg" alt=""><img src="img/dior-homme-parfum.jpg" alt=""></div>
   <div class="w-card">
     <button class="w-x" type="button" data-wclose aria-label="Close and browse">×</button>
@@ -924,7 +997,7 @@ document.addEventListener("click", e => {
   if (t.classList.contains("js-wa")){ e.preventDefault(); openWA(`Hello ${SHOP.name}! I'd like help choosing a fragrance.`); }
 });
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && !$("#welcome").hidden){ finishWelcome(); return; }
+  if (e.key === "Escape" && !$("#welcome").hidden){ if (W.dataset.stage === "splash") toFeature(); else if (W.dataset.stage === "feature") toAuth(); else finishWelcome(); return; }
   if (e.key === "Escape") closeSheets();
   if ((e.key === "Enter" || e.key === " ") && e.target.dataset?.open){ e.preventDefault(); showProduct(e.target.dataset.open); }
 });
@@ -1075,10 +1148,49 @@ function showStep(n){
   setTimeout(() => { const f = s.querySelector("input"); if (f) f.focus(); }, 60);
 }
 function showWelcome(step = "start"){
+  clearTimeout(introT); W.dataset.stage = "auth";
   W.hidden = false; requestAnimationFrame(() => W.classList.remove("gone"));
   document.body.classList.add("lock"); showStep(step);
 }
+
+/* Intro: the brand name, then a featured perfume, then sign in. Edit the featured scents here. */
+const FEATURED = [
+  {id: "dior-sauvage-parfum", line: "Bright bergamot over creamy sandalwood and vanilla. The scent people stop you to ask about."},
+  {id: "ysl-libre-intense", img: "ysl-libre-intense-2.jpg", line: "Lavender and orange blossom melting into warm vanilla. Bold, sensual and unforgettable."},
+  {id: "chanel-bleu", line: "Fresh citrus, incense and smooth cedar. Effortless confidence in a deep blue bottle."},
+  {id: "pdm-delina-royal", line: "Juicy lychee and Turkish rose on soft vanilla. Pure elegance in pink."},
+  {id: "rc-sultan", line: "Saffron, rose and rich oud under a jewelled crown. Made to be remembered."},
+];
+let introT;
+function showIntro(){
+  const list = FEATURED.filter(f => byId(f.id));
+  let i = 0; try { i = (Number(localStorage.getItem("sillageFeature")) + 1) % list.length || 0; localStorage.setItem("sillageFeature", i); } catch (e) {}
+  const f = list[i], p = byId(f.id);
+  $("#wFeature").innerHTML = `<div class="ft-inner">
+    <div class="ft-stage"><div class="ft-glow"></div><div class="ft-arch"><img src="img/${f.img || p.imgs[0]}" alt="${esc(p.name)}"></div><div class="ft-mist"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="ft-copy">
+      <p class="eyebrow">Scent of the moment</p>
+      <h2>${esc(p.name)}</h2>
+      <p>${esc(f.line)}</p>
+      <div class="ft-notes">${p.notes.map(n => `<span>${esc(n.split(",")[0])}</span>`).join("")}</div>
+      <div class="ft-go"><button class="btn" type="button" data-skip>Continue</button><div class="ft-bar"><i></i></div></div>
+    </div></div>`;
+  W.hidden = false; W.classList.remove("gone"); document.body.classList.add("lock");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  W.dataset.stage = "splash";
+  introT = setTimeout(toFeature, calm ? 1200 : 2700);
+}
+function toFeature(){
+  clearTimeout(introT); W.dataset.stage = "feature";
+  introT = setTimeout(toAuth, 8800);
+}
+function toAuth(){ clearTimeout(introT); W.dataset.stage = "auth"; showStep("start"); }
+W.addEventListener("click", e => {
+  if (!e.target.closest("[data-skip]")) return;
+  if (W.dataset.stage === "splash") toFeature(); else if (W.dataset.stage === "feature") toAuth();
+});
 function finishWelcome(){
+  clearTimeout(introT);
   W.classList.add("gone"); document.body.classList.remove("lock");
   try { sessionStorage.setItem("sillageWelcomed", "1"); } catch (e) {}
   setTimeout(() => { W.hidden = true; }, 600);
@@ -1211,7 +1323,7 @@ render(); saveBag(); refreshUser();
 (function(){
   let seen = false; try { seen = sessionStorage.getItem("sillageWelcomed") === "1"; } catch (e) {}
   const u = getUser();
-  if (!u && !seen) showWelcome("start");
+  if (!u && !seen) showIntro();
   else if (u && !seen){ try { sessionStorage.setItem("sillageWelcomed", "1"); } catch (e) {} setTimeout(() => toast(`Welcome back, ${first(u.name)}`), 400); }
 })();
 </script>
