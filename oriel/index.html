@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oriel — Maison de Parfum</title>
+<meta name="description" content="Oriel is a Lagos perfume house. Step inside the maison and discover the collection.">
+<meta name="theme-color" content="#0d0a08">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0a08;
+    --cream: #f5ecdf;
+    --muted: rgba(245, 236, 223, .68);
+    --gold: #d9b26f;
+    --glass: rgba(22, 16, 12, .42);
+    --glass-line: rgba(255, 240, 220, .16);
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --sans: "Inter", system-ui, -apple-system, sans-serif;
+    --ease: cubic-bezier(.65, 0, .25, 1);
+    --dur: 1.6s;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--ink); color: var(--cream); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  body { overscroll-behavior: none; touch-action: none; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- Scenes ---------- */
+  .stage { position: fixed; inset: 0; overflow: hidden; }
+  .scene {
+    position: absolute; inset: 0; opacity: 0; visibility: hidden;
+    transform: scale(1.12);
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s linear var(--dur);
+    will-change: transform, opacity;
+  }
+  .scene.active { opacity: 1; visibility: visible; transform: scale(1); transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s; z-index: 2; }
+  /* moving forward: the old scene keeps zooming in as it fades — like walking into it */
+  .scene.leave-fwd { opacity: 0; visibility: visible; transform: scale(1.45); z-index: 3; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+  .scene.leave-back { opacity: 0; visibility: visible; transform: scale(.88); z-index: 3; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+  .scene.enter-back { transform: scale(1.3); transition: none; }
+  .scene.enter-fwd { transform: scale(.94); transition: none; }
+
+  .scene .img {
+    position: absolute; inset: -2%;
+    background-size: cover; background-position: center;
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  .scene video.img { width: 104%; height: 104%; object-fit: cover; }
+  @keyframes drift { from { transform: scale(1) translate3d(0,0,0); } to { transform: scale(1.07) translate3d(-1.2%, -1%, 0); } }
+
+  /* Placeholder art until the real photos are in img/ (photo layers sit on top of the gradients) */
+  .s1 .img { background-image: var(--photo, none), radial-gradient(ellipse 60% 40% at 50% 62%, rgba(255,170,90,.55), transparent 70%), radial-gradient(ellipse 120% 60% at 50% 110%, #2a1a12 30%, transparent 70%), linear-gradient(180deg, #1b2236 0%, #6b4a52 42%, #e39a62 62%, #3a2418 80%, #120c09 100%); }
+  .s2 .img { background-image: var(--photo, none), radial-gradient(ellipse 40% 30% at 50% 70%, rgba(255,196,120,.7), transparent 70%), linear-gradient(90deg, rgba(0,0,0,.5), transparent 30%, transparent 70%, rgba(0,0,0,.5)), linear-gradient(180deg, #e8b884 0%, #b5794d 30%, #5b3a29 55%, #2b1c14 100%); }
+  .s3 .img { background-image: var(--photo, none), radial-gradient(circle at 30% 45%, rgba(255,190,100,.45), transparent 35%), radial-gradient(circle at 72% 40%, rgba(255,160,80,.35), transparent 30%), linear-gradient(180deg, #3b2619 0%, #24170f 60%, #120b07 100%); }
+  .s4 .img { background-image: var(--photo, none), radial-gradient(ellipse 50% 45% at 60% 50%, rgba(217,178,111,.35), transparent 70%), linear-gradient(160deg, #2a1d16 0%, #15100c 60%, #0b0806 100%); }
+  .s5 .img { background-image: var(--photo, none), radial-gradient(ellipse 30% 40% at 50% 65%, rgba(255,184,110,.6), transparent 70%), linear-gradient(180deg, #0c1020 0%, #1b1a2c 40%, #2e2018 75%, #0d0907 100%); }
+  .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, transparent 22%, transparent 55%, rgba(0,0,0,.65) 100%); }
+
+  /* placeholder label, hidden once a photo loads */
+  .ph { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; color: rgba(255,240,220,.38); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; line-height: 1.8; }
+  .ph b { display: block; font-family: var(--serif); font-size: clamp(40px, 9vw, 120px); font-weight: 500; letter-spacing: .32em; text-transform: uppercase; color: rgba(255,236,210,.82); text-shadow: 0 2px 40px rgba(255,170,90,.5); padding-left: .32em; }
+  .has-photo .ph { display: none; }
+
+  /* ---------- Chrome ---------- */
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: max(18px, env(safe-area-inset-top)) clamp(16px, 3vw, 36px) 18px; }
+  .logo { font-family: var(--serif); font-size: 26px; font-weight: 600; letter-spacing: .02em; }
+  .logo span { color: var(--gold); }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); font-size: 12.5px; font-weight: 500; letter-spacing: .02em; transition: background .3s; }
+  .pill:hover { background: rgba(40, 28, 20, .65); }
+  .pill.solid { background: var(--cream); color: var(--ink); border-color: transparent; }
+  .pill.solid:hover { background: #fff; }
+  .actions { display: flex; gap: 8px; }
+
+  .card {
+    position: fixed; z-index: 15; max-width: 360px;
+    padding: 20px 22px; border-radius: 18px;
+    background: var(--glass); border: 1px solid var(--glass-line);
+    backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+    opacity: 0; transform: translateY(18px); pointer-events: none;
+    transition: opacity .7s ease, transform .9s var(--ease);
+  }
+  .card.show { opacity: 1; transform: none; pointer-events: auto; transition-delay: .9s; }
+  .card .eyebrow { font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .card h2 { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.05; margin-bottom: 10px; }
+  .card p { font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+  .card .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .card .tags span { font-size: 11px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--glass-line); color: var(--muted); }
+  .card .cta { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pos-bl { left: clamp(16px, 3vw, 36px); bottom: 104px; }
+  .pos-br { right: clamp(16px, 3vw, 36px); bottom: 104px; }
+  .pos-c  { left: 50%; bottom: 104px; transform: translate(-50%, 18px); }
+  .pos-c.show { transform: translate(-50%, 0); }
+
+  /* collection */
+  .card.collection { max-width: 420px; }
+  .notes-list { display: grid; gap: 6px; margin: 4px 0 2px; }
+  .fragrance { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid transparent; transition: background .3s, border-color .3s; }
+  .fragrance:hover { background: rgba(255,240,220,.05); }
+  .fragrance.on { background: rgba(255,240,220,.08); border-color: var(--glass-line); }
+  .fragrance .dot { width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .fragrance strong { display: block; font-family: var(--serif); font-size: 20px; font-weight: 500; line-height: 1.1; }
+  .fragrance small { font-size: 11.5px; color: var(--muted); }
+  .fragrance em { font-style: normal; font-size: 12.5px; color: var(--cream); }
+
+  /* the bottle (drawn, so the collection looks right before product photos exist) */
+  .bottle-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-80%, -56%); width: min(30vw, 260px); aspect-ratio: 3/4.4; pointer-events: none; }
+  .has-photo .bottle-wrap { display: none; }
+  .bottle-cap { position: absolute; left: 32%; right: 32%; top: 0; height: 22%; border-radius: 6px 6px 3px 3px; background: linear-gradient(90deg, #6b5230, #e7c98f 35%, #8a6a3c 70%, #4a3820); box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+  .bottle-neck { position: absolute; left: 40%; right: 40%; top: 21%; height: 6%; background: linear-gradient(90deg, #8a7050, #d8c09a, #6a5434); }
+  .bottle-body { position: absolute; left: 4%; right: 4%; top: 26%; bottom: 0; border-radius: 14px; overflow: hidden; background: linear-gradient(100deg, rgba(255,255,255,.22), rgba(255,255,255,.04) 30%, rgba(255,255,255,.02) 70%, rgba(255,255,255,.18)); border: 1px solid rgba(255,255,255,.28); box-shadow: 0 40px 80px rgba(0,0,0,.6), inset 0 0 40px rgba(255,255,255,.06); backdrop-filter: blur(2px); }
+  .bottle-juice { position: absolute; left: 6%; right: 6%; bottom: 5%; top: 18%; border-radius: 8px; background: var(--juice, #c98b3c); opacity: .85; transition: background 1s ease; box-shadow: inset 0 0 30px rgba(0,0,0,.35); }
+  .bottle-label { position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); text-align: center; font-family: var(--serif); color: rgba(255,248,236,.95); text-shadow: 0 1px 8px rgba(0,0,0,.4); white-space: nowrap; }
+  .bottle-label b { display: block; font-size: clamp(16px, 2vw, 22px); font-weight: 600; letter-spacing: .3em; padding-left: .3em; }
+  .bottle-label i { font-size: clamp(12px, 1.4vw, 15px); }
+
+  /* chapter bar */
+  nav.chapters { position: fixed; z-index: 20; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); max-width: calc(100vw - 32px); overflow-x: auto; scrollbar-width: none; }
+  nav.chapters::-webkit-scrollbar { display: none; }
+  nav.chapters button { flex: none; padding: 8px 14px; border-radius: 999px; font-size: 12px; color: var(--muted); transition: background .4s, color .4s; white-space: nowrap; }
+  nav.chapters button i { font-style: normal; opacity: .55; margin-right: 6px; font-size: 10.5px; }
+  nav.chapters button:hover { color: var(--cream); }
+  nav.chapters button.on { background: var(--cream); color: var(--ink); }
+  nav.chapters button.on i { opacity: .5; }
+
+  .hint { position: fixed; z-index: 15; right: clamp(16px, 3vw, 36px); bottom: 34px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 10px; transition: opacity .6s; }
+  .hint::after { content: ""; width: 1px; height: 26px; background: linear-gradient(var(--cream), transparent); animation: tick 1.8s ease-in-out infinite; }
+  @keyframes tick { 0%,100% { transform: scaleY(.3); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } }
+  .hint.gone { opacity: 0; }
+
+  /* intro */
+  .intro { position: fixed; inset: 0; z-index: 50; background: var(--ink); display: grid; place-items: center; transition: opacity 1.2s ease 1.4s, visibility 0s 2.6s; }
+  .intro span { font-family: var(--serif); font-size: clamp(42px, 8vw, 88px); letter-spacing: .4em; padding-left: .4em; text-transform: uppercase; opacity: 0; animation: introIn 1.6s var(--ease) .2s forwards; }
+  @keyframes introIn { from { opacity: 0; letter-spacing: .8em; } to { opacity: 1; letter-spacing: .4em; } }
+  .intro.done { opacity: 0; visibility: hidden; }
+
+  @media (max-width: 760px) {
+    .card { left: 16px !important; right: 16px; max-width: none; bottom: 88px !important; padding: 18px; }
+    .pos-c, .pos-c.show { transform: translateY(0); }
+    .pos-c:not(.show) { transform: translateY(18px); }
+    .card h2 { font-size: 26px; }
+    .card.collection { max-height: 58vh; overflow-y: auto; }
+    .bottle-wrap { top: 72px; height: max(110px, calc(42vh - 170px)); width: auto; transform: translateX(-50%); }
+    .fragrance { padding: 7px 10px; }
+    .fragrance strong { font-size: 18px; }
+    .hint { display: none; }
+    nav.chapters button { padding: 8px 11px; font-size: 11.5px; }
+    .pill { padding: 8px 13px; }
+    #soundBtn { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root { --dur: .6s; }
+    .scene, .scene.active, .scene.leave-fwd, .scene.leave-back, .scene.enter-fwd, .scene.enter-back { transform: none !important; }
+    .scene .img { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="intro" id="intro"><span id="introName">Oriel</span></div>
+
+<header>
+  <a class="logo" href="#" data-go="0"><span data-brand-lower>oriel</span><span>.</span></a>
+  <div class="actions">
+    <button class="pill" id="soundBtn" hidden>Sound off</button>
+    <a class="pill solid" id="talkBtn" target="_blank" rel="noopener">Let's talk</a>
+  </div>
+</header>
+
+<main class="stage" id="stage"></main>
+<div id="cards"></div>
+<nav class="chapters" id="chapters" aria-label="Chapters"></nav>
+<div class="hint" id="hint">Scroll to step inside</div>
+
+<audio id="ambience" loop preload="none"></audio>
+
+<script>
+/* =========================================================
+   EDIT HERE — everything you will usually change
+   ========================================================= */
+const BRAND = {
+  name: "Oriel",
+  tagline: "Maison de Parfum",
+  city: "Lagos",
+  whatsapp: "2349125837823",          // country code + number, no + or spaces
+  instagram: "https://instagram.com/",
+  address: "Victoria Island, Lagos",
+  hours: "Mon–Sat · 10am – 8pm",
+  sound: ""                           // optional: path to an ambient audio loop, e.g. "img/ambience.mp3"
+};
+
+/* Each chapter: a photo (or video) in img/, and the card shown over it.
+   Until a file exists, a placeholder gradient is shown instead. */
+const CHAPTERS = [
+  { label: "Arrival",    photo: "img/scene-1.jpg", video: "",
+    card: { pos: "bl", eyebrow: `${BRAND.city} · Est. 2026`, title: "Scent, made to be remembered.",
+            text: `A perfume house for people who leave a trace. Scroll to step inside the maison.` } },
+  { label: "The Maison", photo: "img/scene-2.jpg", video: "",
+    card: { pos: "br", eyebrow: "The Maison", title: "One house. Every note.",
+            text: "Composed, bottled and finished under one roof — from the first accord to the final seal.",
+            tags: ["Extrait de parfum", "Small batch", "Hand finished"] } },
+  { label: "The Atelier", photo: "img/scene-3.jpg", video: "",
+    card: { pos: "bl", eyebrow: "The Atelier", title: "Rare materials, patiently made.",
+            text: "Oud from Assam, Madagascan vanilla, Bulgarian rose and West African shea blossom — each perfume is macerated for eight weeks before it is bottled.",
+            tags: ["Oud", "Vanilla", "Rose", "Amber", "Vetiver"] } },
+  { label: "Collection", photo: "img/scene-4.jpg", video: "", collection: true,
+    card: { pos: "br", eyebrow: "The Collection", title: "Four signatures." } },
+  { label: "Visit",      photo: "img/scene-5.jpg", video: "",
+    card: { pos: "c", eyebrow: "Visit the maison", title: "Come and find your scent.",
+            text: `${BRAND.address} · ${BRAND.hours}. Book a private fragrance consultation, or order on WhatsApp for delivery anywhere in Nigeria.`,
+            cta: true } }
+];
+
+const FRAGRANCES = [
+  { name: "Ember",     notes: "Oud · smoked amber · saffron",     price: "₦85,000", juice: "linear-gradient(180deg,#b5621f,#6e2e10)" },
+  { name: "Lagoon",    notes: "Sea salt · neroli · white musk",   price: "₦72,000", juice: "linear-gradient(180deg,#a9c9c4,#4f7f86)" },
+  { name: "Velvet Noir", notes: "Black rose · patchouli · cacao",  price: "₦92,000", juice: "linear-gradient(180deg,#5a1e2a,#22080e)" },
+  { name: "Golden Hour", notes: "Vanilla · tuberose · sandalwood", price: "₦78,000", juice: "linear-gradient(180deg,#e7b866,#b07a2a)" }
+];
+/* ========================================================= */
+
+const $ = s => document.querySelector(s);
+const wa = text => `https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent(text)}`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+document.title = `${BRAND.name} — ${BRAND.tagline}`;
+$("#introName").textContent = BRAND.name;
+document.querySelectorAll("[data-brand-lower]").forEach(el => el.textContent = BRAND.name.toLowerCase());
+$("#talkBtn").href = wa(`Hello ${BRAND.name}, I'd like to know more about your perfumes.`);
+
+/* ---- build scenes ---- */
+const stage = $("#stage"), cardsEl = $("#cards"), nav = $("#chapters");
+const scenes = [], cards = [];
+let pick = 0;
+
+CHAPTERS.forEach((ch, i) => {
+  const sc = document.createElement("section");
+  sc.className = `scene s${i + 1}`;
+  sc.innerHTML = `<div class="img"></div><div class="shade"></div>` +
+    (i === 1 ? `<div class="ph"><b>${esc(BRAND.name)}</b>${esc(ch.photo)}</div>` : `<div class="ph">${esc(ch.photo)}</div>`) +
+    (ch.collection ? `<div class="bottle-wrap"><div class="bottle-cap"></div><div class="bottle-neck"></div><div class="bottle-body"><div class="bottle-juice" id="juice"></div><div class="bottle-label"><b>${esc(BRAND.name.toUpperCase())}</b><i id="bottleName"></i></div></div></div>` : "");
+  stage.appendChild(sc);
+  scenes.push(sc);
+
+  // use the photo/video when it exists
+  if (ch.video) {
+    const v = document.createElement("video");
+    Object.assign(v, { src: ch.video, muted: true, loop: true, playsInline: true, autoplay: true, className: "img" });
+    v.addEventListener("loadeddata", () => { sc.querySelector(".img").replaceWith(v); sc.classList.add("has-photo"); });
+  } else if (ch.photo) {
+    const im = new Image();
+    im.onload = () => { sc.querySelector(".img").style.setProperty("--photo", `url("${ch.photo}")`); sc.classList.add("has-photo"); };
+    im.src = ch.photo;
+  }
+
+  const c = ch.card, card = document.createElement("aside");
+  card.className = `card pos-${c.pos}` + (ch.collection ? " collection" : "");
+  let html = `<div class="eyebrow">${esc(c.eyebrow)}</div><h2>${esc(c.title)}</h2>`;
+  if (c.text) html += `<p>${esc(c.text)}</p>`;
+  if (c.tags) html += `<div class="tags">${c.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>`;
+  if (ch.collection) {
+    html += `<div class="notes-list">${FRAGRANCES.map((f, k) => `
+      <button class="fragrance" data-f="${k}"><span class="dot" style="background:${f.juice}"></span>
+        <span><strong>${esc(f.name)}</strong><small>${esc(f.notes)}</small></span><em>${esc(f.price)}</em></button>`).join("")}</div>
+      <div class="cta"><a class="pill solid" id="orderBtn" target="_blank" rel="noopener">Order on WhatsApp</a><span class="pill" style="pointer-events:none">50ml Extrait</span></div>`;
+  }
+  if (c.cta) html += `<div class="cta">
+      <a class="pill solid" target="_blank" rel="noopener" href="${wa(`Hello ${BRAND.name}, I'd like to book a fragrance consultation.`)}">Book a consultation</a>
+      <a class="pill" target="_blank" rel="noopener" href="${wa(`Hello ${BRAND.name}, I'd like to place an order.`)}">Order on WhatsApp</a>
+      <a class="pill" target="_blank" rel="noopener" href="${esc(BRAND.instagram)}">Instagram</a></div>`;
+  card.innerHTML = html;
+  cardsEl.appendChild(card);
+  cards.push(card);
+
+  const b = document.createElement("button");
+  b.innerHTML = `<i>0${i + 1}</i>${esc(ch.label)}`;
+  b.onclick = () => go(i);
+  nav.appendChild(b);
+});
+
+function choose(k) {
+  pick = k;
+  const f = FRAGRANCES[k];
+  document.querySelectorAll(".fragrance").forEach(el => el.classList.toggle("on", +el.dataset.f === k));
+  const j = $("#juice"); if (j) j.style.setProperty("--juice", f.juice);
+  const n = $("#bottleName"); if (n) n.textContent = f.name;
+  $("#orderBtn").href = wa(`Hello ${BRAND.name}, I'd like to order ${f.name} (50ml, ${f.price}).`);
+}
+document.querySelectorAll(".fragrance").forEach(el => el.onclick = () => choose(+el.dataset.f));
+choose(0);
+
+/* ---- navigation ---- */
+let cur = -1, busy = false;
+const DUR = matchMedia("(prefers-reduced-motion: reduce)").matches ? 600 : 1600;
+
+function go(n) {
+  n = Math.max(0, Math.min(CHAPTERS.length - 1, n));
+  if (n === cur || busy) return;
+  const fwd = n > cur, prev = scenes[cur], next = scenes[n];
+  busy = true;
+
+  next.className = next.className.replace(/\b(leave|enter)-\w+\b/g, "").trim();
+  if (prev) {
+    next.classList.add(fwd ? "enter-fwd" : "enter-back");
+    void next.offsetWidth;             // apply the start position before animating
+    next.classList.remove("enter-fwd", "enter-back");
+    prev.classList.remove("active");
+    prev.classList.add(fwd ? "leave-fwd" : "leave-back");
+    cards[cur].classList.remove("show");
+    setTimeout(() => prev.classList.remove("leave-fwd", "leave-back"), DUR);
+  }
+  next.classList.add("active");
+  cards[n].classList.add("show");
+  [...nav.children].forEach((b, i) => b.classList.toggle("on", i === n));
+  nav.children[n].scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  if (n > 0) $("#hint").classList.add("gone");
+  history.replaceState(null, "", "#" + CHAPTERS[n].label.toLowerCase().replace(/\s+/g, "-"));
+  cur = n;
+  setTimeout(() => busy = false, DUR * .75);
+}
+
+document.querySelectorAll("[data-go]").forEach(el => el.addEventListener("click", e => { e.preventDefault(); go(+el.dataset.go); }));
+
+// wheel / trackpad: one gesture = one chapter
+let wheelAcc = 0, wheelLock = 0;
+addEventListener("wheel", e => {
+  if (e.target.closest(".card.collection") && e.target.closest(".card").scrollHeight > e.target.closest(".card").clientHeight) return;
+  e.preventDefault();
+  const now = Date.now();
+  if (now < wheelLock) return;
+  wheelAcc += e.deltaY;
+  if (Math.abs(wheelAcc) > 40) { go(cur + Math.sign(wheelAcc)); wheelAcc = 0; wheelLock = now + DUR * .9; }
+}, { passive: false });
+
+// touch swipe
+let ty = null;
+addEventListener("touchstart", e => { ty = e.touches[0].clientY; }, { passive: true });
+addEventListener("touchend", e => {
+  if (ty === null) return;
+  const dy = ty - e.changedTouches[0].clientY; ty = null;
+  if (Math.abs(dy) > 50 && !e.target.closest(".card.collection")) go(cur + Math.sign(dy));
+});
+// let the collection card scroll on phones
+cardsEl.addEventListener("touchmove", e => e.stopPropagation(), { passive: true });
+document.body.addEventListener("touchmove", e => { if (!e.target.closest(".card.collection")) e.preventDefault(); }, { passive: false });
+
+addEventListener("keydown", e => {
+  if (["ArrowDown", "PageDown", " ", "ArrowRight"].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  if (["ArrowUp", "PageUp", "ArrowLeft"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  if (e.key === "Home") go(0);
+  if (e.key === "End") go(CHAPTERS.length - 1);
+});
+
+// optional ambient sound
+if (BRAND.sound) {
+  const a = $("#ambience"), btn = $("#soundBtn");
+  a.src = BRAND.sound; btn.hidden = false;
+  btn.onclick = () => { if (a.paused) { a.play(); btn.textContent = "Sound on"; } else { a.pause(); btn.textContent = "Sound off"; } };
+}
+
+// start (deep links like #collection work)
+const start = Math.max(0, CHAPTERS.findIndex(c => "#" + c.label.toLowerCase().replace(/\s+/g, "-") === location.hash));
+go(start);
+setTimeout(() => $("#intro").classList.add("done"), 200);
+</script>
+</body>
+</html>
