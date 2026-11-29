@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JAMOCASUAL Lookbook</title>
+<meta name="description" content="The JAMOCASUAL lookbook: swipe through the collection and order on WhatsApp.">
+<meta name="theme-color" content="#14110f">
+<meta property="og:title" content="JAMOCASUAL Lookbook">
+<meta property="og:description" content="Swipe through the collection and order on WhatsApp.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14110f; --paper:#f4efe6; --paper-2:#ebe3d5; --muted:#7b7166; --line:#d8cebf;
+  --accent:#9a6b3f; --on-dark:#f4efe6;
+  --serif:"Bodoni Moda", Georgia, "Times New Roman", serif;
+  --sans:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --page-w:min(100vw, 560px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+
+/* The book: one page per screen, swipe sideways */
+.book{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.book::-webkit-scrollbar{display:none}
+.page{flex:0 0 100vw;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;justify-content:center;align-items:stretch}
+.sheet{position:relative;width:var(--page-w);height:100%;background:var(--paper);overflow:hidden;display:flex;flex-direction:column}
+@media (min-width:600px){
+  .page{align-items:center}
+  .sheet{height:min(100%, 960px);max-height:calc(100dvh - 48px);border-radius:4px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+}
+
+/* Photos, with a styled stand-in until a real photo is added */
+.photo{position:relative;overflow:hidden;background:var(--paper-2)}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.photo img.on{opacity:1}
+.stand-in{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+.stand-in b{font-family:var(--serif);font-weight:400;font-size:clamp(120px,48vw,260px);line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35)}
+.stand-in small{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+
+/* Cover */
+.cover .photo{position:absolute;inset:0}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 50%,rgba(0,0,0,.7) 100%)}
+.cover .mast{position:relative;padding:calc(env(safe-area-inset-top) + 64px) 22px 0;color:var(--on-dark);text-align:center}
+.cover .mast h1{font-family:var(--serif);font-weight:700;font-size:clamp(34px,11vw,64px);letter-spacing:0;line-height:.9;text-transform:uppercase}
+.cover .mast p{margin-top:12px;font-size:11px;letter-spacing:.32em;text-transform:uppercase;opacity:.85}
+.cover .foot{position:absolute;left:0;right:0;bottom:0;padding:0 24px calc(env(safe-area-inset-bottom) + 34px);color:var(--on-dark)}
+.cover .foot .issue{font-size:11px;letter-spacing:.24em;text-transform:uppercase;opacity:.85}
+.cover .foot h2{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(34px,10vw,52px);line-height:1.02;margin-top:10px;max-width:12ch}
+.cover .foot .hint{margin-top:22px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:10px;opacity:.85}
+.cover .foot .hint i{display:block;width:34px;height:1px;background:currentColor;animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(8px)}}
+
+/* Contents */
+.contents{padding:calc(env(safe-area-inset-top) + 70px) 26px 40px;overflow-y:auto}
+.kicker{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.contents h2{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1;margin:10px 0 18px}
+.contents .intro{font-family:var(--serif);font-size:18px;line-height:1.5;color:#3a332d}
+.contents .intro::first-letter{float:left;font-size:58px;line-height:.85;padding:6px 8px 0 0;font-weight:600}
+.toc{list-style:none;margin-top:30px;border-top:1px solid var(--ink)}
+.toc li{border-bottom:1px solid var(--line)}
+.toc button{width:100%;display:flex;align-items:baseline;gap:12px;padding:13px 0;text-align:left}
+.toc .n{font-size:12px;color:var(--muted);width:24px;font-variant-numeric:tabular-nums}
+.toc .t{flex:1;font-family:var(--serif);font-size:19px}
+.toc .chap .t{font-style:italic;font-size:21px}
+.toc .s{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* Chapter opener */
+.chapter{background:var(--ink);color:var(--on-dark)}
+.chapter .photo{flex:1 1 auto;min-height:0}
+.chapter .photo .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,17,15,0) 55%,var(--ink) 100%)}
+.chapter .words{padding:26px 26px calc(env(safe-area-inset-bottom) + 46px)}
+.chapter.no-photo .words{margin-top:auto;margin-bottom:auto;padding-top:80px}
+.chapter .kicker{color:rgba(244,239,230,.6)}
+.chapter h2{font-family:var(--serif);font-weight:400;font-style:italic;font-size:clamp(52px,16vw,88px);line-height:.95;margin:12px 0 16px}
+.chapter p{font-size:15px;line-height:1.6;color:rgba(244,239,230,.8);max-width:36ch}
+
+/* Look */
+.look .photo{flex:1 1 auto;min-height:0}
+.look .tag{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:20px;background:var(--paper);padding:6px 10px;font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+.look .info{padding:20px 22px calc(env(safe-area-inset-bottom) + 30px);background:var(--paper)}
+.look h3{font-family:var(--serif);font-weight:500;font-size:28px;line-height:1.1}
+.items{list-style:none;margin:12px 0 4px}
+.items li{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.items li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.5}
+.actions{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:500;text-decoration:none}
+.btn.ghost{flex:0 0 46px;background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn svg{width:18px;height:18px}
+
+/* Back cover */
+.back{background:var(--ink);color:var(--on-dark);justify-content:center;text-align:center;padding:40px 30px calc(env(safe-area-inset-bottom) + 40px)}
+.back h2{font-family:var(--serif);font-weight:700;font-size:clamp(30px,9.5vw,52px);text-transform:uppercase;line-height:.95}
+.back p{margin:14px auto 30px;max-width:30ch;line-height:1.6;color:rgba(244,239,230,.75)}
+.back .btn{flex:0 0 auto;background:var(--paper);color:var(--ink);max-width:320px;margin:0 auto;width:100%}
+.socials{display:flex;justify-content:center;gap:22px;margin-top:26px;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.socials a{text-decoration:none;border-bottom:1px solid rgba(244,239,230,.4);padding-bottom:3px}
+.back .small{margin-top:40px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,239,230,.45)}
+
+/* Top bar and progress, drawn over the book */
+.bar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:var(--page-w);display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;z-index:5;pointer-events:none;color:var(--on-dark);transition:color .3s}
+.bar.dark{color:var(--ink)}
+.bar > *{pointer-events:auto}
+.bar .brand{font-family:var(--serif);font-weight:700;font-size:13px;letter-spacing:.16em}
+.bar .right{display:flex;align-items:center;gap:4px}
+.bar .count{font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.06em;padding:0 6px}
+.bar .icon{width:38px;height:38px;display:grid;place-items:center;border-radius:50%}
+.bar .icon svg{width:20px;height:20px}
+.progress{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:var(--page-w);height:3px;background:rgba(127,127,127,.25);z-index:5}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+@media (min-width:600px){.bar{top:24px;padding-top:12px}.progress{bottom:24px}}
+
+.arrow{position:fixed;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:rgba(244,239,230,.1);color:var(--on-dark);display:none;place-items:center;z-index:5}
+.arrow:hover{background:rgba(244,239,230,.2)}
+.arrow svg{width:22px;height:22px}
+.arrow.prev{left:24px}.arrow.next{right:24px}
+@media (min-width:760px) and (hover:hover){.arrow{display:grid}}
+.arrow[disabled]{opacity:.25;cursor:default}
+
+.loading{position:fixed;inset:0;display:grid;place-items:center;color:var(--on-dark);font-family:var(--serif);letter-spacing:.3em;font-size:14px;text-transform:uppercase}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:var(--paper);color:var(--ink);padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.book{scroll-behavior:auto}.cover .foot .hint i{animation:none}}
+</style>
+</head>
+<body>
+<div class="loading" id="loading">Loading</div>
+<main class="book" id="book" aria-live="polite"></main>
+
+<header class="bar" id="bar" hidden>
+  <span class="brand" id="barBrand"></span>
+  <div class="right">
+    <span class="count" id="count"></span>
+    <button class="icon" id="tocBtn" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <button class="icon" id="shareBtn" aria-label="Share lookbook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
+  </div>
+</header>
+<div class="progress" id="progress" hidden><i></i></div>
+<button class="arrow prev" id="prev" aria-label="Previous page" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="arrow next" id="next" aria-label="Next page" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg></button>
+<div class="toast" id="toast"></div>
+
+<script>
+// Content comes from the editor (admin.html), saved online.
+// If nothing has been saved yet, the starter content in lookbook.json is shown.
+const TONES = ["#6b5444","#2f3a40","#7a6a52","#3f3a35","#5c4a3d","#46503f","#5a4d55","#38423f"];
+
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text){ const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+const pad = (n) => String(n).padStart(2, "0");
+
+let DATA, pages = [], current = 0;
+
+async function load(){
+  for (const src of ["/api/lookbook", "lookbook.json"]) {
+    try {
+      const res = await fetch(src, {cache: "no-store"});
+      if (res.ok) return await res.json();
+    } catch (e) {}
+  }
+  throw new Error("Lookbook could not be loaded");
+}
+
+function money(v){
+  const s = String(v ?? "").trim();
+  if (!s) return "";
+  const n = Number(s.replace(/[, ]/g, ""));
+  return isFinite(n) && n > 0 ? (DATA.brand.currency || "") + n.toLocaleString("en-NG") : s;
+}
+
+function photo(src, i, label){
+  const box = el("div", "photo");
+  const tone = TONES[i % TONES.length];
+  const stand = el("div", "stand-in");
+  stand.style.background = `radial-gradient(120% 80% at 30% 20%, ${tone}cc, ${tone} 60%, #1b1714)`;
+  if (label) stand.append(el("b", "", label));
+  if (!src) stand.append(el("small", "", "Photo coming soon"));
+  box.append(stand);
+  if (src) {
+    const img = new Image();
+    img.alt = "";
+    img.decoding = "async";
+    img.loading = i < 3 ? "eager" : "lazy";
+    img.onload = () => img.classList.add("on");
+    img.src = src;
+    box.append(img);
+  }
+  return box;
+}
+
+function waLink(text){
+  const num = String(DATA.brand.whatsapp || "").replace(/\D/g, "");
+  if (!num) return "";
+  return `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+}
+const WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.2-.2-.4-.3Z"/></svg>';
+const SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
+
+function sheet(cls){ const p = el("section", "page"); const s = el("div", "sheet " + cls); p.append(s); return [p, s]; }
+
+function build(){
+  const b = DATA.brand, c = DATA.cover;
+  document.title = `${b.name} Lookbook`;
+  $("barBrand").textContent = b.name;
+  const book = $("book");
+  book.textContent = "";
+  pages = [];
+
+  // Cover
+  {
+    const [p, s] = sheet("cover");
+    s.append(photo(c.photo, 0, ""), el("div", "shade"));
+    const mast = el("div", "mast");
+    mast.append(el("h1", "", b.name), el("p", "", b.tagline || ""));
+    const foot = el("div", "foot");
+    foot.append(el("div", "issue", [c.issue, c.season].filter(Boolean).join("  ·  ")), el("h2", "", c.headline || ""));
+    const hint = el("div", "hint"); hint.append(el("span", "", "Swipe to open"), el("i"));
+    foot.append(hint);
+    s.append(mast, foot);
+    pages.push({el: p, dark: false, title: "Cover"});
+  }
+
+  // Contents
+  const tocList = el("ol", "toc");
+  {
+    const [p, s] = sheet("contents");
+    s.append(el("div", "kicker", "In this book"), el("h2", "", "Contents"));
+    if (DATA.intro) s.append(el("p", "intro", DATA.intro));
+    s.append(tocList);
+    pages.push({el: p, dark: true, title: "Contents"});
+  }
+
+  // Chapters and looks
+  let lookNo = 0;
+  (DATA.pages || []).forEach((pg, i) => {
+    const idx = pages.length;
+    if (pg.type === "chapter") {
+      const [p, s] = sheet("chapter" + (pg.photo ? "" : " no-photo"));
+      if (pg.photo) { const ph = photo(pg.photo, i + 1, ""); ph.append(el("div", "shade")); s.append(ph); }
+      const w = el("div", "words");
+      if (pg.subtitle) w.append(el("div", "kicker", pg.subtitle));
+      w.append(el("h2", "", pg.title || ""));
+      if (pg.body) w.append(el("p", "", pg.body));
+      s.append(w);
+      pages.push({el: p, dark: false, title: pg.title});
+      tocEntry(tocList, idx, pg.title, pg.subtitle, true);
+    } else {
+      lookNo++;
+      const label = pg.subtitle || `Look ${pad(lookNo)}`;
+      const [p, s] = sheet("look");
+      const ph = photo(pg.photo, i + 1, pad(lookNo));
+      ph.append(el("span", "tag", label));
+      s.append(ph);
+      const info = el("div", "info");
+      info.append(el("h3", "", pg.title || ""));
+      const items = (pg.items || []).filter((it) => it.name || it.price);
+      if (items.length) {
+        const ul = el("ul", "items");
+        items.forEach((it) => { const li = el("li"); li.append(el("span", "", it.name || ""), el("span", "", money(it.price))); ul.append(li); });
+        info.append(ul);
+      }
+      if (pg.note) info.append(el("p", "note", pg.note));
+      const act = el("div", "actions");
+      const href = waLink(`Hi ${b.name}, I'd like to order ${label}: ${pg.title}. My size is `);
+      if (href) {
+        const a = el("a", "btn"); a.href = href; a.target = "_blank"; a.rel = "noopener";
+        a.innerHTML = WA_ICON; a.append(el("span", "", "Order this look"));
+        act.append(a);
+      }
+      const sh = el("button", "btn ghost"); sh.innerHTML = SHARE_ICON; sh.setAttribute("aria-label", "Share this look");
+      sh.onclick = () => share(`${pg.title} by ${b.name}`, idx);
+      act.append(sh);
+      info.append(act);
+      s.append(info);
+      pages.push({el: p, dark: true, title: pg.title});
+      tocEntry(tocList, idx, pg.title, label, false);
+    }
+  });
+
+  // Back cover
+  {
+    const [p, s] = sheet("back");
+    s.append(el("h2", "", b.name), el("p", "", "Every piece is made to order. Send us your size and we'll take it from there."));
+    const href = waLink(`Hi ${b.name}, I saw your lookbook and I'd like to order.`);
+    if (href) { const a = el("a", "btn"); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = WA_ICON; a.append(el("span", "", "Chat on WhatsApp")); s.append(a); }
+    const so = el("div", "socials");
+    [["Instagram", b.instagram], ["TikTok", b.tiktok]].forEach(([n, u]) => { if (u) { const a = el("a", "", n); a.href = u; a.target = "_blank"; a.rel = "noopener"; so.append(a); } });
+    if (so.children.length) s.append(so);
+    s.append(el("div", "small", [c.issue, c.season].filter(Boolean).join("  ·  ")));
+    pages.push({el: p, dark: false, title: "Back cover"});
+  }
+
+  pages.forEach((pg) => book.append(pg.el));
+}
+
+function tocEntry(list, idx, title, sub, chap){
+  const li = el("li", chap ? "chap" : "");
+  const bt = el("button");
+  bt.append(el("span", "n", pad(idx + 1)), el("span", "t", title || ""), el("span", "s", chap ? "" : (sub || "")));
+  bt.onclick = () => go(idx);
+  li.append(bt);
+  list.append(li);
+}
+
+function go(i, smooth = true){
+  i = Math.max(0, Math.min(pages.length - 1, i));
+  $("book").scrollTo({left: i * $("book").clientWidth, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto"});
+}
+
+function onPage(i){
+  current = i;
+  $("count").textContent = `${pad(i + 1)} / ${pad(pages.length)}`;
+  $("bar").classList.toggle("dark", !!pages[i].dark && innerWidth < 600);
+  $("progress").firstElementChild.style.width = ((i + 1) / pages.length * 100) + "%";
+  $("prev").disabled = i === 0;
+  $("next").disabled = i === pages.length - 1;
+  history.replaceState(null, "", i ? `#${i + 1}` : location.pathname + location.search);
+}
+
+async function share(text, idx){
+  const url = location.href.split("#")[0] + (idx ? `#${idx + 1}` : "");
+  try {
+    if (navigator.share) { await navigator.share({title: document.title, text, url}); return; }
+    await navigator.clipboard.writeText(url);
+    toast("Link copied");
+  } catch (e) {}
+}
+
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800); }
+
+function wire(){
+  const book = $("book");
+  let raf;
+  book.addEventListener("scroll", () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => { const i = Math.round(book.scrollLeft / book.clientWidth); if (i !== current) onPage(i); });
+  }, {passive: true});
+  addEventListener("resize", () => go(current, false));
+  addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(current + 1); }
+    if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(current - 1); }
+    if (e.key === "Home") go(0);
+    if (e.key === "End") go(pages.length - 1);
+  });
+  $("prev").onclick = () => go(current - 1);
+  $("next").onclick = () => go(current + 1);
+  $("tocBtn").onclick = () => go(1);
+  $("shareBtn").onclick = () => share(`${DATA.brand.name} lookbook`, 0);
+}
+
+(async () => {
+  try {
+    DATA = await load();
+    DATA.brand = DATA.brand || {}; DATA.cover = DATA.cover || {};
+    build();
+    wire();
+    ["bar", "progress", "prev", "next"].forEach((id) => $(id).hidden = false);
+    $("loading").remove();
+    const start = parseInt(location.hash.slice(1), 10) - 1;
+    onPage(0);
+    if (start > 0) requestAnimationFrame(() => go(start, false));
+  } catch (e) {
+    $("loading").textContent = "Couldn't load the lookbook. Check your connection and refresh.";
+    $("loading").style.cssText += ";letter-spacing:0;text-transform:none;font-family:var(--sans);padding:24px;text-align:center";
+  }
+})();
+
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Lookbook Editor</title>
+<meta name="theme-color" content="#14110f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14110f;--paper:#f4efe6;--card:#fffdf9;--line:#ddd3c4;--muted:#7b7166;--accent:#9a6b3f;--bad:#b3261e;--good:#2e6b3a;
+  --serif:"Bodoni Moda",Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;-webkit-font-smoothing:antialiased;padding-bottom:110px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--paper);padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-family:var(--serif);font-weight:700;font-size:17px;letter-spacing:.12em;text-transform:uppercase}
+header a,header button{font-size:13px;color:var(--paper);opacity:.85;text-decoration:none}
+main{max-width:680px;margin:0 auto;padding:18px 16px}
+h2{font-family:var(--serif);font-weight:500;font-size:24px;margin:26px 0 4px}
+.help{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted);margin:12px 0 5px}
+label:first-child{margin-top:0}
+input[type=text],input[type=password],input[type=tel],input[type=url],textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 12px;font-size:16px}
+textarea{min-height:76px;resize:vertical;line-height:1.45}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+.row{display:flex;gap:10px}.row > *{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:500;font-size:14px;text-decoration:none;white-space:nowrap}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn.small{height:34px;padding:0 12px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:default}
+.link{color:var(--accent);font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.danger{color:var(--bad)}
+
+/* Photo picker */
+.pic{display:flex;gap:12px;align-items:center}
+.pic .thumb{width:84px;height:108px;border-radius:8px;background:#e7dfd2 center/cover no-repeat;flex:0 0 auto;display:grid;place-items:center;color:var(--muted);font-size:11px;text-align:center;border:1px solid var(--line)}
+.pic .opts{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.pic input[type=file]{display:none}
+
+/* Page cards */
+.pg-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.badge{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:var(--ink);color:var(--paper)}
+.badge.chapter{background:var(--accent)}
+.pg-head .no{color:var(--muted);font-size:12px;flex:1}
+.tools{display:flex;gap:2px}
+.tools button{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--ink)}
+.tools button:hover{background:#efe8dc}
+.tools button[disabled]{opacity:.25}
+.tools svg{width:18px;height:18px}
+.item{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.item input:first-child{flex:2}.item input:nth-child(2){flex:1}
+.item button{width:34px;height:34px;flex:0 0 34px;color:var(--muted);font-size:20px;line-height:1}
+.add-row{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+
+/* Save bar */
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(env(safe-area-inset-bottom) + 12px)}
+.savebar .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.status{flex:1;font-size:13px;color:var(--muted);line-height:1.35}
+.status.dirty{color:var(--accent);font-weight:500}
+.status.err{color:var(--bad)}.status.ok{color:var(--good)}
+
+/* Login */
+.login{min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--ink)}
+.login form{width:100%;max-width:360px;background:var(--paper);border-radius:18px;padding:28px 22px}
+.login h1{font-family:var(--serif);font-size:26px;font-weight:500;margin-bottom:6px}
+.login .btn{width:100%;margin-top:16px}
+.login .msg{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <form id="loginForm">
+    <h1>Lookbook editor</h1>
+    <p class="help">Enter the editor password to change your lookbook.</p>
+    <label for="pw">Password</label>
+    <input type="password" id="pw" autocomplete="current-password" required>
+    <button class="btn" type="submit" id="loginBtn">Open editor</button>
+    <div class="msg" id="loginMsg" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>Lookbook editor</h1>
+    <div class="row" style="flex:0 0 auto;gap:16px">
+      <a href="./" target="_blank" rel="noopener">View lookbook ↗</a>
+      <button id="logout">Sign out</button>
+    </div>
+  </header>
+  <main>
+    <h2>Brand</h2>
+    <p class="help">Shown on the cover, the back page and in WhatsApp order messages.</p>
+    <div class="card">
+      <label for="b-name">Brand name</label><input type="text" id="b-name" data-bind="brand.name">
+      <label for="b-tag">Tagline</label><input type="text" id="b-tag" data-bind="brand.tagline">
+      <label for="b-wa">WhatsApp number</label>
+      <input type="tel" id="b-wa" data-bind="brand.whatsapp" placeholder="2348012345678" inputmode="numeric">
+      <p class="help" style="margin:6px 0 0">Country code and number, no + or spaces. The "Order this look" buttons appear once this is filled in.</p>
+      <div class="row">
+        <div><label for="b-ig">Instagram link</label><input type="url" id="b-ig" data-bind="brand.instagram" placeholder="https://instagram.com/…"></div>
+        <div><label for="b-tt">TikTok link</label><input type="url" id="b-tt" data-bind="brand.tiktok" placeholder="https://tiktok.com/@…"></div>
+      </div>
+      <label for="b-cur">Currency sign</label><input type="text" id="b-cur" data-bind="brand.currency" style="max-width:90px">
+    </div>
+
+    <h2>Cover</h2>
+    <div class="card">
+      <label>Cover photo</label>
+      <div class="pic" data-photo="cover.photo"></div>
+      <div class="row">
+        <div><label for="c-issue">Issue</label><input type="text" id="c-issue" data-bind="cover.issue" placeholder="Volume 01"></div>
+        <div><label for="c-season">Collection name</label><input type="text" id="c-season" data-bind="cover.season" placeholder="The Harmattan Edit"></div>
+      </div>
+      <label for="c-head">Headline</label><input type="text" id="c-head" data-bind="cover.headline">
+      <label for="c-intro">Welcome note (contents page)</label><textarea id="c-intro" data-bind="intro"></textarea>
+    </div>
+
+    <h2>Pages</h2>
+    <p class="help">Pages appear in this order after the contents page. A <b>look</b> is one outfit with its prices; a <b>chapter</b> is a title page that starts a new section.</p>
+    <div id="pages"></div>
+    <div class="add-row">
+      <button class="btn" id="addLook">+ Add look</button>
+      <button class="btn line" id="addChapter">+ Add chapter</button>
+    </div>
+
+    <h2>Backup</h2>
+    <p class="help">Download a copy of the whole lookbook (text and photo links) to keep somewhere safe.</p>
+    <button class="btn line small" id="backup">Download backup</button>
+  </main>
+
+  <div class="savebar">
+    <div class="in">
+      <div class="status" id="status" aria-live="polite">All changes saved</div>
+      <button class="btn" id="save" disabled>Save changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text){ const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+const KEY = "jamoEditorPw";
+let PW = "", DATA = null, dirty = false, uploading = 0;
+
+function store(k, v){ try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }
+function recall(k){ try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
+
+async function api(path, opts = {}){
+  const res = await fetch("/api/" + path, {...opts, headers: {"x-admin-password": PW, ...(opts.headers || {})}});
+  let body = {};
+  try { body = await res.json(); } catch (e) {}
+  if (!res.ok) { const err = new Error(body.error || `Error ${res.status}`); err.status = res.status; throw err; }
+  return body;
+}
+
+/* ---------- Sign in ---------- */
+async function signIn(pw){
+  PW = pw;
+  await api("login", {method: "POST"});
+  store(KEY, pw);
+}
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("loginBtn").disabled = true; $("loginMsg").textContent = "";
+  try { await signIn($("pw").value); await openEditor(); }
+  catch (err) { $("loginMsg").textContent = err.status === 401 ? "That password isn't right." : err.message || "Couldn't reach the server. Check your connection."; }
+  $("loginBtn").disabled = false;
+};
+$("logout").onclick = () => {
+  if (dirty && !confirm("You have unsaved changes. Sign out anyway?")) return;
+  store(KEY, null); dirty = false; location.reload();
+};
+
+async function openEditor(){
+  try { DATA = await api("lookbook"); }
+  catch (e) {
+    if (e.status !== 404) throw e;
+    DATA = await (await fetch("lookbook.json", {cache: "no-store"})).json();   // first time: start from the starter content
+  }
+  DATA.brand ||= {}; DATA.cover ||= {}; DATA.pages ||= [];
+  $("login").hidden = true; $("app").hidden = false;
+  render();
+  setStatus(DATA.savedAt ? `Last saved ${new Date(DATA.savedAt).toLocaleString()}` : "Not saved online yet. Edit, then tap Save.");
+}
+
+/* ---------- Simple fields ---------- */
+function getPath(path){ return path.split(".").reduce((o, k) => (o || {})[k], DATA); }
+function setPath(path, v){ const ks = path.split("."); const last = ks.pop(); ks.reduce((o, k) => (o[k] ||= {}), DATA)[last] = v; }
+
+function render(){
+  document.querySelectorAll("[data-bind]").forEach((inp) => {
+    inp.value = getPath(inp.dataset.bind) ?? "";
+    inp.oninput = () => { setPath(inp.dataset.bind, inp.value); changed(); };
+  });
+  document.querySelectorAll("[data-photo]").forEach((box) => photoPicker(box, () => getPath(box.dataset.photo), (v) => setPath(box.dataset.photo, v)));
+  renderPages();
+}
+
+/* ---------- Photos ---------- */
+function photoPicker(box, get, set){
+  box.textContent = "";
+  const thumb = el("div", "thumb");
+  const opts = el("div", "opts");
+  const file = el("input"); file.type = "file"; file.accept = "image/*";
+  const choose = el("button", "btn line small"); choose.type = "button";
+  const remove = el("button", "link danger", "Remove photo"); remove.type = "button";
+  const show = () => {
+    const src = get();
+    thumb.style.backgroundImage = src ? `url("${src.replace(/"/g, "%22")}")` : "";
+    thumb.textContent = src ? "" : "No photo";
+    choose.textContent = src ? "Change photo" : "Add photo";
+    remove.hidden = !src;
+  };
+  choose.onclick = () => file.click();
+  remove.onclick = () => { set(""); show(); changed(); };
+  file.onchange = async () => {
+    const f = file.files[0]; file.value = "";
+    if (!f) return;
+    choose.disabled = true; choose.textContent = "Uploading…"; uploading++; setStatus("Uploading photo…");
+    try {
+      const blob = await shrink(f);
+      const res = await api("photo", {method: "POST", headers: {"content-type": blob.type}, body: blob});
+      set(res.url); changed();
+    } catch (e) { alert("That photo couldn't be uploaded: " + (e.message || "unknown error")); setStatus("Photo upload failed", "err"); }
+    uploading--; choose.disabled = false; show();
+  };
+  opts.append(choose, remove, file);
+  box.append(thumb, opts);
+  show();
+}
+
+// Phone photos can be 5–10 MB; shrink to 1600 px on the long side so pages load fast.
+async function shrink(file, max = 1600){
+  let bmp;
+  try { bmp = await createImageBitmap(file, {imageOrientation: "from-image"}); }
+  catch (e) {
+    bmp = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error("Not an image this browser can read")); i.src = URL.createObjectURL(file); });
+  }
+  const w = bmp.width, h = bmp.height, s = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * s); c.height = Math.round(h * s);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise((ok, bad) => c.toBlob((b) => b ? ok(b) : bad(new Error("Couldn't process photo")), "image/jpeg", 0.85));
+}
+
+/* ---------- Pages ---------- */
+const ICON = {
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 15l6-6 6 6"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>',
+};
+
+function field(card, labelText, value, onInput, multi, placeholder){
+  const id = "f" + Math.random().toString(36).slice(2);
+  const lab = el("label", "", labelText); lab.htmlFor = id;
+  const inp = el(multi ? "textarea" : "input"); if (!multi) inp.type = "text";
+  inp.id = id; inp.value = value || ""; if (placeholder) inp.placeholder = placeholder;
+  inp.oninput = () => { onInput(inp.value); changed(); };
+  card.append(lab, inp);
+  return inp;
+}
+
+function renderPages(){
+  const wrap = $("pages");
+  wrap.textContent = "";
+  let lookNo = 0;
+  DATA.pages.forEach((pg, i) => {
+    const isChap = pg.type === "chapter";
+    if (!isChap) lookNo++;
+    const card = el("div", "card");
+    const head = el("div", "pg-head");
+    head.append(el("span", "badge" + (isChap ? " chapter" : ""), isChap ? "Chapter" : "Look"), el("span", "no", `Page ${i + 3}`));
+    const tools = el("div", "tools");
+    const mk = (icon, label, fn, off) => { const b = el("button"); b.type = "button"; b.innerHTML = ICON[icon]; b.setAttribute("aria-label", label); b.disabled = !!off; b.onclick = fn; tools.append(b); };
+    mk("up", "Move up", () => move(i, -1), i === 0);
+    mk("down", "Move down", () => move(i, 1), i === DATA.pages.length - 1);
+    mk("del", "Delete page", () => { if (confirm(`Delete "${pg.title || "this page"}"?`)) { DATA.pages.splice(i, 1); changed(); renderPages(); } });
+    head.append(tools);
+    card.append(head);
+
+    if (isChap) {
+      field(card, "Chapter title", pg.title, (v) => pg.title = v, false, "Kaftans");
+      field(card, "Small heading", pg.subtitle, (v) => pg.subtitle = v, false, "Chapter one");
+      field(card, "Description", pg.body, (v) => pg.body = v, true);
+      card.append(el("label", "", "Photo (optional)"));
+    } else {
+      field(card, "Look name", pg.title, (v) => pg.title = v, false, "The Classic Kaftan");
+      field(card, "Label", pg.subtitle, (v) => pg.subtitle = v, false, `Look ${String(lookNo).padStart(2, "0")}`);
+      card.append(el("label", "", "Photo"));
+    }
+    const pic = el("div", "pic");
+    card.append(pic);
+    photoPicker(pic, () => pg.photo, (v) => pg.photo = v);
+
+    if (!isChap) {
+      card.append(el("label", "", "Pieces and prices"));
+      const list = el("div");
+      pg.items ||= [];
+      const drawItems = () => {
+        list.textContent = "";
+        pg.items.forEach((it, j) => {
+          const row = el("div", "item");
+          const n = el("input"); n.type = "text"; n.placeholder = "Piece"; n.value = it.name || ""; n.setAttribute("aria-label", "Piece name");
+          const p = el("input"); p.type = "text"; p.placeholder = "Price"; p.inputMode = "numeric"; p.value = it.price || ""; p.setAttribute("aria-label", "Price");
+          n.oninput = () => { it.name = n.value; changed(); };
+          p.oninput = () => { it.price = p.value; changed(); };
+          const x = el("button", "", "×"); x.type = "button"; x.setAttribute("aria-label", "Remove piece");
+          x.onclick = () => { pg.items.splice(j, 1); changed(); drawItems(); };
+          row.append(n, p, x);
+          list.append(row);
+        });
+      };
+      drawItems();
+      const addItem = el("button", "link", "+ Add a piece"); addItem.type = "button";
+      addItem.onclick = () => { pg.items.push({name: "", price: ""}); changed(); drawItems(); list.lastElementChild.querySelector("input").focus(); };
+      card.append(list, addItem);
+      field(card, "Note", pg.note, (v) => pg.note = v, false, "Made to measure. Ready in 7 days.");
+    }
+    wrap.append(card);
+  });
+}
+
+function move(i, d){
+  const j = i + d;
+  [DATA.pages[i], DATA.pages[j]] = [DATA.pages[j], DATA.pages[i]];
+  changed(); renderPages();
+}
+
+$("addLook").onclick = () => {
+  const n = DATA.pages.filter((p) => p.type !== "chapter").length + 1;
+  DATA.pages.push({type: "look", title: "", subtitle: `Look ${String(n).padStart(2, "0")}`, photo: "", items: [{name: "", price: ""}], note: ""});
+  changed(); renderPages(); focusLast();
+};
+$("addChapter").onclick = () => {
+  DATA.pages.push({type: "chapter", title: "", subtitle: "", body: "", photo: ""});
+  changed(); renderPages(); focusLast();
+};
+function focusLast(){ const c = $("pages").lastElementChild; c.scrollIntoView({behavior: "smooth", block: "center"}); c.querySelector("input").focus({preventScroll: true}); }
+
+/* ---------- Saving ---------- */
+function setStatus(msg, kind = ""){ const s = $("status"); s.textContent = msg; s.className = "status " + kind; }
+function changed(){ dirty = true; $("save").disabled = false; setStatus("Unsaved changes", "dirty"); }
+
+$("save").onclick = async () => {
+  if (uploading) { setStatus("Wait for the photo to finish uploading", "dirty"); return; }
+  $("save").disabled = true; setStatus("Saving…");
+  try {
+    const res = await api("lookbook", {method: "PUT", headers: {"content-type": "application/json"}, body: JSON.stringify(DATA)});
+    DATA.savedAt = res.savedAt; dirty = false;
+    setStatus("Saved. Your lookbook is updated for everyone.", "ok");
+  } catch (e) {
+    $("save").disabled = false;
+    if (e.status === 401) { store(KEY, null); setStatus("Signed out: the password changed. Copy your work with Download backup, then sign in again.", "err"); }
+    else setStatus("Not saved: " + (e.message || "check your connection and try again"), "err");
+  }
+};
+
+$("backup").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(DATA, null, 2)], {type: "application/json"}));
+  a.download = `lookbook-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+(async () => {
+  const saved = recall(KEY);
+  if (!saved) return;
+  try { await signIn(saved); await openEditor(); } catch (e) { store(KEY, null); }
+})();
+</script>
+</body>
+</html>

@@ -25,3 +25,8 @@ This is a showcase, so accounts live in the visitor's own browser, and every ema
 To send real emails from Gmail, follow [email/SETUP.md](email/SETUP.md): paste `email/strut-email.gs` into Google Apps Script, deploy it as a web app and put its URL in `EMAIL.scriptUrl`.
 
 Real accounts that work across devices need a backend (for example Firebase or Supabase); the browser-only version is fine for a demo.
+
+## Other sites in this repository
+
+- [blush/](blush/README.md): Blush makeup store
+- [jamocasual/](jamocasual/README.md): JAMOCASUAL digital lookbook, editable from the phone

@@ -1,0 +1,77 @@
+{
+  "brand": {
+    "name": "JAMOCASUAL",
+    "tagline": "Tailored casual wear",
+    "whatsapp": "",
+    "instagram": "",
+    "tiktok": "",
+    "currency": "₦"
+  },
+  "cover": {
+    "issue": "Volume 01",
+    "season": "The Harmattan Edit",
+    "headline": "Easy pieces, sharp lines",
+    "photo": ""
+  },
+  "intro": "Every piece in this book is cut and finished by hand in our studio. Swipe through the looks, then send us a message to order yours in your size.",
+  "pages": [
+    {
+      "type": "chapter",
+      "title": "Kaftans",
+      "subtitle": "Chapter one",
+      "body": "Clean, relaxed kaftans for Fridays, weddings and everything in between.",
+      "photo": ""
+    },
+    {
+      "type": "look",
+      "title": "The Classic Kaftan",
+      "subtitle": "Look 01",
+      "photo": "",
+      "items": [
+        { "name": "Kaftan, cream linen", "price": "45000" },
+        { "name": "Matching trousers", "price": "20000" }
+      ],
+      "note": "Made to measure. Ready in 7 days."
+    },
+    {
+      "type": "look",
+      "title": "Midnight Two-Piece",
+      "subtitle": "Look 02",
+      "photo": "",
+      "items": [
+        { "name": "Embroidered top, navy", "price": "38000" },
+        { "name": "Straight-leg trousers", "price": "18000" }
+      ],
+      "note": "Also in black and olive."
+    },
+    {
+      "type": "chapter",
+      "title": "Weekend",
+      "subtitle": "Chapter two",
+      "body": "Shirts and sets for brunch, travel and slow Sundays.",
+      "photo": ""
+    },
+    {
+      "type": "look",
+      "title": "Linen Resort Set",
+      "subtitle": "Look 03",
+      "photo": "",
+      "items": [
+        { "name": "Camp-collar shirt", "price": "25000" },
+        { "name": "Drawstring shorts", "price": "15000" }
+      ],
+      "note": "Breathable linen. Sizes S to XXL."
+    },
+    {
+      "type": "look",
+      "title": "The Street Senator",
+      "subtitle": "Look 04",
+      "photo": "",
+      "items": [
+        { "name": "Short-sleeve senator top", "price": "30000" },
+        { "name": "Cropped trousers", "price": "17000" }
+      ],
+      "note": ""
+    }
+  ]
+}

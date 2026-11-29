@@ -1,0 +1,8 @@
+{
+  "name": "JAMOCASUAL Lookbook",
+  "short_name": "JAMOCASUAL",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#14110f",
+  "theme_color": "#14110f"
+}
