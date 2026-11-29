@@ -1182,7 +1182,7 @@ async function callMail(action, data){
 }
 const inbox = () => store.get("sillageInbox", []);
 const myMail = () => { const u = getUser(); return u ? inbox().filter(m => m.to === u.email) : []; };
-const mailHTML = inner => `<div class="em"><div class="em-head">Sill<span>a</span>ge</div><div class="em-body">${inner}</div>
+const mailHTML = inner => `<div class="em"><div class="em-head" style="padding:0;line-height:0"><img src="img/email/header.png" alt="SILLAGE" style="display:block;width:100%"></div><div class="em-body">${inner}</div>
   <div class="em-foot">You're receiving this because you used ${esc(SHOP.name)}. Questions? Reply to this email or message us on WhatsApp.</div></div>`;
 function saveMail({to, subject, preview, inner}, pop = true){
   const m = {id: Date.now() + Math.random().toString(36).slice(2, 6), to: normEmail(to), subject, preview, html: mailHTML(inner), at: Date.now(), read: false};
@@ -1205,7 +1205,7 @@ const mailCode = (to, code, what) => saveMail({to, subject: `Your Sillage code: 
 function mailWelcome(u){
   callMail("welcome", {email: u.email, name: u.name});
   return saveMail({to: u.email, subject: `Welcome to Sillage, ${first(u.name)}`, preview: "Your account is ready. Here's what you can do next.",
-    inner: `<img src="img/ysl-libre-spray.jpg" alt="" style="display:block;width:100%;height:180px;object-fit:cover;border-radius:12px;margin:0 0 16px"><h3>Welcome, ${esc(first(u.name))}.</h3>
+    inner: `<img src="img/email/welcome-${1 + Math.floor(Math.random() * 6)}.jpg" alt="" style="display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:12px;margin:0 0 16px"><h3>Welcome, ${esc(first(u.name))}.</h3>
     <p>Your Sillage account is ready. Every bottle we sell is 100% authentic, and we're always happy to help you find your signature scent.</p>
     <div class="em-box"><b>With your account you can:</b><br>· Check out faster with your saved details<br>· Get every order confirmation by email<br>· See all your orders in one place</div>
     <p>See you soon,<br>The Sillage team</p>`}, false);

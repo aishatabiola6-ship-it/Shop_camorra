@@ -16,9 +16,10 @@
  * arbitrary mail from your account.
  */
 
-const B = { name: "Sillage", page: "", img: "ysl-libre-spray.jpg", alt: "Fragrance at Sillage",
+const B = { name: "Sillage", page: "", alt: "Fragrance at Sillage",
+  imgs: ["welcome-1.jpg", "welcome-2.jpg", "welcome-3.jpg", "welcome-4.jpg", "welcome-5.jpg", "welcome-6.jpg"],   // wide welcome banners in img/email/; one is picked at random
   intro: "Your Sillage account is ready. Every bottle we sell is 100% authentic, and we're always happy to help you find your signature scent.",
-  request: "See all your orders in one place", head: "#0f0d0b", dot: "#c9a15a" };   // shop name and email look
+  request: "See all your orders in one place", head: "#1f120e", dot: "#d9b77e" };   // shop name and email look
 const SITE_URL = "https://sillage-site.pages.dev/";   // where the shop is published (photos in emails load from here)
 const WHATSAPP = "2349125837823";
 const DAILY_LIMIT = 90;           // Gmail allows ~100/day on a normal account
@@ -90,7 +91,7 @@ function sendWelcome(email, name) {
   cache.remove("v:" + email);
   const n = esc(firstName(name) || "there");
   send(email, "Welcome to " + B.name + ", " + (firstName(name) || "friend"),
-    '<img src="' + SITE_URL + 'img/' + B.img + '" width="472" alt="' + B.alt + '" style="display:block;width:100%;max-width:472px;height:auto;border-radius:12px;margin:0 0 20px">' +
+    '<img src="' + SITE_URL + 'img/email/' + B.imgs[Math.floor(Math.random() * B.imgs.length)] + '" width="472" height="236" alt="' + B.alt + '" style="display:block;width:100%;max-width:472px;height:auto;border-radius:12px;margin:0 0 20px">' +
     h("Welcome, " + n + ".") +
     p(B.intro) +
     box("<b>With your account you can:</b><br>· Check out faster with your saved details<br>· Get every order confirmation by email<br>· " + B.request) +
@@ -149,7 +150,7 @@ function send(to, subject, inner) {
   const html =
     '<div style="background:#f6f0e8;padding:24px 12px;font-family:Helvetica,Arial,sans-serif;color:#1b1714">' +
     '<div style="max-width:520px;margin:0 auto;background:#fffaf3;border-radius:18px;overflow:hidden">' +
-    '<div style="background:' + B.head + ';color:#fff;text-align:center;padding:22px;font-family:Georgia,serif;font-size:28px;letter-spacing:8px;text-transform:uppercase">SILL<span style="color:' + B.dot + '">A</span>GE</div>' +
+    '<div style="background:' + B.head + ';line-height:0;text-align:center"><img src="' + SITE_URL + 'img/email/header.png" width="520" alt="SILLAGE" style="display:block;width:100%;max-width:520px;height:auto;border:0;color:#d9b77e;font-family:Georgia,serif;font-size:26px;letter-spacing:8px"></div>' +
     '<div style="padding:26px 24px 8px;font-size:15px;line-height:1.6">' + inner + "</div>" +
     '<div style="padding:16px 24px 24px;font-size:12px;color:#6f655c;border-top:1px solid #ddd0bf">You\'re receiving this because you used ' + B.name + '. Questions? Reply to this email or message us on <a href="https://wa.me/' + WHATSAPP + '" style="color:#1f7a4d">WhatsApp</a>.</div>' +
     "</div></div>";
