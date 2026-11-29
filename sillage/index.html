@@ -612,7 +612,7 @@
           <a href="#story" class="btn btn-line">Find your scent</a>
         </div>
         <div class="hero-meta">
-          <div><b id="countAll">14</b>Fragrances</div>
+          <div><b>Same day</b>Lagos delivery</div>
           <div><b>100%</b>Authentic</div>
           <div><b>1–6 days</b>Nationwide</div>
         </div>
@@ -884,8 +884,7 @@ const state = {tab:"all", family:"", q:"", sort:"feat"};
 
 function renderTabs(){
   $("#tabs").innerHTML = TABS.map(([k,l]) => {
-    const n = k === "all" ? FRAGRANCES.length : FRAGRANCES.filter(p => p.for === k).length;
-    return `<button class="tab${state.tab===k?" on":""}" role="tab" aria-selected="${state.tab===k}" data-tab="${k}">${l} <small style="opacity:.6">${n}</small></button>`;
+    return `<button class="tab${state.tab===k?" on":""}" role="tab" aria-selected="${state.tab===k}" data-tab="${k}">${l}</button>`;
   }).join("");
   $("#chips").innerHTML = [["","All"], ...Object.keys(FAMILIES).map(f => [f,f])]
     .map(([k,l]) => `<button class="chip fc${state.family===k?" on":""}" data-fam="${k}"><b>${FAMILY_IMG[k] ? `<img src="img/thumb/${FAMILY_IMG[k]}" alt="" loading="lazy">` : "All"}</b>${l}</button>`).join("");
@@ -1515,7 +1514,6 @@ if ("IntersectionObserver" in window && !calmMotion){
 
 /* ----- start ----- */
 $("#igLink").href = SHOP.instagram; $("#ttLink").href = SHOP.tiktok;
-$("#countAll").textContent = FRAGRANCES.length;
 $("#families").innerHTML = Object.entries(FAMILIES).map(([f, d]) =>
   `<button class="fam" data-famgo="${f}"><b>${f}</b><small>${d}</small></button>`).join("");
 render(); saveBag(); refreshUser();
