@@ -607,6 +607,7 @@ function openApp() {
 function render() {
   const a = analyse();
   document.body.classList.toggle("no-fertile", !fertileShown());
+  $("bcHint").hidden = fertileShown();
   renderContext();
   renderLove(a); renderFertility(a); renderRing(a); renderStats(a); renderCalendar(a); renderPanel(a); renderPhases(a); renderReminders(a);
 }
@@ -1029,7 +1030,7 @@ let profTimer;
 function saveProfileSoon() {
   clearTimeout(profTimer);
   profTimer = setTimeout(async () => {
-    try { await Backend.saveProfile({ name: profile.name, goal: profile.goal, cycle_len: profile.cycle_len, period_len: profile.period_len, reminders: profile.reminders, theme: profile.theme, temp_unit: profile.temp_unit, onboarded: true }); }
+    try { await Backend.saveProfile({ name: profile.name, goal: profile.goal, cycle_len: profile.cycle_len, period_len: profile.period_len, reminders: profile.reminders, theme: profile.theme, temp_unit: profile.temp_unit, birth_control: profile.birth_control, regularity: profile.regularity, conditions: profile.conditions, onboarded: true }); }
     catch (e) { toast("Couldn't save your settings. Check your connection."); }
   }, 500);
 }
@@ -1039,6 +1040,12 @@ function openSettings() {
   const gs = $("goalSeg"); gs.replaceChildren();
   for (const [k, l] of GOALS) gs.append(chip(l, profile.goal === k, () => { profile.goal = k; saveProfileSoon(); openSettings(); render(); }));
   $("setCycle").value = profile.cycle_len; $("setPeriod").value = profile.period_len;
+  const bc = $("setBC"); bc.replaceChildren();
+  for (const [k, l] of BIRTH_CONTROL) bc.append(el("option", { value: k, text: l, selected: profile.birth_control === k }));
+  const rg = $("setReg"); rg.replaceChildren();
+  for (const [k, l] of [["regular", "Yes, mostly"], ["irregular", "No, they vary a lot"], ["unsure", "I'm not sure"]]) rg.append(chip(l, profile.regularity === k, () => { profile.regularity = k; saveProfileSoon(); openSettings(); render(); }));
+  const cd = $("setCond"); cd.replaceChildren();
+  for (const [k, l] of CONDITIONS) cd.append(chip(l, profile.conditions.includes(k), () => { const s = new Set(profile.conditions); s.has(k) ? s.delete(k) : s.add(k); profile.conditions = CONDITIONS.map(c => c[0]).filter(c => s.has(c)); saveProfileSoon(); openSettings(); render(); }, "sym"));
   const us = $("unitSeg"); us.replaceChildren();
   for (const [u, l] of [["C", "Celsius (°C)"], ["F", "Fahrenheit (°F)"]]) us.append(chip(l, profile.temp_unit === u, () => { profile.temp_unit = u; saveProfileSoon(); openSettings(); render(); }));
   $("remToggles").replaceChildren(reminderToggles(profile.reminders, () => { saveProfileSoon(); render(); }));
@@ -1058,6 +1065,11 @@ for (const [id, key, lo, hi] of [["setCycle", "cycle_len", 18, 50], ["setPeriod"
     profile[key] = v; saveProfileSoon(); render();
   });
 }
+$("bcHintBtn").addEventListener("click", () => { openSettings(); $("setBC").scrollIntoView({ block: "center" }); $("setBC").focus({ preventScroll: true }); });
+$("setBC").addEventListener("change", e => {
+  profile.birth_control = e.target.value; saveProfileSoon(); render();
+  toast(HORMONAL.has(profile.birth_control) ? "Fertile-day predictions are hidden while you use hormonal birth control" : "Ovulation and fertile days are now shown");
+});
 $("exportBtn").addEventListener("click", () => {
   const data = { exported: new Date().toISOString(), profile, days };
   download(`bloom-data-${today}.json`, JSON.stringify(data, null, 2), "application/json");

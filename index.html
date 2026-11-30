@@ -192,6 +192,7 @@
             <span class="fert-only"><b style="background:var(--fertile)"></b>Fertile</span>
             <span><b style="background:var(--luteal)"></b>Luteal</span>
           </div>
+          <p class="fine" id="bcHint" hidden>Ovulation and fertile days are hidden because you use hormonal birth control. <button class="link-btn" id="bcHintBtn" type="button">Change in Settings</button></p>
         </section>
 
         <section class="card fert" id="fertCard" aria-labelledby="fertTitle" hidden>
@@ -331,6 +332,16 @@
     <section class="set-sec">
       <h3>My goal</h3>
       <div class="seg" id="goalSeg"></div>
+    </section>
+    <section class="set-sec">
+      <h3>About me</h3>
+      <div class="field">
+        <label for="setBC">Birth control I use now</label>
+        <select id="setBC"></select>
+        <p class="fine">Hormonal methods (the pill, hormonal IUD, implant, injection, ring or patch) usually stop ovulation, so Bloom hides fertile-day predictions while you use them.</p>
+      </div>
+      <div class="field"><div class="label">Are your cycles regular?</div><div class="seg" id="setReg"></div></div>
+      <div class="field"><div class="label">Health conditions</div><div class="seg" id="setCond"></div></div>
     </section>
     <section class="set-sec">
       <h3>Cycle defaults</h3>
