@@ -62,7 +62,7 @@ const Backend = PREVIEW ? previewBackend() : LIB_MISSING ? offlineBackend() : su
 
 function offlineBackend() {
   const fail = async () => { throw new Error("Bloom can't reach the sign-in server. Check your connection, then refresh the page."); };
-  return { session: async () => null, onAuth() {}, email: () => null, sendCode: fail, verify: fail, oauth: fail, signOut: async () => {},
+  return { session: async () => null, onAuth() {}, email: () => null, sendCode: fail, verify: fail, oauth: fail, signInPassword: fail, setPassword: fail, signOut: async () => {},
     loadProfile: fail, saveProfile: fail, loadDays: fail, saveDay: fail, deleteAccount: fail, userMeta: () => ({}) };
 }
 
@@ -81,6 +81,11 @@ function supabaseBackend() {
       const { data, error } = await sb.auth.verifyOtp({ email, token, type: "email" });
       if (error) throw error; user = data.user; return user;
     },
+    async signInPassword(email, password) {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error; user = data.user; return user;
+    },
+    async setPassword(password) { const { error } = await sb.auth.updateUser({ password }); if (error) throw error; },
     async oauth(provider) {
       const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname } });
       if (error) throw error;
@@ -131,6 +136,8 @@ function previewBackend() {
       st.user = { email, id: email, user_metadata: { name: st.accounts[email].name } }; write(st); return st.user;
     },
     async oauth(provider) { const e = new Error(provider + " sign-in isn't available in preview mode."); e.code = "preview"; throw e; },
+    async signInPassword(email, password) { const acc = st.accounts && st.accounts[email]; if (!acc || acc.password !== password) throw new Error("Invalid login credentials"); st.user = { email, id: email, user_metadata: { name: acc.name } }; write(st); return st.user; },
+    async setPassword(password) { st.accounts[st.user.email].password = password; write(st); },
     async signOut() { st.user = null; write(st); },
     async loadProfile() { return st.accounts[st.user.email].profile; },
     async saveProfile(p) { const a = st.accounts[st.user.email]; a.profile = Object.assign(a.profile || {}, p); write(st); },
@@ -182,7 +189,8 @@ function setAuthMode(m) {
   $("authTitle").textContent = m === "create" ? "Create your account" : "Welcome back";
   $("authSub").textContent = m === "create" ? "Track your period, ovulation and symptoms. Your data is private to you." : "Sign in to see your cycle.";
   $("nameField").hidden = m !== "create";
-  $("sendCode").textContent = m === "create" ? "Create account" : "Send me a code";
+  $("passField").hidden = m !== "signin"; $("codeInstead").hidden = m !== "signin";
+  $("sendCode").textContent = m === "create" ? "Create account" : "Sign in";
   showError("authError", "");
 }
 $("tabCreate").addEventListener("click", () => setAuthMode("create"));
@@ -191,6 +199,10 @@ $("previewNote").hidden = !PREVIEW;
 
 function authErrorText(e) {
   const m = (e && (e.message || "")).toLowerCase();
+  if (m.includes("invalid login credentials")) return "Wrong email or password. If you haven't set a password yet, tap “Email me a code” below.";
+  if (m.includes("email not confirmed")) return "Confirm your email first: tap “Email me a code” below.";
+  if (m.includes("password should be") || m.includes("weak password")) return "Choose a longer password: at least 8 characters.";
+  if (m.includes("same password") || m.includes("should be different")) return "That's already your password.";
   if (m.includes("signups not allowed") || (e && e.code === "otp_disabled")) return "There's no Bloom account with that email. Choose Create account to make one.";
   if (m.includes("rate") || m.includes("security purposes")) return "Too many codes requested. Wait a minute, then try again.";
   if (m.includes("expired") || m.includes("invalid")) return "That code is wrong or has expired. Check the latest email, or send a new code.";
@@ -199,21 +211,34 @@ function authErrorText(e) {
   return e && e.message ? e.message : "Something went wrong. Try again.";
 }
 
-$("emailForm").addEventListener("submit", async ev => {
-  ev.preventDefault();
+async function requestCode() {
   const email = $("authEmail").value.trim().toLowerCase();
   const name = $("authName").value.trim();
   if (authMode === "create" && !name) { showError("authError", "Enter your first name."); $("authName").focus(); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError("authError", "Enter a valid email address, like name@example.com."); $("authEmail").focus(); return; }
-  showError("authError", ""); $("sendCode").disabled = true; $("sendCode").textContent = "Sending…";
+  showError("authError", ""); $("sendCode").disabled = true; $("codeInstead").disabled = true;
+  if (authMode === "create") $("sendCode").textContent = "Sending…";
   try {
     await Backend.sendCode(email, authMode === "create", name);
     pendingEmail = email; pendingName = name; resendAt = Date.now() + 60000;
     $("codeEmail").textContent = email; $("authStart").hidden = true; $("authCode").hidden = false;
     $("codeInput").value = ""; showError("codeError", ""); $("codeInput").focus(); tickResend();
   } catch (e) { showError("authError", authErrorText(e)); }
-  $("sendCode").disabled = false; $("sendCode").textContent = authMode === "create" ? "Create account" : "Send me a code";
+  $("sendCode").disabled = false; $("codeInstead").disabled = false;
+  $("sendCode").textContent = authMode === "create" ? "Create account" : "Sign in";
+}
+$("emailForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if (authMode === "create") return requestCode();
+  const email = $("authEmail").value.trim().toLowerCase(), pass = $("authPass").value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError("authError", "Enter a valid email address, like name@example.com."); $("authEmail").focus(); return; }
+  if (!pass) { showError("authError", "Enter your password, or tap “Email me a code” below."); $("authPass").focus(); return; }
+  showError("authError", ""); $("sendCode").disabled = true; $("sendCode").textContent = "Signing in…";
+  try { await Backend.signInPassword(email, pass); $("authPass").value = ""; await afterSignIn(); }
+  catch (e) { showError("authError", authErrorText(e)); }
+  $("sendCode").disabled = false; $("sendCode").textContent = "Sign in";
 });
+$("codeInstead").addEventListener("click", requestCode);
 $("codeInput").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); if (e.target.value.length === 6) $("codeForm").requestSubmit(); });
 $("codeForm").addEventListener("submit", async ev => {
   ev.preventDefault();
@@ -314,6 +339,21 @@ const STEPS = [
     },
     collect() { const v = $("obName").value.trim(); if (!v) return "Enter your first name."; draft.name = v; },
   },
+  { // password (optional)
+    optional: true, skipLabel: "Skip, I'll use email codes",
+    render(b) {
+      b.append(el("h1", { text: "Create a password" }), el("p", { class: "muted", text: "Next time you can sign in straight away with your email and password, without waiting for a code. You can skip this and keep using codes." }),
+        el("div", { class: "field" }, el("label", { for: "obPass", text: "Password" }), el("input", { id: "obPass", type: "password", autocomplete: "new-password", placeholder: "At least 8 characters", value: draft.password || "" })),
+        el("div", { class: "field" }, el("label", { for: "obPass2", text: "Type it again" }), el("input", { id: "obPass2", type: "password", autocomplete: "new-password", value: draft.password || "" })));
+    },
+    collect() {
+      const p1 = $("obPass").value, p2 = $("obPass2").value;
+      if (!p1 && !p2) { draft.password = ""; return; }
+      if (p1.length < 8) return "Use at least 8 characters for your password.";
+      if (p1 !== p2) return "The two passwords don't match.";
+      draft.password = p1;
+    },
+  },
   { // goal
     render(b) {
       b.append(el("h1", { text: `Hi ${draft.name}. What brings you to Bloom?` }), el("p", { class: "muted", text: "This shapes what Bloom shows you first. You can change it any time." }));
@@ -412,12 +452,12 @@ function renderStep(keepError) {
   $("onbCount").textContent = `Step ${step + 1} of ${STEPS.length}`;
   $("onbBar").style.width = ((step + 1) / STEPS.length * 100) + "%";
   $("onbBack").style.visibility = step === 0 ? "hidden" : "visible";
-  $("onbSkip").hidden = !s.optional;
+  $("onbSkip").hidden = !s.optional; $("onbSkip").textContent = s.skipLabel || "Skip";
   $("onbNext").textContent = step === STEPS.length - 1 ? "Start tracking" : "Continue";
   if (!keepError) showError("onbError", "");
 }
 $("onbBack").addEventListener("click", () => { if (step > 0) { step--; renderStep(); } });
-$("onbSkip").addEventListener("click", () => { step++; renderStep(); });
+$("onbSkip").addEventListener("click", () => { if (STEPS[step].skipLabel) draft.password = ""; step++; renderStep(); });
 $("onbNext").addEventListener("click", async () => {
   const err = STEPS[step].collect();
   if (err) { showError("onbError", err); return; }
@@ -428,7 +468,10 @@ $("onbNext").addEventListener("click", async () => {
     conditions: draft.conditions, last_period_start: draft.last_period_start === "unknown" ? null : draft.last_period_start,
     cycle_len: draft.cycle_len, period_len: draft.period_len, reminders: draft.reminders, theme: draft.theme, onboarded: true,
   };
-  try { await Backend.saveProfile(p); profile = normProfile(p); showHello(); }
+  try {
+    if (draft.password) { try { await Backend.setPassword(draft.password); } catch (e) { toast("Your password wasn't saved. You can set it later in Settings."); } }
+    await Backend.saveProfile(p); profile = normProfile(p); showHello();
+  }
   catch (e) { showError("onbError", "Bloom couldn't save your answers. " + authErrorText(e)); }
   $("onbNext").disabled = false; $("onbNext").textContent = "Start tracking";
 });
@@ -597,7 +640,18 @@ function phaseText(ph) {
   return [n, d];
 }
 
+// The period date given during setup becomes real logged days, so it can be edited like any other
+function materializeSetupPeriod() {
+  const lp = profile.last_period_start;
+  if (!lp) return;
+  const len = Math.min(profile.period_len, diff(today, lp) + 1);
+  const covered = Array.from({ length: Math.max(1, len) }, (_, i) => addDays(lp, i)).some(k => days[k] && days[k].flow);
+  if (!covered) for (let i = 0; i < len; i++) { const k = addDays(lp, i); const e = entry(k); e.flow = i < 2 ? "medium" : "light"; days[k] = e; queueDay(k); }
+  profile.last_period_start = null;
+  Backend.saveProfile({ last_period_start: null, onboarded: true }).catch(() => {});
+}
 function openApp() {
+  materializeSetupPeriod();
   show("app");
   const h = new Date().getHours();
   const part = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
@@ -782,6 +836,7 @@ function renderPanel(a) {
   for (const s of SYMPTOMS) ss.append(chip(s, (d.symptoms || []).includes(s), () => { const e = entry(k); const set = new Set(e.symptoms || []); set.has(s) ? set.delete(s) : set.add(s); e.symptoms = SYMPTOMS.filter(x => set.has(x)); if (!e.symptoms.length) delete e.symptoms; put(k, e); render(); }, "sym", future));
   const ms = $("moodSeg"); ms.replaceChildren();
   for (const mo of MOODS) ms.append(chip(mo, d.mood === mo, () => { const e = entry(k); if (e.mood === mo) delete e.mood; else e.mood = mo; put(k, e); render(); }, "sym", future));
+  renderPeriodActions(a, k, future);
   renderSigns(k, d, future);
   const ta = $("note"); if (document.activeElement !== ta) ta.value = d.note || ""; ta.disabled = future;
   $("startToday").disabled = !!(days[today] && ["light", "medium", "heavy"].includes(days[today].flow));
@@ -790,6 +845,30 @@ function renderPanel(a) {
 const toUnit = c => profile.temp_unit === "F" ? Math.round((c * 9 / 5 + 32) * 100) / 100 : c;
 const fromUnit = v => profile.temp_unit === "F" ? Math.round(((v - 32) * 5 / 9) * 100) / 100 : v;
 const unitLabel = () => profile.temp_unit === "F" ? "°F" : "°C";
+function runContaining(a, k) { return a.runs.find(r => !r.fromSetup && k >= r.start && k <= r.end) || null; }
+let removeArmed = "";
+function renderPeriodActions(a, k, future) {
+  const box = $("periodActions"); box.replaceChildren();
+  if (future) return;
+  const run = runContaining(a, k);
+  if (run) {
+    const label = run.start === run.end ? short(run.start) : `${short(run.start)} – ${short(run.end)}`;
+    const armed = removeArmed === run.start;
+    box.append(el("button", { type: "button", class: "btn small danger", onclick: () => {
+      if (!armed) { removeArmed = run.start; renderPeriodActions(a, k, future); return; }
+      removeArmed = "";
+      for (let d = run.start; d <= run.end; d = addDays(d, 1)) { if (days[d] && days[d].flow) { const e = entry(d); delete e.flow; put(d, e); } }
+      render(); toast(`Removed the period from ${label}`);
+    } }, armed ? "Tap again to remove it" : "Remove this period"));
+    box.append(el("span", { class: "fine", text: `This period: ${label}. To change its dates, remove it and mark the right start day, or set flow on single days.` }));
+  } else {
+    box.append(el("button", { type: "button", class: "btn small", onclick: () => {
+      const len = a.periodLen;
+      for (let i = 0; i < len; i++) { const d = addDays(k, i); if (d > today) break; if (days[d] && days[d].flow) continue; const e = entry(d); e.flow = i < 2 ? "medium" : "light"; put(d, e); }
+      render(); toast(`Marked a ${len}-day period from ${short(k)}. Adjust any day's flow if needed.`);
+    } }, "My period started this day"));
+  }
+}
 function renderSigns(k, d, future) {
   const fert = fertileShown();
   $("fertSigns").hidden = !fert;
@@ -1065,6 +1144,14 @@ for (const [id, key, lo, hi] of [["setCycle", "cycle_len", 18, 50], ["setPeriod"
     profile[key] = v; saveProfileSoon(); render();
   });
 }
+$("savePass").addEventListener("click", async () => {
+  const pw = $("newPass").value;
+  if (pw.length < 8) { showError("passError", "Use at least 8 characters."); return; }
+  showError("passError", ""); $("savePass").disabled = true; $("savePass").textContent = "Saving…";
+  try { await Backend.setPassword(pw); $("newPass").value = ""; toast("Password saved. Next time, sign in with your email and password."); }
+  catch (e) { showError("passError", authErrorText(e)); }
+  $("savePass").disabled = false; $("savePass").textContent = "Save password";
+});
 $("bcHintBtn").addEventListener("click", () => { openSettings(); $("setBC").scrollIntoView({ block: "center" }); $("setBC").focus({ preventScroll: true }); });
 $("setBC").addEventListener("change", e => {
   profile.birth_control = e.target.value; saveProfileSoon(); render();
