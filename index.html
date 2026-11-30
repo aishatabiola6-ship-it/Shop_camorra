@@ -194,6 +194,29 @@
           </div>
         </section>
 
+        <section class="card fert" id="fertCard" aria-labelledby="fertTitle" hidden>
+          <div class="label" id="fertTitle">Chance of pregnancy today</div>
+          <div class="fert-head">
+            <span class="fert-level" id="fertLevel"></span>
+            <div class="fert-meter" id="fertMeter" aria-hidden="true"></div>
+          </div>
+          <p class="fert-why" id="fertWhy"></p>
+          <p class="fert-advice" id="fertAdvice" hidden></p>
+          <p class="ov-status" id="ovStatus"></p>
+          <div class="actions left">
+            <button class="btn small" type="button" data-log="temp">Log temperature</button>
+            <button class="btn small" type="button" data-log="lh">Log ovulation test</button>
+            <button class="btn small" type="button" data-log="mucus">Log mucus</button>
+          </div>
+          <div class="bbt-wrap">
+            <div class="label">Temperature this cycle <span class="axis-note">by cycle day</span></div>
+            <div class="bbt-chart" id="bbtChart"></div>
+            <div class="bbt-tip" id="bbtTip" role="status" hidden></div>
+            <p class="fine" id="bbtEmpty">Take your temperature as soon as you wake, before getting up, and log it here. After a few days you'll see a rise that confirms ovulation.</p>
+            <details class="bbt-table-wrap"><summary class="fine">Show readings as a table</summary><table class="bbt-table"><tbody id="bbtTable"></tbody></table></details>
+          </div>
+        </section>
+
         <section class="card love" aria-labelledby="loveTitle">
           <div class="label" id="loveTitle">Today's love note</div>
           <p class="love-text" id="loveText"></p>
@@ -250,6 +273,20 @@
           <div class="field"><div class="label">Flow</div><div class="seg" id="flowSeg"></div></div>
           <div class="field"><div class="label">Symptoms</div><div class="seg" id="symSeg"></div></div>
           <div class="field"><div class="label">Mood</div><div class="seg" id="moodSeg"></div></div>
+          <div class="signs" id="fertSigns">
+            <div class="label signs-title">Fertility signs</div>
+            <div class="field">
+              <label class="label" for="bbtInput">Waking temperature (<span id="bbtUnit">°C</span>)</label>
+              <input id="bbtInput" type="text" inputmode="decimal" autocomplete="off" maxlength="6">
+              <p class="form-error" id="bbtError" hidden></p>
+            </div>
+            <div class="field"><div class="label">Cervical mucus</div><div class="seg" id="mucusSeg"></div></div>
+            <div class="field"><div class="label">Ovulation test (LH)</div><div class="seg" id="lhSeg"></div></div>
+          </div>
+          <div class="field"><div class="label">Sex</div><div class="seg" id="sexSeg"></div></div>
+          <div class="field"><div class="label">Pregnancy test</div><div class="seg" id="pregSeg"></div>
+            <p class="note" id="pregNote" hidden>Congratulations, if this is happy news. A positive home test is usually right, so book an appointment with a doctor or midwife to confirm and start antenatal care.</p>
+          </div>
           <div class="field">
             <label class="label" for="note">Note</label>
             <textarea id="note" placeholder="Anything worth remembering about this day"></textarea>
@@ -302,6 +339,10 @@
         <label for="setCycle">Cycle (days)<input id="setCycle" type="number" min="18" max="50"></label>
         <label for="setPeriod">Period (days)<input id="setPeriod" type="number" min="1" max="12"></label>
       </div>
+    </section>
+    <section class="set-sec">
+      <h3>Temperature unit</h3>
+      <div class="seg" id="unitSeg"></div>
     </section>
     <section class="set-sec">
       <h3>Reminders</h3>

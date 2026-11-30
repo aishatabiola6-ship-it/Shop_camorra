@@ -32,6 +32,17 @@ create table if not exists public.day_logs (
 alter table public.profiles enable row level security;
 alter table public.day_logs enable row level security;
 
+-- Fertility signs on each logged day
+alter table public.day_logs
+  add column if not exists bbt numeric(4,2) check (bbt between 34 and 40),
+  add column if not exists mucus text check (mucus in ('dry', 'sticky', 'creamy', 'watery', 'eggwhite')),
+  add column if not exists lh text check (lh in ('negative', 'positive')),
+  add column if not exists sex text check (sex in ('protected', 'unprotected')),
+  add column if not exists preg_test text check (preg_test in ('negative', 'positive'));
+-- Temperature unit preference
+alter table public.profiles
+  add column if not exists temp_unit text not null default 'C' check (temp_unit in ('C', 'F'));
+
 -- Each person can only see and change their own rows.
 drop policy if exists "own profile" on public.profiles;
 create policy "own profile" on public.profiles

@@ -6,7 +6,8 @@ const PREVIEW = !(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
 const LIB_MISSING = !PREVIEW && !window.supabase; // sign-in library didn't load (offline or blocked)
 
 // ---------- constants ----------
-const DAY = 86400000, LUTEAL = 14;
+const DAY = 86400000;
+let LUTEAL = 14; // replaced by the person's own luteal length once Bloom has detected ovulation
 const FLOWS = [["none", "None"], ["spotting", "Spotting"], ["light", "Light"], ["medium", "Medium"], ["heavy", "Heavy"]];
 const SYMPTOMS = ["Cramps", "Headache", "Bloating", "Tender breasts", "Acne", "Fatigue", "Backache", "Nausea", "Cravings", "Trouble sleeping"];
 const MOODS = ["Calm", "Happy", "Energetic", "Irritable", "Anxious", "Low", "Sensitive"];
@@ -33,7 +34,8 @@ const BACKGROUNDS = [
   ["sunset", "Sunset", "Warm peach to rose", "linear-gradient(165deg,#fdddcc,#fbe6e4 45%,#f6dcea)"],
   ["midnight", "Midnight", "Always dark", "radial-gradient(circle at 20% 0%,#3a1a33,transparent 60%),radial-gradient(circle at 100% 0%,#241d45,transparent 60%),#16111a"],
 ];
-const remDefaults = () => ({ period: true, periodDays: 2, check: true, fertile: true, ovulation: false, time: "09:00", discreet: true });
+const remDefaults = () => ({ period: true, periodDays: 2, check: true, fertile: true, ovulation: false, lhTest: false, time: "09:00", discreet: true });
+const MUCUS = [["dry", "Dry"], ["sticky", "Sticky"], ["creamy", "Creamy"], ["watery", "Watery"], ["eggwhite", "Egg white"]];
 
 // ---------- dates (UTC-normalised YYYY-MM-DD keys) ----------
 const fromKey = k => new Date(k + "T00:00:00Z");
@@ -94,13 +96,13 @@ function supabaseBackend() {
       if (error) throw error;
     },
     async loadDays() {
-      const { data, error } = await sb.from("day_logs").select("day,flow,symptoms,mood,note").eq("user_id", user.id).order("day");
+      const { data, error } = await sb.from("day_logs").select("day,flow,symptoms,mood,note,bbt,mucus,lh,sex,preg_test").eq("user_id", user.id).order("day");
       if (error) throw error;
       return data || [];
     },
     async saveDay(day, e) {
       if (!e) { const { error } = await sb.from("day_logs").delete().eq("user_id", user.id).eq("day", day); if (error) throw error; return; }
-      const { error } = await sb.from("day_logs").upsert({ user_id: user.id, day, flow: e.flow || null, symptoms: e.symptoms || [], mood: e.mood || null, note: e.note || null, updated_at: new Date().toISOString() });
+      const { error } = await sb.from("day_logs").upsert({ user_id: user.id, day, flow: e.flow || null, symptoms: e.symptoms || [], mood: e.mood || null, note: e.note || null, bbt: e.bbt ?? null, mucus: e.mucus || null, lh: e.lh || null, sex: e.sex || null, preg_test: e.preg_test || null, updated_at: new Date().toISOString() });
       if (error) throw error;
     },
     async deleteAccount() { const { error } = await sb.rpc("delete_my_account"); if (error) throw error; await sb.auth.signOut(); },
@@ -253,7 +255,7 @@ function normProfile(p) {
     name: p.name || "", goal: p.goal || null, birth_year: p.birth_year || null, regularity: p.regularity || null,
     birth_control: p.birth_control || null, conditions: Array.isArray(p.conditions) ? p.conditions : [],
     last_period_start: p.last_period_start || null, cycle_len: p.cycle_len || 28, period_len: p.period_len || 5,
-    reminders: Object.assign(remDefaults(), p.reminders || {}), theme: p.theme || "auto", onboarded: !!p.onboarded,
+    reminders: Object.assign(remDefaults(), p.reminders || {}), theme: p.theme || "auto", onboarded: !!p.onboarded, temp_unit: p.temp_unit === "F" ? "F" : "C",
   };
 }
 
@@ -272,6 +274,8 @@ async function afterSignIn() {
       if (r.symptoms && r.symptoms.length) e.symptoms = r.symptoms;
       if (r.mood) e.mood = r.mood;
       if (r.note) e.note = r.note;
+      if (r.bbt != null && r.bbt !== "") e.bbt = Number(r.bbt);
+      for (const f of ["mucus", "lh", "sex", "preg_test"]) if (r[f]) e[f] = r[f];
       days[r.day] = e;
     }
     applyTheme(profile.theme);
@@ -314,7 +318,7 @@ const STEPS = [
     render(b) {
       b.append(el("h1", { text: `Hi ${draft.name}. What brings you to Bloom?` }), el("p", { class: "muted", text: "This shapes what Bloom shows you first. You can change it any time." }));
       const o = el("div", { class: "options" });
-      for (const [k, l, d] of GOALS) o.append(optionBtn({ label: l, desc: d, pressed: draft.goal === k, onClick: () => { draft.goal = k; if (k === "conceive") { draft.reminders.fertile = true; draft.reminders.ovulation = true; } rerenderStep(); } }));
+      for (const [k, l, d] of GOALS) o.append(optionBtn({ label: l, desc: d, pressed: draft.goal === k, onClick: () => { draft.goal = k; if (k === "conceive") { draft.reminders.fertile = true; draft.reminders.ovulation = true; draft.reminders.lhTest = true; } rerenderStep(); } }));
       b.append(o);
     },
     collect() { if (!draft.goal) return "Choose what you'd like to use Bloom for."; },
@@ -459,6 +463,28 @@ $("helloGo").addEventListener("click", () => { openApp(); toast(`Your cycle star
 let selected = today, viewMonth = today.slice(0, 7), dismissedAlert = "";
 const fertileShown = () => !HORMONAL.has(profile.birth_control);
 
+// Ovulation from body signs, strongest evidence first:
+// 1. temperature: 3 days in a row above the previous 6, the third at least 0.2°C higher (confirms it happened)
+// 2. a positive ovulation (LH) test: ovulation usually follows within a day
+// 3. the last day of egg-white or watery mucus ("peak day")
+function detectOvulation(start, end) {
+  const ks = Object.keys(days).filter(k => k >= start && k < end).sort();
+  const ok = ov => diff(ov, start) >= 6;
+  const temps = ks.filter(k => typeof days[k].bbt === "number").map(k => [k, days[k].bbt]);
+  for (let i = 6; i + 2 < temps.length; i++) {
+    const base = Math.max(...temps.slice(i - 6, i).map(t => t[1]));
+    if (temps[i][1] > base && temps[i + 1][1] > base && temps[i + 2][1] >= base + 0.2) {
+      const ov = addDays(temps[i][0], -1);
+      if (ok(ov)) return { ov, method: "temp", confirmed: true, cover: Math.round((base + 0.05) * 100) / 100 };
+    }
+  }
+  const lh = ks.find(k => days[k].lh === "positive" && ok(addDays(k, 1)));
+  if (lh) return { ov: addDays(lh, 1), method: "lh", confirmed: false, lhDay: lh };
+  const peak = ks.filter(k => (days[k].mucus === "eggwhite" || days[k].mucus === "watery") && ok(k)).pop();
+  if (peak) return { ov: peak, method: "mucus", confirmed: false };
+  return null;
+}
+
 function analyse() {
   const flowDays = Object.keys(days).filter(k => ["light", "medium", "heavy"].includes(days[k].flow)).sort();
   const runs = [];
@@ -478,25 +504,41 @@ function analyse() {
   const done = runs.filter(r => !r.fromSetup && (r.end < addDays(today, -1) || r !== runs[runs.length - 1])).slice(-6);
   const periodLen = done.length ? Math.max(1, Math.round(avg(done.map(r => diff(r.end, r.start) + 1)))) : profile.period_len;
   const lastStart = runs.length ? runs[runs.length - 1].start : null;
+
+  // ovulation found in each cycle, and the person's own luteal length from finished cycles
+  const ovByStart = {};
+  if (fertileShown()) runs.forEach((r, i) => {
+    const end = runs[i + 1] ? runs[i + 1].start : addDays(today, 1);
+    const d = detectOvulation(r.start, end);
+    if (d && (!runs[i + 1] || diff(runs[i + 1].start, d.ov) >= 7)) ovByStart[r.start] = d;
+  });
+  const lutealLens = runs.slice(0, -1).map((r, i) => { const d = ovByStart[r.start]; return d && d.method !== "mucus" ? diff(runs[i + 1].start, d.ov) : null; }).filter(n => n && n >= 9 && n <= 18);
+  LUTEAL = lutealLens.length ? Math.round(avg(lutealLens.slice(-6))) : 14;
+  const curOv = lastStart ? ovByStart[lastStart] || null : null;
+
   const pred = new Set(), fertile = new Set(), ovu = new Set(), predStarts = [];
-  let nextStart = null, late = 0;
+  let nextStart = null, late = 0, curLen = cycleLen;
   if (lastStart) {
-    nextStart = addDays(lastStart, cycleLen);
+    // once ovulation is known this cycle, the next period is about one luteal phase later
+    nextStart = curOv ? addDays(curOv.ov, LUTEAL) : addDays(lastStart, cycleLen);
+    if (diff(nextStart, lastStart) < 15) nextStart = addDays(lastStart, 15);
+    curLen = diff(nextStart, lastStart);
     late = Math.max(0, diff(today, nextStart));
-    const mark = (st, isCurrent) => {
-      const ov = addDays(st, cycleLen - LUTEAL); ovu.add(ov);
-      for (let i = -5; i <= 1; i++) fertile.add(addDays(ov, i));
+    const mark = (st, ovDate, isCurrent) => {
+      ovu.add(ovDate);
+      for (let i = -5; i <= 1; i++) fertile.add(addDays(ovDate, i));
       if (!isCurrent) for (let i = 0; i < periodLen; i++) pred.add(addDays(st, i));
     };
-    mark(lastStart, true);
+    mark(lastStart, curOv ? curOv.ov : addDays(lastStart, curLen - LUTEAL), true);
     let st = late > 0 ? addDays(today, 1) : nextStart;
-    for (let i = 0; i < 6; i++) { predStarts.push(st); mark(st, false); st = addDays(st, cycleLen); }
+    for (let i = 0; i < 6; i++) { predStarts.push(st); mark(st, addDays(st, cycleLen - LUTEAL), false); st = addDays(st, cycleLen); }
   }
   const allStarts = runs.map(r => ({ start: r.start, plen: diff(r.end, r.start) + 1 })).concat(predStarts.map(s => ({ start: s, plen: periodLen })));
-  return { runs, cycles, cycleLen, periodLen, lastStart, nextStart, late, pred, fertile, ovu, predStarts, allStarts, hasOwnAvg: valid.length >= 1 };
+  const curOvDate = lastStart ? (curOv ? curOv.ov : addDays(lastStart, curLen - LUTEAL)) : null;
+  return { runs, cycles, cycleLen, curLen, periodLen, lastStart, nextStart, late, pred, fertile, ovu, predStarts, allStarts, ovByStart, curOv, curOvDate, luteal: LUTEAL, ownLuteal: lutealLens.length > 0, hasOwnAvg: valid.length >= 1 };
 }
-function phaseFor(day, L, P) {
-  const ov = L - LUTEAL;
+function phaseFor(day, L, P, ovDay) {
+  const ov = ovDay || L - LUTEAL;
   if (day <= P) return "period";
   if (day >= ov - 5 && day <= ov + 1) return day === ov ? "ovulation" : "fertile";
   return day < ov - 5 ? "follicular" : "luteal";
@@ -510,10 +552,36 @@ function phaseOf(a, k) {
   if (L > 60 || L < 15) L = a.cycleLen;
   const day = diff(k, cur.start) + 1;
   if (day > L) return null;
-  let phase = phaseFor(day, L, Math.min(cur.plen, L));
-  if (!fertileShown() && (phase === "fertile" || phase === "ovulation")) phase = day < L - LUTEAL ? "follicular" : "luteal";
-  return { day, L, phase };
+  const det = a.ovByStart[cur.start];
+  const ovDay = det ? diff(det.ov, cur.start) + 1 : L - LUTEAL;
+  let phase = phaseFor(day, L, Math.min(cur.plen, L), ovDay);
+  if (!fertileShown() && (phase === "fertile" || phase === "ovulation")) phase = day < ovDay ? "follicular" : "luteal";
+  return { day, L, phase, ovDay, detected: det || null };
 }
+
+// Chance of pregnancy on a day: body signs first, then the prediction
+function fertilityOf(a, k) {
+  if (!fertileShown() || !a.lastStart) return null;
+  const d = days[k] || {}, prev = days[addDays(k, -1)] || {};
+  const po = phaseOf(a, k);
+  if (po && po.detected && po.detected.confirmed && diff(k, po.detected.ov) >= 2) return { level: 0, past: true, why: "Your temperature rise confirms ovulation has passed." };
+  // still waiting for this cycle's period after a confirmed ovulation
+  if (a.curOv && a.curOv.confirmed && k > addDays(a.curOv.ov, 1) && k <= today && !(days[k] && days[k].flow)) return { level: 0, past: true, why: "Your temperature rise confirms ovulation has passed this cycle." + (k >= a.nextStart ? " Your period is due. If it doesn't come, consider a pregnancy test." : "") };
+  if (d.lh === "positive") return { level: 3, why: "Your ovulation test is positive. Ovulation is likely in the next 12–36 hours." };
+  if (prev.lh === "positive") return { level: 3, why: "You had a positive ovulation test yesterday, so you're likely ovulating around now." };
+  if (d.mucus === "eggwhite") return { level: 3, why: "Stretchy, egg-white mucus is the most fertile kind." };
+  if (d.mucus === "watery") return { level: 2, why: "Watery mucus usually means ovulation is getting close." };
+  if (!po) return null;
+  const off = po.day - po.ovDay;
+  const basis = po.detected ? "Based on the signs you've logged this cycle." : "Predicted from your cycle history.";
+  if (po.phase === "period") return { level: 0, why: "Pregnancy is unlikely during your period. " + basis };
+  if (off === 0 || off === -1) return { level: 3, why: "This is your most fertile time. " + basis };
+  if (off >= -5 && off <= 1) return { level: 2, why: "You're in your fertile window. " + basis };
+  if (off >= -7 && off < -5) return { level: 1, why: "Your fertile window starts soon. " + basis };
+  return { level: 0, why: "Pregnancy is unlikely today. " + basis };
+}
+const LEVELS = ["Low", "Medium", "High", "Peak"];
+
 const PHASE_TEXT = {
   period: ["Period", "Your uterine lining is shedding. Rest, warmth and iron-rich food can help with cramps and fatigue."],
   follicular: ["Follicular phase", "Estrogen is rising as a follicle matures. Many people notice energy and mood lifting."],
@@ -540,7 +608,7 @@ function render() {
   const a = analyse();
   document.body.classList.toggle("no-fertile", !fertileShown());
   renderContext();
-  renderLove(a); renderRing(a); renderStats(a); renderCalendar(a); renderPanel(a); renderPhases(a); renderReminders(a);
+  renderLove(a); renderFertility(a); renderRing(a); renderStats(a); renderCalendar(a); renderPanel(a); renderPhases(a); renderReminders(a);
 }
 const seenNotes = () => { try { return JSON.parse(localStorage.getItem("bloom-notes-seen")) || []; } catch { return []; } };
 function renderContext() {
@@ -608,12 +676,12 @@ function renderRing(a) {
     $("phaseDesc").textContent = "Tap “Period started today”, or pick the day your last period started on the calendar and set its flow.";
     return;
   }
-  const day = diff(today, a.lastStart) + 1, L = Math.max(a.cycleLen, day), P = a.periodLen, ov = a.cycleLen - LUTEAL;
+  const CL = a.curLen, day = diff(today, a.lastStart) + 1, L = Math.max(CL, day), P = a.periodLen, ov = diff(a.curOvDate, a.lastStart) + 1;
   arc(s, L, 1, P, "var(--period)");
   if (fertileShown()) {
-    arc(s, L, P + 1, ov - 6, "var(--follic)"); arc(s, L, Math.max(P + 1, ov - 5), ov + 1, "var(--fertile)"); arc(s, L, ov + 2, a.cycleLen, "var(--luteal)");
-  } else { arc(s, L, P + 1, ov, "var(--follic)"); arc(s, L, ov + 1, a.cycleLen, "var(--luteal)"); }
-  if (L > a.cycleLen) arc(s, L, a.cycleLen + 1, L, "var(--warn)");
+    arc(s, L, P + 1, ov - 6, "var(--follic)"); arc(s, L, Math.max(P + 1, ov - 5), ov + 1, "var(--fertile)"); arc(s, L, ov + 2, CL, "var(--luteal)");
+  } else { arc(s, L, P + 1, ov, "var(--follic)"); arc(s, L, ov + 1, CL, "var(--luteal)"); }
+  if (L > CL) arc(s, L, CL + 1, L, "var(--warn)");
   const ang = ((day - 0.5) / L) * 2 * Math.PI - Math.PI / 2;
   s.append(svg("circle", { cx: 120 + 96 * Math.cos(ang), cy: 120 + 96 * Math.sin(ang), r: 13, fill: "var(--surface-solid)", stroke: "var(--ink)", "stroke-width": 3 }));
   s.append(svg("text", { x: 120, y: 92, "text-anchor": "middle", "font-size": 11, "font-weight": 600, class: "ring-sub" }, "CYCLE DAY"));
@@ -667,7 +735,8 @@ function renderCalendar(a) {
     if (k === selected) b.classList.add("sel");
     const po = phaseOf(a, k);
     if (po && (po.phase === "follicular" || po.phase === "luteal") && !b.classList.contains("flow") && !b.classList.contains("pred") && !b.classList.contains("fertile")) b.classList.add("ph-" + po.phase);
-    if ((d.symptoms && d.symptoms.length) || d.mood || d.note) b.append(el("span", { class: "dot" }));
+    if ((d.symptoms && d.symptoms.length) || d.mood || d.note || d.bbt != null || d.mucus || d.sex || d.preg_test) b.append(el("span", { class: "dot" }));
+    if (d.lh === "positive" && fertileShown()) b.append(el("span", { class: "lh-badge", title: "Positive ovulation test", text: "+" }));
     let lbl = fmt(k, { weekday: "long", month: "long", day: "numeric" });
     if (isFlow) lbl += `, period, ${d.flow} flow`; else if (setupDay) lbl += ", period (from setup)"; else if (b.classList.contains("pred")) lbl += ", predicted period"; else if (b.classList.contains("ovu")) lbl += ", estimated ovulation"; else if (b.classList.contains("fertile")) lbl += ", fertile window"; else if (po && po.phase !== "period") lbl += `, ${po.phase} phase`;
     b.setAttribute("aria-label", lbl);
@@ -690,7 +759,8 @@ async function flushDay(k) {
 }
 function entry(k) { return days[k] ? Object.assign({}, days[k]) : {}; }
 function put(k, e) {
-  if (!e.flow && !(e.symptoms && e.symptoms.length) && !e.mood && !e.note) delete days[k]; else days[k] = e;
+  const empty = !e.flow && !(e.symptoms && e.symptoms.length) && !e.mood && !e.note && e.bbt == null && !e.mucus && !e.lh && !e.sex && !e.preg_test;
+  if (empty) delete days[k]; else days[k] = e;
   queueDay(k);
 }
 function chip(label, pressed, onClick, cls, disabled) {
@@ -711,9 +781,127 @@ function renderPanel(a) {
   for (const s of SYMPTOMS) ss.append(chip(s, (d.symptoms || []).includes(s), () => { const e = entry(k); const set = new Set(e.symptoms || []); set.has(s) ? set.delete(s) : set.add(s); e.symptoms = SYMPTOMS.filter(x => set.has(x)); if (!e.symptoms.length) delete e.symptoms; put(k, e); render(); }, "sym", future));
   const ms = $("moodSeg"); ms.replaceChildren();
   for (const mo of MOODS) ms.append(chip(mo, d.mood === mo, () => { const e = entry(k); if (e.mood === mo) delete e.mood; else e.mood = mo; put(k, e); render(); }, "sym", future));
+  renderSigns(k, d, future);
   const ta = $("note"); if (document.activeElement !== ta) ta.value = d.note || ""; ta.disabled = future;
   $("startToday").disabled = !!(days[today] && ["light", "medium", "heavy"].includes(days[today].flow));
 }
+// ---------- fertility signs on the day panel ----------
+const toUnit = c => profile.temp_unit === "F" ? Math.round((c * 9 / 5 + 32) * 100) / 100 : c;
+const fromUnit = v => profile.temp_unit === "F" ? Math.round(((v - 32) * 5 / 9) * 100) / 100 : v;
+const unitLabel = () => profile.temp_unit === "F" ? "°F" : "°C";
+function renderSigns(k, d, future) {
+  const fert = fertileShown();
+  $("fertSigns").hidden = !fert;
+  $("bbtUnit").textContent = unitLabel();
+  const inp = $("bbtInput");
+  if (document.activeElement !== inp) inp.value = d.bbt != null ? toUnit(d.bbt).toFixed(2) : "";
+  inp.disabled = future;
+  inp.placeholder = profile.temp_unit === "F" ? "e.g. 97.70" : "e.g. 36.50";
+  const pick = (id, opts, field) => {
+    const box = $(id); box.replaceChildren();
+    for (const [v, l] of opts) box.append(chip(l, d[field] === v, () => { const e = entry(k); if (e[field] === v) delete e[field]; else e[field] = v; put(k, e); render(); }, "sym", future));
+  };
+  pick("mucusSeg", MUCUS, "mucus");
+  pick("lhSeg", [["negative", "Negative"], ["positive", "Positive"]], "lh");
+  pick("sexSeg", [["protected", "Protected"], ["unprotected", "Unprotected"]], "sex");
+  pick("pregSeg", [["negative", "Negative"], ["positive", "Positive"]], "preg_test");
+  $("pregNote").hidden = d.preg_test !== "positive";
+}
+let bbtTimer;
+$("bbtInput").addEventListener("input", e => {
+  clearTimeout(bbtTimer); const k = selected, raw = e.target.value.trim().replace(",", ".");
+  bbtTimer = setTimeout(() => {
+    const en = entry(k);
+    if (!raw) { delete en.bbt; put(k, en); showError("bbtError", ""); render(); return; }
+    const c = fromUnit(parseFloat(raw));
+    if (!(c >= 34 && c <= 40)) { showError("bbtError", profile.temp_unit === "F" ? "Enter a temperature between 93.2 and 104 °F." : "Enter a temperature between 34 and 40 °C."); return; }
+    showError("bbtError", ""); en.bbt = Math.round(c * 100) / 100; put(k, en); render();
+  }, 700);
+});
+
+// ---------- fertility today + ovulation status ----------
+function renderFertility(a) {
+  const card = $("fertCard");
+  card.hidden = !fertileShown();
+  if (card.hidden) return;
+  const f = fertilityOf(a, today);
+  const meter = $("fertMeter"); meter.replaceChildren();
+  LEVELS.forEach((l, i) => { const seg = el("span", { class: "seg-" + i + (f && i <= f.level ? " on" : "") }); meter.append(seg); });
+  $("fertLevel").textContent = f ? LEVELS[f.level] : "Log a period first";
+  $("fertLevel").dataset.level = f ? f.level : "";
+  $("fertWhy").textContent = f ? f.why : "Bloom needs your last period date to estimate your fertile days.";
+  let advice = "";
+  if (f && profile.goal === "conceive") advice = ["Not your most fertile day. Keep logging so Bloom can pinpoint ovulation.", "Fertility is rising. Sex every 1–2 days from now improves your chances.", "Great time to try. Sex today or tomorrow gives a good chance.", "Best time to try. Today and tomorrow are your most fertile days."][f.level];
+  if (f && profile.goal === "avoid") advice = ["Lower chance today, but no day is completely safe without protection.", "Pregnancy is possible. Use protection.", "High chance of pregnancy. Use protection or avoid sex.", "Highest chance of pregnancy. Use protection or avoid sex."][f.level];
+  if (f && f.past && profile.goal === "conceive") advice = "Ovulation has passed for this cycle. Fingers crossed! If your period is late, take a pregnancy test.";
+  if (f && f.past && profile.goal === "avoid") advice = "Ovulation has passed, so pregnancy is unlikely until your next cycle. Keep using protection if you're unsure.";
+  $("fertAdvice").textContent = advice; $("fertAdvice").hidden = !advice;
+  // ovulation line
+  let ovText;
+  if (!a.lastStart) ovText = "";
+  else if (a.curOv && a.curOv.confirmed) ovText = `Ovulation confirmed on ${short(a.curOv.ov)} by your temperature rise.`;
+  else if (a.curOv && a.curOv.method === "lh") ovText = `Ovulation likely on ${short(a.curOv.ov)}, the day after your positive ovulation test.`;
+  else if (a.curOv) ovText = `Ovulation likely around ${short(a.curOv.ov)}, your last egg-white or watery mucus day.`;
+  else ovText = diff(a.curOvDate, today) >= 0 ? `Ovulation expected around ${short(a.curOvDate)}.` : `Ovulation was expected around ${short(a.curOvDate)}. Log your temperature or ovulation tests to confirm it next cycle.`;
+  if (a.ownLuteal) ovText += ` Your luteal phase is about ${a.luteal} days, so Bloom uses that for your period dates.`;
+  $("ovStatus").textContent = ovText;
+  renderBBT(a);
+}
+document.querySelectorAll("[data-log]").forEach(b => b.addEventListener("click", () => {
+  selected = today; viewMonth = today.slice(0, 7); render();
+  const target = { temp: "bbtInput", lh: "lhSeg", mucus: "mucusSeg" }[b.dataset.log];
+  const t = $(target); t.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+  (t.tagName === "INPUT" ? t : t.querySelector("button")).focus({ preventScroll: true });
+}));
+
+// ---------- temperature chart for this cycle ----------
+function renderBBT(a) {
+  const box = $("bbtChart"), tip = $("bbtTip"); box.replaceChildren(); tip.hidden = true;
+  const empty = $("bbtEmpty");
+  if (!a.lastStart) { empty.hidden = false; return; }
+  const L = Math.max(a.curLen, diff(today, a.lastStart) + 1);
+  const pts = [];
+  for (let i = 0; i < L; i++) { const k = addDays(a.lastStart, i); if (days[k] && typeof days[k].bbt === "number") pts.push({ day: i + 1, k, t: toUnit(days[k].bbt) }); }
+  empty.hidden = pts.length > 0;
+  $("bbtTable").replaceChildren(...pts.map(p => el("tr", null, el("td", { text: short(p.k) }), el("td", { text: `Day ${p.day}` }), el("td", { text: p.t.toFixed(2) + unitLabel() }))));
+  if (!pts.length) return;
+  const W = Math.max(280, Math.round(box.clientWidth || 300)), H = 190, m = { l: 40, r: 10, t: 12, b: 24 };
+  const ts = pts.map(p => p.t);
+  const cover = a.curOv && a.curOv.confirmed ? toUnit(a.curOv.cover) : null;
+  const step = profile.temp_unit === "F" ? 0.5 : 0.2;
+  let lo = Math.floor((Math.min(...ts, cover ?? Infinity) - step / 2) / step) * step, hi = Math.ceil((Math.max(...ts, cover ?? -Infinity) + step / 2) / step) * step;
+  if (hi - lo < step * 3) hi = lo + step * 3;
+  const x = d => m.l + (d - 1) / Math.max(1, L - 1) * (W - m.l - m.r);
+  const y = t => m.t + (hi - t) / (hi - lo) * (H - m.t - m.b);
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "bbt-svg", role: "img", "aria-label": `Temperature chart for this cycle: ${pts.length} readings` });
+  for (let t = lo; t <= hi + 1e-9; t += step) {
+    s.append(svg("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), class: "grid" }));
+    s.append(svg("text", { x: m.l - 6, y: y(t) + 4, "text-anchor": "end", class: "tick" }, t.toFixed(profile.temp_unit === "F" ? 1 : 1)));
+  }
+  const tickEvery = W < 400 ? (L > 30 ? 10 : 7) : (L > 30 ? 7 : 5);
+  for (let d = 1; d <= L; d += tickEvery) s.append(svg("text", { x: x(d), y: H - 8, "text-anchor": "middle", class: "tick" }, String(d)));
+  // fertile window band and ovulation line
+  const ovDay = diff(a.curOvDate, a.lastStart) + 1;
+  s.append(svg("rect", { x: x(Math.max(1, ovDay - 5)), y: m.t, width: Math.max(0, x(Math.min(L, ovDay + 1)) - x(Math.max(1, ovDay - 5))), height: H - m.t - m.b, class: "fert-band" }));
+  s.append(svg("line", { x1: x(ovDay), x2: x(ovDay), y1: m.t, y2: H - m.b, class: a.curOv ? "ov-line" : "ov-line est" }));
+  if (cover != null) {
+    s.append(svg("line", { x1: m.l, x2: W - m.r, y1: y(cover), y2: y(cover), class: "cover" }));
+    s.append(svg("text", { x: W - m.r - 4, y: y(cover) - 6, "text-anchor": "end", class: "tick" }, "coverline"));
+  }
+  if (pts.length > 1) s.append(svg("path", { d: pts.map((p, i) => (i ? "L" : "M") + x(p.day).toFixed(1) + " " + y(p.t).toFixed(1)).join(" "), class: "bbt-line" }));
+  for (const p of pts) {
+    const hit = svg("circle", { cx: x(p.day), cy: y(p.t), r: 12, class: "hit", tabindex: "0", "aria-label": `${short(p.k)}, cycle day ${p.day}: ${p.t.toFixed(2)}${unitLabel()}` });
+    const dot = svg("circle", { cx: x(p.day), cy: y(p.t), r: 4.5, class: "bbt-dot" });
+    const showTip = () => { tip.textContent = `${short(p.k)} · day ${p.day} · ${p.t.toFixed(2)}${unitLabel()}`; tip.hidden = false;
+      const bx = box.getBoundingClientRect(), px = x(p.day) / W * bx.width, py = y(p.t) / H * bx.height;
+      tip.style.left = Math.min(Math.max(px, 70), bx.width - 70) + "px"; tip.style.top = py + "px"; };
+    hit.addEventListener("mouseenter", showTip); hit.addEventListener("focus", showTip);
+    hit.addEventListener("mouseleave", () => { tip.hidden = true; }); hit.addEventListener("blur", () => { tip.hidden = true; });
+    s.append(dot, hit);
+  }
+  box.append(s);
+}
+
 let noteTimer;
 $("note").addEventListener("input", e => {
   clearTimeout(noteTimer); const k = selected, v = e.target.value;
@@ -722,9 +910,9 @@ $("note").addEventListener("input", e => {
 
 function phaseRanges(a) {
   if (!a.lastStart) return null;
-  const run = a.runs[a.runs.length - 1], st = a.lastStart, L = a.cycleLen;
+  const run = a.runs[a.runs.length - 1], st = a.lastStart, L = a.curLen;
   const P = Math.min(Math.max(diff(run.end, run.start) + 1, run.end >= addDays(today, -1) ? a.periodLen : 1), L);
-  const ov = L - LUTEAL, d = n => addDays(st, n - 1);
+  const ov = diff(a.curOvDate, st) + 1, d = n => addDays(st, n - 1);
   if (!fertileShown()) return [
     { key: "period", name: "Bleed", color: "period", from: d(1), to: d(P) },
     { key: "follicular", name: "Follicular", color: "follic", from: d(P + 1), to: d(ov) },
@@ -735,7 +923,7 @@ function phaseRanges(a) {
     { key: "period", name: "Menstrual", color: "period", from: d(1), to: d(P) },
     { key: "follicular", name: "Follicular", color: "follic", from: d(P + 1), to: d(fs - 1) },
     { key: "fertile", name: profile.goal === "conceive" ? "Fertile window (best days to try)" : "Fertile window", color: "fertile", from: d(fs), to: d(ov + 1) },
-    { key: "ovulation", name: "Ovulation (est.)", color: "fertile", from: d(ov), to: d(ov) },
+    { key: "ovulation", name: a.curOv && a.curOv.confirmed ? "Ovulation (confirmed)" : a.curOv ? "Ovulation (from your signs)" : "Ovulation (est.)", color: "fertile", from: d(ov), to: d(ov) },
     { key: "luteal", name: "Luteal", color: "luteal", from: d(ov + 2), to: d(L) },
   ].filter(r => r.from <= r.to);
 }
@@ -761,7 +949,8 @@ function reminderList(a, cycles) {
   const r = profile.reminders, out = [], fert = fertileShown();
   if (!a.lastStart) return out;
   [a.lastStart].concat(a.predStarts.slice(0, cycles)).forEach((cs, i) => {
-    const ov = addDays(cs, a.cycleLen - LUTEAL);
+    const ov = i === 0 ? a.curOvDate : addDays(cs, a.cycleLen - LUTEAL);
+    if (fert && r.lhTest && !(i === 0 && a.curOv)) out.push({ type: "lh", date: addDays(ov, -4), title: "Start ovulation tests today", detail: "Test once a day, in the afternoon, until you get a positive. Log each result in Bloom." });
     if (fert && r.fertile) out.push({ type: "fertile", date: addDays(ov, -5), title: profile.goal === "conceive" ? "Your fertile window starts today" : "Fertile window starts today", detail: `Most fertile days run until ${short(addDays(ov, 1))}.` });
     if (fert && r.ovulation) out.push({ type: "ovulation", date: ov, title: "Estimated ovulation today", detail: "This is the peak of your fertile window." });
     if (i > 0) {
@@ -789,6 +978,7 @@ function reminderToggles(r, onChange, compact) {
   const daysBefore = el("input", { type: "number", min: "1", max: "7", value: r.periodDays, "aria-label": "Days before", onchange: e => { const v = Math.round(+e.target.value); if (v >= 1 && v <= 7) { r.periodDays = v; onChange(); } else { e.target.value = r.periodDays; toast("Enter 1 to 7 days"); } } });
   wrap.append(el("label", { class: "toggle" }, el("input", { type: "checkbox", checked: r.period, onchange: e => { r.period = e.target.checked; onChange(); } }), "Period is coming up,", daysBefore, "days before"));
   wrap.append(cb("check", "Check-in on the day my period is due"));
+  if (!profile || fertileShown() || compact) wrap.append(cb("lhTest", "When to start ovulation tests"));
   if (!profile || fertileShown() || compact) { wrap.append(cb("fertile", "Fertile window starts")); wrap.append(cb("ovulation", "Estimated ovulation day")); }
   wrap.append(el("label", { class: "toggle" }, "Remind me at", el("input", { type: "time", value: r.time, onchange: e => { if (/^\d{2}:\d{2}$/.test(e.target.value)) { r.time = e.target.value; onChange(); } } })));
   wrap.append(cb("discreet", "Discreet titles in my calendar (just “Bloom reminder”)"));
@@ -839,7 +1029,7 @@ let profTimer;
 function saveProfileSoon() {
   clearTimeout(profTimer);
   profTimer = setTimeout(async () => {
-    try { await Backend.saveProfile({ name: profile.name, goal: profile.goal, cycle_len: profile.cycle_len, period_len: profile.period_len, reminders: profile.reminders, theme: profile.theme, onboarded: true }); }
+    try { await Backend.saveProfile({ name: profile.name, goal: profile.goal, cycle_len: profile.cycle_len, period_len: profile.period_len, reminders: profile.reminders, theme: profile.theme, temp_unit: profile.temp_unit, onboarded: true }); }
     catch (e) { toast("Couldn't save your settings. Check your connection."); }
   }, 500);
 }
@@ -849,6 +1039,8 @@ function openSettings() {
   const gs = $("goalSeg"); gs.replaceChildren();
   for (const [k, l] of GOALS) gs.append(chip(l, profile.goal === k, () => { profile.goal = k; saveProfileSoon(); openSettings(); render(); }));
   $("setCycle").value = profile.cycle_len; $("setPeriod").value = profile.period_len;
+  const us = $("unitSeg"); us.replaceChildren();
+  for (const [u, l] of [["C", "Celsius (°C)"], ["F", "Fahrenheit (°F)"]]) us.append(chip(l, profile.temp_unit === u, () => { profile.temp_unit = u; saveProfileSoon(); openSettings(); render(); }));
   $("remToggles").replaceChildren(reminderToggles(profile.reminders, () => { saveProfileSoon(); render(); }));
   $("acctEmail").textContent = Backend.email() ? `Signed in as ${Backend.email()}` : "";
   $("deleteConfirm").hidden = true;
