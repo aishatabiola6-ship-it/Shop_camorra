@@ -111,6 +111,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--period); outline
 .wdot { width: 9px; height: 9px; border-radius: 999px; border: 0; padding: 0; background: var(--line); transition: width .25s, background .25s }
 .wdot[aria-current="true"] { width: 26px; background: var(--period) }
 
+.hello { width: 100%; max-width: 460px; display: grid; gap: 16px; padding: 24px 26px 26px; animation: rise .5s both }
+.hello h1 { font-size: 1.75rem; line-height: 1.15 }
+
 /* Love note */
 .love { display: grid; gap: 12px; background: linear-gradient(150deg, var(--period-soft), var(--luteal-soft)); border-color: transparent }
 .love-text { font-family: var(--display); font-size: 1.25rem; font-weight: 600; line-height: 1.3; text-wrap: balance }

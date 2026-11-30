@@ -49,7 +49,7 @@ const today = todayKey();
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
 function el(tag, props, ...kids) { const e = document.createElement(tag); if (props) for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? "" : v); } for (const c of kids) if (c != null) e.append(c); return e; }
 function showError(id, msg) { const e = $(id); e.textContent = msg || ""; e.hidden = !msg; }
-function show(screen) { for (const s of ["welcome", "auth", "onboard", "app"]) $(s).hidden = s !== screen; window.scrollTo(0, 0); }
+function show(screen) { for (const s of ["welcome", "auth", "onboard", "hello-screen", "app"]) $(s).hidden = s !== screen; window.scrollTo(0, 0); }
 function applyTheme(t) { document.documentElement.dataset.bg = BACKGROUNDS.some(b => b[0] === t) ? t : "auto"; try { localStorage.setItem("bloom-theme", document.documentElement.dataset.bg); } catch {} }
 try { const t = localStorage.getItem("bloom-theme"); if (t) applyTheme(t); } catch {}
 
@@ -424,10 +424,34 @@ $("onbNext").addEventListener("click", async () => {
     conditions: draft.conditions, last_period_start: draft.last_period_start === "unknown" ? null : draft.last_period_start,
     cycle_len: draft.cycle_len, period_len: draft.period_len, reminders: draft.reminders, theme: draft.theme, onboarded: true,
   };
-  try { await Backend.saveProfile(p); profile = normProfile(p); openApp(); toast(`Welcome to Bloom, ${profile.name}`); }
+  try { await Backend.saveProfile(p); profile = normProfile(p); showHello(); }
   catch (e) { showError("onbError", "Bloom couldn't save your answers. " + authErrorText(e)); }
   $("onbNext").disabled = false; $("onbNext").textContent = "Start tracking";
 });
+
+// Welcome screen shown once, right after someone finishes setting up
+function showHello() {
+  $("helloTitle").textContent = `Welcome to Bloom, ${profile.name}`;
+  const intro = {
+    track: "You're all set. Bloom will learn your rhythm and let you know before your period arrives.",
+    conceive: "You're all set. Bloom will show your most fertile days so you know the best time to try. We're rooting for you.",
+    avoid: "You're all set. Bloom will show the days pregnancy is most likely, so you can plan with confidence.",
+    understand: "You're all set. Bloom will help you connect your moods, energy and symptoms to your cycle.",
+  }[profile.goal] || "You're all set.";
+  $("helloIntro").textContent = intro;
+  const items = [
+    ["var(--period)", "Log your period", "Tap “Period started today” when it begins, or pick a day on the calendar."],
+    ["var(--luteal)", "Check in daily", "Add symptoms and moods in seconds. Patterns appear after a cycle or two."],
+    ["var(--fertile)", "Get reminders", "Add Bloom's reminders to your phone's calendar so nothing catches you off guard."],
+  ];
+  const list = $("helloList"); list.replaceChildren();
+  for (const [c, t, d] of items) {
+    const dot = el("span", { class: "gdot" }); dot.style.background = c;
+    list.append(el("li", null, dot, el("div", null, el("strong", { text: t }), el("span", { text: d }))));
+  }
+  show("hello-screen");
+}
+$("helloGo").addEventListener("click", () => { openApp(); toast(`Your cycle starts here, ${profile.name}`); });
 
 // =====================================================================
 // 4. Tracker
