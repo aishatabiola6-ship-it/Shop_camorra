@@ -41,6 +41,11 @@ drop policy if exists "own day logs" on public.day_logs;
 create policy "own day logs" on public.day_logs
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+-- Signed-in people may read and write these tables; the policies above limit them to their own rows.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles, public.day_logs to authenticated;
+revoke all on public.profiles, public.day_logs from anon;
+
 -- Lets a signed-in person delete their own account (and, by cascade, all their data).
 create or replace function public.delete_my_account()
 returns void
