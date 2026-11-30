@@ -65,7 +65,7 @@ function offlineBackend() {
 }
 
 function supabaseBackend() {
-  const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { persistSession: true, detectSessionInUrl: true, flowType: "pkce" } });
+  const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { persistSession: true, detectSessionInUrl: true, flowType: "implicit" } });
   let user = null;
   return {
     async session() { const { data } = await sb.auth.getSession(); user = data.session ? data.session.user : null; return user; },
@@ -852,9 +852,23 @@ $("deleteYes").addEventListener("click", async () => {
 // Boot
 // =====================================================================
 setAuthMode("create");
+// What the sign-in link left in the address bar, read before the library tidies it away
+const arrival = (() => {
+  const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+  return { error: h.get("error_description") || q.get("error_description"), code: q.get("code"), token: h.has("access_token") };
+})();
 (async () => {
   let user = null;
   try { user = await Backend.session(); } catch {}
+  if (location.search || location.hash) history.replaceState(null, "", location.pathname);
+  if (!user && (arrival.error || arrival.code)) {
+    await splashDone; hideSplash();
+    setAuthMode("signin"); show("auth");
+    showError("authError", arrival.error && /expired|invalid/i.test(arrival.error)
+      ? "That sign-in link has expired or was already used. Enter your email to get a new one."
+      : "That sign-in link couldn't be used here. Enter your email below to get a new one. Links now work in any browser.");
+    return;
+  }
   await splashDone;
   hideSplash();
   if (user) await afterSignIn(); else if (!seenWelcome()) { show("welcome"); goWelcome(0); } else show("auth");
