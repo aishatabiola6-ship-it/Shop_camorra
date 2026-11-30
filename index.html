@@ -171,7 +171,7 @@
       <p id="alertText"></p>
       <button class="btn" id="alertDismiss" type="button">Dismiss</button>
     </div>
-    <div class="note" id="contextNote" hidden></div>
+    <div class="notices" id="contextNote" hidden></div>
 
     <div class="grid">
       <div class="col">
@@ -189,7 +189,7 @@
           <div class="legend">
             <span><b style="background:var(--period)"></b>Period</span>
             <span><b style="background:var(--follic)"></b>Follicular</span>
-            <span><b style="background:var(--fertile)"></b>Fertile</span>
+            <span class="fert-only"><b style="background:var(--fertile)"></b>Fertile</span>
             <span><b style="background:var(--luteal)"></b>Luteal</span>
           </div>
         </section>
@@ -235,8 +235,8 @@
             <span><b style="box-shadow:inset 0 0 0 2px var(--period);border-radius:50%"></b>Predicted period</span>
             <span class="fert-only"><b style="background:var(--fertile-soft)"></b>Fertile window</span>
             <span class="fert-only"><b style="box-shadow:inset 0 0 0 2px var(--fertile);border-radius:50%"></b>Est. ovulation</span>
-            <span><b style="background:var(--follic);height:3px"></b>Follicular</span>
-            <span><b style="background:var(--luteal);height:3px"></b>Luteal</span>
+            <span><b style="background:var(--follic-soft);box-shadow:inset 0 0 0 1px var(--follic)"></b>Follicular</span>
+            <span><b style="background:var(--luteal-soft);box-shadow:inset 0 0 0 1px var(--luteal)"></b>Luteal</span>
             <span><b style="background:var(--luteal);width:6px;height:6px;border-radius:50%"></b>Notes or symptoms</span>
           </div>
         </section>

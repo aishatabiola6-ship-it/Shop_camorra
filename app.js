@@ -542,12 +542,21 @@ function render() {
   renderContext();
   renderLove(a); renderRing(a); renderStats(a); renderCalendar(a); renderPanel(a); renderPhases(a); renderReminders(a);
 }
+const seenNotes = () => { try { return JSON.parse(localStorage.getItem("bloom-notes-seen")) || []; } catch { return []; } };
 function renderContext() {
   const notes = [];
-  if (HORMONAL.has(profile.birth_control)) notes.push("Hormonal birth control usually stops ovulation, so Bloom doesn't predict a fertile window for you. Bleeds you log are still tracked.");
-  if (profile.goal === "avoid") notes.push("Bloom's predictions aren't birth control. Use a reliable method if you don't want to get pregnant.");
-  if (profile.regularity === "irregular" || profile.conditions.some(c => ["pcos", "perimenopause", "breastfeeding"].includes(c))) notes.push("Your cycles may vary more than average, so treat predictions as rough estimates. They improve as you log more cycles.");
-  $("contextNote").hidden = !notes.length; $("contextNote").textContent = notes.join(" ");
+  if (HORMONAL.has(profile.birth_control)) notes.push(["bc", "var(--luteal-soft)", "var(--luteal)", "No fertile window shown", "Hormonal birth control usually stops ovulation, so Bloom doesn't predict fertile days for you. Any bleeding you log is still tracked."]);
+  if (profile.goal === "avoid") notes.push(["avoid", "var(--period-soft)", "var(--period)", "Not a form of birth control", "Bloom's predictions are estimates. Use a reliable method, like condoms, if you don't want to get pregnant."]);
+  if (profile.regularity === "irregular" || profile.conditions.some(c => ["pcos", "perimenopause", "breastfeeding"].includes(c))) notes.push(["irregular", "var(--follic-soft)", "var(--follic)", "Predictions are rough for now", "Your cycles may vary more than average. Bloom's dates get more accurate with every cycle you log."]);
+  const seen = seenNotes(), box = $("contextNote");
+  box.replaceChildren();
+  for (const [key, bg, fg, title, text] of notes) {
+    if (seen.includes(key)) continue;
+    const ic = el("span", { class: "ic", text: "i" }); ic.style.background = bg; ic.style.color = fg;
+    box.append(el("div", { class: "notice", role: "note" }, ic, el("div", null, el("h3", { text: title }), el("p", { text: text })),
+      el("button", { type: "button", class: "btn", onclick: () => { try { localStorage.setItem("bloom-notes-seen", JSON.stringify(seenNotes().concat(key))); } catch {} renderContext(); } }, "Got it")));
+  }
+  box.hidden = !box.children.length;
 }
 
 // ---------- love notes: an affirmation and a self-care tip for today's phase ----------
@@ -657,7 +666,7 @@ function renderCalendar(a) {
     if (k === today) b.classList.add("today");
     if (k === selected) b.classList.add("sel");
     const po = phaseOf(a, k);
-    if (po && (po.phase === "follicular" || po.phase === "luteal") && !b.classList.contains("flow") && !b.classList.contains("pred") && !b.classList.contains("fertile")) b.append(el("span", { class: "ph " + po.phase }));
+    if (po && (po.phase === "follicular" || po.phase === "luteal") && !b.classList.contains("flow") && !b.classList.contains("pred") && !b.classList.contains("fertile")) b.classList.add("ph-" + po.phase);
     if ((d.symptoms && d.symptoms.length) || d.mood || d.note) b.append(el("span", { class: "dot" }));
     let lbl = fmt(k, { weekday: "long", month: "long", day: "numeric" });
     if (isFlow) lbl += `, period, ${d.flow} flow`; else if (setupDay) lbl += ", period (from setup)"; else if (b.classList.contains("pred")) lbl += ", predicted period"; else if (b.classList.contains("ovu")) lbl += ", estimated ovulation"; else if (b.classList.contains("fertile")) lbl += ", fertile window"; else if (po && po.phase !== "period") lbl += `, ${po.phase} phase`;

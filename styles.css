@@ -2,7 +2,7 @@
 :root {
   --bg: #f6f3f8; --bg-art: radial-gradient(1200px 600px at 10% -10%, #f3e3ef 0%, transparent 60%), radial-gradient(900px 500px at 110% 10%, #e6e1f6 0%, transparent 60%);
   --surface: rgba(255,255,255,.9); --surface-solid: #ffffff; --ink: #241a2b; --muted: #6c6174; --line: #e5dde9;
-  --period: #c2185b; --period-soft: #f9dce8; --on-period: #ffffff; --follic: #e3a94b; --fertile: #1f8f82; --fertile-soft: #d3efea;
+  --period: #c2185b; --period-soft: #f9dce8; --on-period: #ffffff; --follic: #e3a94b; --follic-soft: #fbefd9; --fertile: #1f8f82; --fertile-soft: #d3efea;
   --luteal: #8a77c2; --luteal-soft: #e9e3f6; --warn: #b4580c; --warn-soft: #fbe9d8;
   --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -17,12 +17,12 @@
 :root[data-bg="midnight"] {
   --bg: #16111a; --bg-art: radial-gradient(1000px 600px at 0% -10%, #3a1a33 0%, transparent 60%), radial-gradient(900px 500px at 110% 0%, #241d45 0%, transparent 60%);
   --surface: rgba(34,27,40,.92); --surface-solid: #221b28; --ink: #f2ecf4; --muted: #a99fb0; --line: #3a3042;
-  --period: #ff5c93; --period-soft: #4a1d32; --on-period: #1a0b12; --follic: #e0b36a; --fertile: #4fd1c0; --fertile-soft: #163a36;
+  --period: #ff5c93; --period-soft: #4a1d32; --on-period: #1a0b12; --follic: #e0b36a; --follic-soft: #3a2f1a; --fertile: #4fd1c0; --fertile-soft: #163a36;
   --luteal: #a897e0; --luteal-soft: #2c2540; --warn: #f0a35e; --warn-soft: #3d2a19; color-scheme: dark }
 @media (prefers-color-scheme: dark) { :root[data-bg="auto"] {
   --bg: #16111a; --bg-art: radial-gradient(1000px 600px at 0% -10%, #3a1a33 0%, transparent 60%), radial-gradient(900px 500px at 110% 0%, #241d45 0%, transparent 60%);
   --surface: rgba(34,27,40,.92); --surface-solid: #221b28; --ink: #f2ecf4; --muted: #a99fb0; --line: #3a3042;
-  --period: #ff5c93; --period-soft: #4a1d32; --on-period: #1a0b12; --follic: #e0b36a; --fertile: #4fd1c0; --fertile-soft: #163a36;
+  --period: #ff5c93; --period-soft: #4a1d32; --on-period: #1a0b12; --follic: #e0b36a; --follic-soft: #3a2f1a; --fertile: #4fd1c0; --fertile-soft: #163a36;
   --luteal: #a897e0; --luteal-soft: #2c2540; --warn: #f0a35e; --warn-soft: #3d2a19; color-scheme: dark } }
 
 * { box-sizing: border-box }
@@ -113,6 +113,15 @@ input:focus, select:focus, textarea:focus { border-color: var(--period); outline
 
 .hello { width: 100%; max-width: 460px; display: grid; gap: 16px; padding: 24px 26px 26px; animation: rise .5s both }
 .hello h1 { font-size: 1.75rem; line-height: 1.15 }
+
+/* Notices */
+.notices { display: grid; gap: 10px }
+.notice { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 14px 16px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--line) }
+.notice .ic { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-family: var(--display) }
+.notice h3 { font-size: .95rem; margin-bottom: 2px }
+.notice p { font-size: .88rem; color: var(--muted) }
+.notice .btn { padding: 6px 12px; font-size: .85rem }
+@media (max-width: 520px) { .notice { grid-template-columns: 34px minmax(0, 1fr) } .notice .btn { grid-column: 2; justify-self: start } }
 
 /* Love note */
 .love { display: grid; gap: 12px; background: linear-gradient(150deg, var(--period-soft), var(--luteal-soft)); border-color: transparent }
@@ -227,8 +236,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--period); outline
 .day.sel { outline: 2px solid var(--period); outline-offset: 1px }
 .day .dot { position: absolute; bottom: 4px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--luteal) }
 .day.flow .dot { background: var(--on-period) }
-.day .ph { position: absolute; top: 4px; left: 28%; right: 28%; height: 3px; border-radius: 2px }
-.ph.follicular { background: var(--follic) } .ph.luteal { background: var(--luteal) }
+.day.ph-follicular { background: var(--follic-soft) }
+.day.ph-luteal { background: var(--luteal-soft) }
 .cal-legend { margin-top: 12px; justify-content: flex-start }
 .no-fertile .fert-only { display: none }
 
