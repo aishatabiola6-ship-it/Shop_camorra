@@ -130,6 +130,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--period); outline
 #emailForm, #codeForm { display: grid; gap: 14px }
 .code-input { font-size: 1.6rem; letter-spacing: .5em; text-align: center; font-variant-numeric: tabular-nums; padding-left: calc(12px + .5em) }
 
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: .92rem }
+
 /* Onboarding */
 .onb { width: 100%; max-width: 520px; display: grid; gap: 18px; padding: 26px }
 .onb-top { display: flex; justify-content: space-between; align-items: center; min-height: 24px }

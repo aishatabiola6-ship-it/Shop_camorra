@@ -106,15 +106,19 @@
           <input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
         </div>
         <p class="form-error" id="authError" role="alert" hidden></p>
-        <button class="btn primary wide" id="sendCode" type="submit">Send me a code</button>
+        <button class="btn primary wide" id="sendCode" type="submit">Email me a sign-in link</button>
       </form>
-      <p class="fine">We'll email you a 6-digit code. No password to remember.</p>
+      <p class="fine">We'll email you a sign-in link. No password to remember.</p>
     </section>
 
     <section id="authCode" hidden>
       <button class="link-btn" id="codeBack" type="button">‹ Use a different email</button>
       <h1>Check your email</h1>
-      <p class="muted">We sent a 6-digit code to <strong id="codeEmail"></strong>. It expires in 1 hour.</p>
+      <p class="muted">We sent an email to <strong id="codeEmail"></strong>.</p>
+      <ol class="steps">
+        <li><strong>Tap the Sign in link</strong> in the email. Open it on this phone or computer, in this same browser.</li>
+        <li>Or, if your email shows a <strong>6-digit code</strong>, type it below.</li>
+      </ol>
       <form id="codeForm" novalidate>
         <div class="field">
           <label for="codeInput">Code</label>
@@ -123,7 +127,7 @@
         <p class="form-error" id="codeError" role="alert" hidden></p>
         <button class="btn primary wide" id="verifyBtn" type="submit">Verify and continue</button>
       </form>
-      <p class="fine">Didn't get it? Check spam, or <button class="link-btn" id="resendBtn" type="button">send a new code</button></p>
+      <p class="fine">Didn't get it? Check spam, or <button class="link-btn" id="resendBtn" type="button">send a new email</button></p>
     </section>
   </div>
 </main>
@@ -315,7 +319,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

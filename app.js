@@ -2,7 +2,8 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const CFG = window.BLOOM_CONFIG || {};
-const PREVIEW = !(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase);
+const PREVIEW = !(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+const LIB_MISSING = !PREVIEW && !window.supabase; // sign-in library didn't load (offline or blocked)
 
 // ---------- constants ----------
 const DAY = 86400000, LUTEAL = 14;
@@ -55,7 +56,13 @@ try { const t = localStorage.getItem("bloom-theme"); if (t) applyTheme(t); } cat
 // =====================================================================
 // Backends: Supabase (real) and Preview (this browser only, clearly labelled)
 // =====================================================================
-const Backend = PREVIEW ? previewBackend() : supabaseBackend();
+const Backend = PREVIEW ? previewBackend() : LIB_MISSING ? offlineBackend() : supabaseBackend();
+
+function offlineBackend() {
+  const fail = async () => { throw new Error("Bloom can't reach the sign-in server. Check your connection, then refresh the page."); };
+  return { session: async () => null, onAuth() {}, email: () => null, sendCode: fail, verify: fail, oauth: fail, signOut: async () => {},
+    loadProfile: fail, saveProfile: fail, loadDays: fail, saveDay: fail, deleteAccount: fail, userMeta: () => ({}) };
+}
 
 function supabaseBackend() {
   const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { persistSession: true, detectSessionInUrl: true, flowType: "pkce" } });
@@ -173,7 +180,7 @@ function setAuthMode(m) {
   $("authTitle").textContent = m === "create" ? "Create your account" : "Welcome back";
   $("authSub").textContent = m === "create" ? "Track your period, ovulation and symptoms. Your data is private to you." : "Sign in to see your cycle.";
   $("nameField").hidden = m !== "create";
-  $("sendCode").textContent = m === "create" ? "Create account" : "Send me a code";
+  $("sendCode").textContent = m === "create" ? "Create account" : "Email me a sign-in link";
   showError("authError", "");
 }
 $("tabCreate").addEventListener("click", () => setAuthMode("create"));
@@ -183,7 +190,7 @@ $("previewNote").hidden = !PREVIEW;
 function authErrorText(e) {
   const m = (e && (e.message || "")).toLowerCase();
   if (m.includes("signups not allowed") || (e && e.code === "otp_disabled")) return "There's no Bloom account with that email. Choose Create account to make one.";
-  if (m.includes("rate") || m.includes("security purposes")) return "Too many codes requested. Wait a minute, then try again.";
+  if (m.includes("rate") || m.includes("security purposes")) return "Too many emails requested. Wait a few minutes, then try again.";
   if (m.includes("expired") || m.includes("invalid")) return "That code is wrong or has expired. Check the latest email, or send a new code.";
   if (m.includes("provider is not enabled") || m.includes("unsupported provider")) return "This sign-in option isn't switched on yet. Use your email for now.";
   if (m.includes("fetch") || m.includes("network")) return "Bloom can't reach the server. Check your connection and try again.";
@@ -203,7 +210,7 @@ $("emailForm").addEventListener("submit", async ev => {
     $("codeEmail").textContent = email; $("authStart").hidden = true; $("authCode").hidden = false;
     $("codeInput").value = ""; showError("codeError", ""); $("codeInput").focus(); tickResend();
   } catch (e) { showError("authError", authErrorText(e)); }
-  $("sendCode").disabled = false; setAuthMode(authMode);
+  $("sendCode").disabled = false; $("sendCode").textContent = authMode === "create" ? "Create account" : "Email me a sign-in link";
 });
 $("codeInput").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); if (e.target.value.length === 6) $("codeForm").requestSubmit(); });
 $("codeForm").addEventListener("submit", async ev => {
@@ -218,11 +225,11 @@ $("codeForm").addEventListener("submit", async ev => {
 $("codeBack").addEventListener("click", () => { $("authCode").hidden = true; $("authStart").hidden = false; });
 function tickResend() {
   const b = $("resendBtn"), left = Math.ceil((resendAt - Date.now()) / 1000);
-  if (left > 0) { b.disabled = true; b.textContent = `send a new code in ${left}s`; setTimeout(tickResend, 1000); }
-  else { b.disabled = false; b.textContent = "send a new code"; }
+  if (left > 0) { b.disabled = true; b.textContent = `send a new email in ${left}s`; setTimeout(tickResend, 1000); }
+  else { b.disabled = false; b.textContent = "send a new email"; }
 }
 $("resendBtn").addEventListener("click", async () => {
-  try { await Backend.sendCode(pendingEmail, authMode === "create", pendingName); resendAt = Date.now() + 60000; tickResend(); toast("New code sent"); }
+  try { await Backend.sendCode(pendingEmail, authMode === "create", pendingName); resendAt = Date.now() + 60000; tickResend(); toast("New email sent"); }
   catch (e) { showError("codeError", authErrorText(e)); }
 });
 for (const [id, provider, enabled] of [["googleBtn", "google", CFG.GOOGLE_ENABLED], ["appleBtn", "apple", CFG.APPLE_ENABLED]]) {
