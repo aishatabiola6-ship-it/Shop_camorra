@@ -1,0 +1,54 @@
+-- Bloom database setup. Paste into Supabase → SQL Editor → New query, then Run.
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  name text,
+  goal text check (goal in ('track', 'conceive', 'avoid', 'understand')),
+  birth_year int check (birth_year between 1900 and 2100),
+  regularity text check (regularity in ('regular', 'irregular', 'unsure')),
+  birth_control text,
+  conditions text[] not null default '{}',
+  last_period_start date,
+  cycle_len int not null default 28 check (cycle_len between 18 and 50),
+  period_len int not null default 5 check (period_len between 1 and 12),
+  reminders jsonb not null default '{}'::jsonb,
+  theme text not null default 'auto',
+  onboarded boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.day_logs (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  day date not null,
+  flow text check (flow in ('spotting', 'light', 'medium', 'heavy')),
+  symptoms text[] not null default '{}',
+  mood text,
+  note text check (char_length(note) <= 2000),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, day)
+);
+
+alter table public.profiles enable row level security;
+alter table public.day_logs enable row level security;
+
+-- Each person can only see and change their own rows.
+drop policy if exists "own profile" on public.profiles;
+create policy "own profile" on public.profiles
+  for all using (auth.uid() = id) with check (auth.uid() = id);
+
+drop policy if exists "own day logs" on public.day_logs;
+create policy "own day logs" on public.day_logs
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Lets a signed-in person delete their own account (and, by cascade, all their data).
+create or replace function public.delete_my_account()
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  delete from auth.users where id = auth.uid();
+$$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;

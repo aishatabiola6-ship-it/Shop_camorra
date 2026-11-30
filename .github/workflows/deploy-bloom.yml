@@ -1,0 +1,44 @@
+name: Publish Bloom
+
+# Every change saved to the "bloom" branch is published to the live site.
+on:
+  push:
+    branches: [bloom]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Cloudflare keys are set
+        id: check
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
+            echo "::warning::Not published: add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID under Settings → Secrets and variables → Actions (see README)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the site into one Worker file
+        if: steps.check.outputs.ready == 'true'
+        run: python3 build-worker.py
+
+      - name: Publish to Cloudflare
+        if: steps.check.outputs.ready == 'true'
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          echo '{"main_module":"worker.js","compatibility_date":"2024-11-01"}' > meta.json
+          curl -sS --fail-with-body -X PUT \
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/bloom-cycle" \
+            -H "Authorization: Bearer $TOKEN" \
+            -F "metadata=@meta.json;type=application/json" \
+            -F "worker.js=@worker.js;type=application/javascript+module"
+          echo "Published to https://bloom-cycle.aishatabiola6.workers.dev"

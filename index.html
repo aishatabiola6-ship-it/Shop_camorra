@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" data-bg="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bloom Cycle Tracker</title>
+<meta name="description" content="Bloom is a private period and ovulation tracker. Log your cycle, see every phase, and get reminders before your period.">
+<meta name="theme-color" content="#c2185b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='13' fill='none' stroke='%23e5dde9' stroke-width='5'/%3E%3Ccircle cx='17' cy='17' r='13' fill='none' stroke='%23c2185b' stroke-width='5' stroke-dasharray='16 66' transform='rotate(-90 17 17)' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='17' r='13' fill='none' stroke='%231f8f82' stroke-width='5' stroke-dasharray='10 72' stroke-dashoffset='-38' transform='rotate(-90 17 17)' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 1. Splash -->
+<div id="splash" class="splash" aria-label="Bloom">
+  <svg class="splash-mark" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="46" fill="none" stroke="var(--line)" stroke-width="14"/>
+    <circle class="s1" cx="60" cy="60" r="46" fill="none" stroke="var(--period)" stroke-width="14" transform="rotate(-90 60 60)"/>
+    <circle class="s2" cx="60" cy="60" r="46" fill="none" stroke="var(--follic)" stroke-width="14" transform="rotate(-90 60 60)"/>
+    <circle class="s3" cx="60" cy="60" r="46" fill="none" stroke="var(--fertile)" stroke-width="14" transform="rotate(-90 60 60)"/>
+    <circle class="s4" cx="60" cy="60" r="46" fill="none" stroke="var(--luteal)" stroke-width="14" transform="rotate(-90 60 60)"/>
+  </svg>
+  <div class="splash-word">Bloom</div>
+  <div class="splash-tag">Know your cycle</div>
+</div>
+
+<!-- 1b. Welcome (first visit) -->
+<main id="welcome" class="screen center" hidden>
+  <div class="welcome card">
+    <div class="wl-top">
+      <div class="brand-row"><span class="logo" aria-hidden="true"></span><span class="wordmark">Bloom</span></div>
+      <button class="link-btn" id="wlSkip" type="button">Skip</button>
+    </div>
+
+    <section class="slide" data-i="0" aria-labelledby="wl0">
+      <div class="art art-0" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="petal-ring"></span></div>
+      <h1 id="wl0">Hey you, welcome home</h1>
+      <p>Bloom is your soft, private corner for everything period. Cramps, cravings, moods and all. No judgement and no confusing jargon, just you and your rhythm.</p>
+    </section>
+
+    <section class="slide" data-i="1" aria-labelledby="wl1" hidden>
+      <h1 id="wl1">Every phase has its glow</h1>
+      <p>Your energy changes across the month, and that's normal. Bloom helps you know what's coming and how to be kind to yourself.</p>
+      <ul class="glow-list">
+        <li><span class="gdot" style="background:var(--period)"></span><div><strong>Period</strong><span>Rest, warmth and your comfiest hoodie.</span></div></li>
+        <li><span class="gdot" style="background:var(--follic)"></span><div><strong>Follicular</strong><span>Fresh energy. Start that new thing.</span></div></li>
+        <li><span class="gdot" style="background:var(--fertile)"></span><div><strong>Ovulation</strong><span>Your confident, chatty era.</span></div></li>
+        <li><span class="gdot" style="background:var(--luteal)"></span><div><strong>Luteal</strong><span>Slow down. Snacks are self-care.</span></div></li>
+      </ul>
+    </section>
+
+    <section class="slide" data-i="2" aria-labelledby="wl2" hidden>
+      <div class="art art-2" aria-hidden="true"><span class="shield"></span><span class="blob b1"></span><span class="blob b3"></span></div>
+      <h1 id="wl2">Your secrets stay yours</h1>
+      <p>What you log is private to your account. We never sell your data, and you can download or delete everything whenever you like.</p>
+    </section>
+
+    <div class="wl-foot">
+      <div class="dots" role="tablist" aria-label="Welcome screens">
+        <button class="wdot" type="button" aria-label="Screen 1" aria-current="true" data-go="0"></button>
+        <button class="wdot" type="button" aria-label="Screen 2" data-go="1"></button>
+        <button class="wdot" type="button" aria-label="Screen 3" data-go="2"></button>
+      </div>
+      <button class="btn primary" id="wlNext" type="button">Next</button>
+    </div>
+  </div>
+</main>
+
+<!-- 2. Sign in / create account -->
+<main id="auth" class="screen center" hidden>
+  <div class="auth-card card">
+    <div class="brand-row"><span class="logo" aria-hidden="true"></span><span class="wordmark">Bloom</span></div>
+
+    <div id="previewNote" class="note warn" hidden>
+      <strong>Preview mode.</strong> Sign-in isn't connected to a server yet, so no email is sent. Enter any 6 digits as the code. Data stays in this browser.
+    </div>
+
+    <section id="authStart">
+      <h1 id="authTitle">Create your account</h1>
+      <p class="muted" id="authSub">Track your period, ovulation and symptoms. Your data is private to you.</p>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabCreate" aria-selected="true">Create account</button>
+        <button role="tab" id="tabSignin" aria-selected="false">Sign in</button>
+      </div>
+      <div class="social">
+        <button class="btn social-btn" id="googleBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          Continue with Google
+        </button>
+        <button class="btn social-btn" id="appleBtn" type="button">
+          <svg width="16" height="18" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788 341c-6 4-108 62-108 190 0 148 130 200 134 202-1 3-21 72-69 142-43 62-88 124-156 124s-86-40-164-40c-77 0-104 41-167 41s-106-57-156-127C44 790 0 663 0 543c0-194 126-297 250-297 66 0 121 43 162 43 40 0 102-46 177-46 29 0 131 3 199 98zM554 160c31-37 53-88 53-140 0-7-1-14-2-20-50 2-110 34-146 76-28 32-55 83-55 135 0 8 1 16 2 18 3 1 9 2 14 2 45 0 102-30 134-71z"/></svg>
+          Continue with Apple
+        </button>
+      </div>
+      <div class="divider"><span>or use your email</span></div>
+      <form id="emailForm" novalidate>
+        <div class="field" id="nameField">
+          <label for="authName">First name</label>
+          <input id="authName" autocomplete="given-name" maxlength="60" placeholder="Aisha">
+        </div>
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+        </div>
+        <p class="form-error" id="authError" role="alert" hidden></p>
+        <button class="btn primary wide" id="sendCode" type="submit">Send me a code</button>
+      </form>
+      <p class="fine">We'll email you a 6-digit code. No password to remember.</p>
+    </section>
+
+    <section id="authCode" hidden>
+      <button class="link-btn" id="codeBack" type="button">‹ Use a different email</button>
+      <h1>Check your email</h1>
+      <p class="muted">We sent a 6-digit code to <strong id="codeEmail"></strong>. It expires in 1 hour.</p>
+      <form id="codeForm" novalidate>
+        <div class="field">
+          <label for="codeInput">Code</label>
+          <input id="codeInput" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="••••••">
+        </div>
+        <p class="form-error" id="codeError" role="alert" hidden></p>
+        <button class="btn primary wide" id="verifyBtn" type="submit">Verify and continue</button>
+      </form>
+      <p class="fine">Didn't get it? Check spam, or <button class="link-btn" id="resendBtn" type="button">send a new code</button></p>
+    </section>
+  </div>
+</main>
+
+<!-- 3. Onboarding -->
+<main id="onboard" class="screen center" hidden>
+  <div class="onb card">
+    <div class="onb-top">
+      <button class="link-btn" id="onbBack" type="button">‹ Back</button>
+      <span class="label" id="onbCount"></span>
+    </div>
+    <div class="progress" aria-hidden="true"><span id="onbBar"></span></div>
+    <div id="onbBody" class="onb-body"></div>
+    <p class="form-error" id="onbError" role="alert" hidden></p>
+    <div class="onb-actions">
+      <button class="btn" id="onbSkip" type="button" hidden>Skip</button>
+      <button class="btn primary" id="onbNext" type="button">Continue</button>
+    </div>
+  </div>
+</main>
+
+<!-- 4. Tracker -->
+<div id="app" class="screen" hidden>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand-row"><span class="logo" aria-hidden="true"></span><span class="wordmark">Bloom</span></div>
+      <div class="top-right">
+        <span class="hello" id="hello"></span>
+        <button class="btn" id="openSettings" type="button">Settings</button>
+      </div>
+    </header>
+
+    <div class="alert" id="alertBanner" role="status" hidden>
+      <p id="alertText"></p>
+      <button class="btn" id="alertDismiss" type="button">Dismiss</button>
+    </div>
+    <div class="note" id="contextNote" hidden></div>
+
+    <div class="grid">
+      <div class="col">
+        <section class="card ring-card" aria-labelledby="todayTitle">
+          <div class="label" id="todayTitle">Today</div>
+          <svg class="ring" id="ring" viewBox="0 0 240 240" role="img" aria-label="Cycle ring"></svg>
+          <div>
+            <div class="phase-name" id="phaseName"></div>
+            <p class="phase-desc" id="phaseDesc"></p>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="startToday" type="button">Period started today</button>
+            <button class="btn" id="logToday" type="button">Log today</button>
+          </div>
+          <div class="legend">
+            <span><b style="background:var(--period)"></b>Period</span>
+            <span><b style="background:var(--follic)"></b>Follicular</span>
+            <span><b style="background:var(--fertile)"></b>Fertile</span>
+            <span><b style="background:var(--luteal)"></b>Luteal</span>
+          </div>
+        </section>
+
+        <section class="card love" aria-labelledby="loveTitle">
+          <div class="label" id="loveTitle">Today's love note</div>
+          <p class="love-text" id="loveText"></p>
+          <div class="love-tip"><span class="label">Be kind to yourself</span><p id="loveTip"></p></div>
+        </section>
+
+        <section class="card" aria-labelledby="phasesTitle">
+          <h2 id="phasesTitle">This cycle's phases</h2>
+          <div class="pbar" id="pbar" aria-hidden="true"></div>
+          <div class="phases" id="phases"></div>
+        </section>
+
+        <section class="card" aria-labelledby="statsTitle">
+          <h2 id="statsTitle" style="margin-bottom:14px">Your averages</h2>
+          <div class="stats">
+            <div class="stat"><div class="label">Cycle length</div><div class="num" id="sCycle">–</div></div>
+            <div class="stat"><div class="label">Period length</div><div class="num" id="sPeriod">–</div></div>
+            <div class="stat"><div class="label">Next period</div><div class="num" id="sNext">–</div></div>
+            <div class="stat"><div class="label">Cycles logged</div><div class="num" id="sCount">0</div></div>
+          </div>
+          <div class="history" id="history"></div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card" aria-labelledby="monthTitle">
+          <div class="cal-head">
+            <h2 id="monthTitle"></h2>
+            <div class="cal-nav">
+              <button class="icon-btn" id="prevM" type="button" aria-label="Previous month">‹</button>
+              <button class="btn small" id="thisM" type="button">Today</button>
+              <button class="icon-btn" id="nextM" type="button" aria-label="Next month">›</button>
+            </div>
+          </div>
+          <div class="dow"><div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div></div>
+          <div class="days" id="days"></div>
+          <div class="legend cal-legend" id="calLegend">
+            <span><b style="background:var(--period);border-radius:50%"></b>Logged period</span>
+            <span><b style="box-shadow:inset 0 0 0 2px var(--period);border-radius:50%"></b>Predicted period</span>
+            <span class="fert-only"><b style="background:var(--fertile-soft)"></b>Fertile window</span>
+            <span class="fert-only"><b style="box-shadow:inset 0 0 0 2px var(--fertile);border-radius:50%"></b>Est. ovulation</span>
+            <span><b style="background:var(--follic);height:3px"></b>Follicular</span>
+            <span><b style="background:var(--luteal);height:3px"></b>Luteal</span>
+            <span><b style="background:var(--luteal);width:6px;height:6px;border-radius:50%"></b>Notes or symptoms</span>
+          </div>
+        </section>
+
+        <section class="card panel" aria-labelledby="panelTitle">
+          <div class="panel-head">
+            <h2 id="panelTitle"></h2>
+            <span class="label" id="panelCycleDay"></span>
+          </div>
+          <p class="pred-note" id="predNote" hidden></p>
+          <div class="field"><div class="label">Flow</div><div class="seg" id="flowSeg"></div></div>
+          <div class="field"><div class="label">Symptoms</div><div class="seg" id="symSeg"></div></div>
+          <div class="field"><div class="label">Mood</div><div class="seg" id="moodSeg"></div></div>
+          <div class="field">
+            <label class="label" for="note">Note</label>
+            <textarea id="note" placeholder="Anything worth remembering about this day"></textarea>
+          </div>
+          <p class="fine" id="saveState" aria-live="polite"></p>
+        </section>
+
+        <section class="card panel" aria-labelledby="remTitle">
+          <h2 id="remTitle">Reminders</h2>
+          <div class="field">
+            <div class="label">Coming up</div>
+            <ul class="rem-list" id="remList"></ul>
+          </div>
+          <div class="cal-export">
+            <div>
+              <h3>Get alerts on your phone</h3>
+              <p class="muted">Download your reminders for the next 3 cycles and open the file. Google Calendar and Apple Calendar add them with an alert at your chosen time.</p>
+            </div>
+            <button class="btn primary" id="icsBtn" type="button">Add reminders to my calendar</button>
+          </div>
+          <p class="fine">Change which reminders you get in Settings.</p>
+        </section>
+      </div>
+    </div>
+
+    <p class="disclaimer">Predictions are estimates based on your past cycles and a typical 14-day luteal phase. They aren't a form of birth control or a medical diagnosis. Talk to a clinician about cycles that are very irregular, painful or heavy.</p>
+  </div>
+</div>
+
+<!-- Settings drawer -->
+<div class="drawer-scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-labelledby="setTitle" hidden>
+  <div class="drawer-head">
+    <h2 id="setTitle">Settings</h2>
+    <button class="icon-btn" id="closeSettings" type="button" aria-label="Close settings">×</button>
+  </div>
+  <div class="drawer-body">
+    <section class="set-sec">
+      <h3>Background</h3>
+      <div class="bg-grid" id="bgGridSettings"></div>
+    </section>
+    <section class="set-sec">
+      <h3>My goal</h3>
+      <div class="seg" id="goalSeg"></div>
+    </section>
+    <section class="set-sec">
+      <h3>Cycle defaults</h3>
+      <p class="fine">Used until you've logged two cycles. After that Bloom uses your own averages.</p>
+      <div class="num-row">
+        <label for="setCycle">Cycle (days)<input id="setCycle" type="number" min="18" max="50"></label>
+        <label for="setPeriod">Period (days)<input id="setPeriod" type="number" min="1" max="12"></label>
+      </div>
+    </section>
+    <section class="set-sec">
+      <h3>Reminders</h3>
+      <div class="toggles" id="remToggles"></div>
+    </section>
+    <section class="set-sec">
+      <h3>Account</h3>
+      <p class="fine" id="acctEmail"></p>
+      <div class="actions left">
+        <button class="btn" id="exportBtn" type="button">Download my data</button>
+        <button class="btn" id="signOutBtn" type="button">Sign out</button>
+        <button class="btn danger" id="deleteBtn" type="button">Delete account</button>
+      </div>
+      <div class="confirm" id="deleteConfirm" hidden>
+        <span>Delete your account and every day you've logged? This can't be undone.</span>
+        <button class="btn danger" id="deleteYes" type="button">Delete everything</button>
+        <button class="btn" id="deleteNo" type="button">Keep my account</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
