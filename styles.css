@@ -111,8 +111,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--period); outline
 .wdot { width: 9px; height: 9px; border-radius: 999px; border: 0; padding: 0; background: var(--line); transition: width .25s, background .25s }
 .wdot[aria-current="true"] { width: 26px; background: var(--period) }
 
-.hello { width: 100%; max-width: 460px; display: grid; gap: 16px; padding: 24px 26px 26px; animation: rise .5s both }
-.hello h1 { font-size: 1.75rem; line-height: 1.15 }
+.hello-card { width: 100%; max-width: 460px; display: grid; gap: 16px; padding: 24px 26px 26px; animation: rise .5s both }
+.hello-card h1 { font-size: 1.75rem; line-height: 1.15 }
 
 /* Notices */
 .notices { display: grid; gap: 10px }

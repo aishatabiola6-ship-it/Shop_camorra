@@ -6,7 +6,7 @@ This branch (`bloom`) holds only the Bloom app. Your shop code is on the other b
 
 ## Screenshots
 
-Taken with example data (a sample user called Amara), not real users.
+Taken with example data (a sample user called Amina), not real users.
 
 | Splash | Welcome: home | Welcome: phases | Welcome: privacy |
 |---|---|---|---|
