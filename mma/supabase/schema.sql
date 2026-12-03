@@ -45,6 +45,7 @@ create table if not exists public.mma_products (
   sort int not null default 0,
   created_at timestamptz not null default now()
 );
+alter table public.mma_products add column if not exists options text[] not null default '{}';   -- scents / shades / variants the customer picks from
 alter table public.mma_products enable row level security;
 drop policy if exists "anyone reads products" on public.mma_products;
 create policy "anyone reads products" on public.mma_products for select using (true);
@@ -184,9 +185,11 @@ begin
     select * into pr from public.mma_products where id = it->>'id' for update;
     if not found then raise exception 'gone:%', it->>'id'; end if;
     if pr.stock < q then raise exception 'out_of_stock:%', pr.id; end if;
+    if cardinality(pr.options) > 0 and not (coalesce(it->>'option','') = any (pr.options)) then raise exception 'bad_option:%', pr.id; end if;
     update public.mma_products set stock = stock - q where id = pr.id;
     sub := sub + pr.price * q;
-    lines := lines || jsonb_build_object('id', pr.id, 'name', pr.name, 'price', pr.price, 'qty', q);
+    lines := lines || jsonb_build_object('id', pr.id, 'name', pr.name, 'price', pr.price, 'qty', q,
+                                         'option', case when cardinality(pr.options) > 0 then it->>'option' end);
   end loop;
 
   v_no := 'MMA-' || (10000 + floor(random() * 90000))::int;

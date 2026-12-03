@@ -180,6 +180,7 @@
       <label class="f">Size<input name="size" placeholder="e.g. 30 ml"></label>
       <label class="f">Label<select name="badge"><option value="">None</option><option>New</option><option>Bestseller</option><option>Must-have</option><option>Set</option><option>Limited</option></select></label>
     </div>
+    <label class="f">Options <span class="muted" style="font-weight:400">(scents or shades, separated by commas; leave empty if none)</span><input name="options" placeholder="e.g. Strawberry, Coco Colada, Cherry"></label>
     <label class="f">Description<textarea name="description" rows="3"></textarea></label>
     <label class="f">How to use<textarea name="how_to" rows="2"></textarea></label>
     <details style="margin-top:12px"><summary class="muted" style="cursor:pointer;font-size:.86rem">No photo yet? Placeholder drawing</summary>
@@ -196,7 +197,7 @@
 <script>
 const SUPA = {url: "https://ebrnaipnjdbrrjaggfrj.supabase.co", key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVicm5haXBuamRicnJqYWdnZnJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNTMzMzMsImV4cCI6MjExMTYyOTMzM30.xVWU04_UpYohtTFvI2zQVRiVBhBMPiB2qI_TS7yhOK8"};
 const sb = window.supabase.createClient(SUPA.url, SUPA.key, {auth: {storageKey: "mmaAdminAuth"}});
-const CATS = ["Cleansers","Toners","Serums","Moisturisers","Sunscreen","Treatments","Sets"];
+const CATS = ["Cleansers","Toners","Serums","Moisturisers","Sunscreen","Treatments","Body care","Lips","Sets"];
 const CONCERNS = ["Acne","Dark spots","Dryness","Oily skin","Sensitive","Anti-ageing"];
 const MODES = {studio: "Studio", video: "Video call", chat: "WhatsApp chat"};
 const $ = s => document.querySelector(s);
@@ -298,7 +299,7 @@ function renderOrders(){
   $("#orders").innerHTML = list.map(o => `<div class="row">
     <div class="when"><b>${esc(o.no)}</b><small>${new Date(o.created_at).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "numeric", minute: "2-digit"})}</small></div>
     <div class="who"><b>${esc(o.name)}</b> · <a href="${wa(o.phone, `Hi ${o.name.split(" ")[0]}, this is Mma Skin Studio about your order ${o.no}.`)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(o.phone)}</a>
-      <p>${o.items.map(i => `${i.qty} × ${esc(i.name)}`).join(", ")}</p>
+      <p>${o.items.map(i => `${i.qty} × ${esc(i.name)}${i.option ? ` (${esc(i.option)})` : ""}`).join(", ")}</p>
       <p>${esc(o.ship === "pick" ? "Pickup at the studio" : [o.address, o.city, o.state].filter(Boolean).join(", "))} · ${o.ship === "exp" ? "Express" : o.ship === "pick" ? "Pickup" : "Standard"}</p>
       <div style="margin-top:6px"><span class="pill ok">${money(o.total)}</span>${o.disc ? `<span class="pill">Code ${esc(o.code)} · −${money(o.disc)}</span>` : ""}<span class="pill ${o.pay === "transfer" ? "warn" : ""}">${o.pay === "transfer" ? "Bank transfer" : "Card (demo)"}</span></div></div>
     <div class="acts"><select data-ord="${esc(o.no)}" aria-label="Status">${["new","paid","packed","shipped","delivered","cancelled"].map(s => `<option ${s === o.status ? "selected" : ""} value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("")}</select></div>
@@ -358,6 +359,7 @@ function openSheet(p){
   photos = p ? (p.imgs || []).map(src => ({src: /^https?:/.test(src) ? src : "img/" + src, keep: src})) : [];
   if (p){
     ["name","brand","cat","price","stock","size","badge","description","how_to"].forEach(k => { if (pf[k]) pf[k].value = p[k] ?? ""; });
+    pf.options.value = (p.options || []).join(", ");
     if (p.art){ pf.shape.value = p.art.shape || "dropper"; pf.tone.value = p.art.tone || "#c9a98a"; }
   }
   $("#pConcerns").querySelectorAll("input").forEach(c => c.checked = !!(p && (p.concerns || []).includes(c.value)));
@@ -404,6 +406,7 @@ pf.addEventListener("submit", async e => {
     }
     btn.textContent = "Saving…";
     const row = {name, brand: pf.brand.value.trim() || null, cat: pf.cat.value, price, stock, size: pf.size.value.trim() || null, badge: pf.badge.value || null,
+      options: [...new Set(pf.options.value.split(",").map(x => x.trim()).filter(Boolean))],
       description: pf.description.value.trim() || null, how_to: pf.how_to.value.trim() || null, imgs,
       concerns: [...$("#pConcerns").querySelectorAll("input:checked")].map(c => c.value), art: {shape: pf.shape.value, tone: pf.tone.value}};
     const res = old ? await sb.from("mma_products").update(row).eq("id", id)

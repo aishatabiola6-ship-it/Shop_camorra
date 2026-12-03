@@ -74,7 +74,7 @@
   .hero-trust span::before{content:"✓";color:var(--sage);font-weight:700;margin-right:6px}
   .hero-art{position:relative;aspect-ratio:4/5;max-height:620px;justify-self:center;width:min(100%,480px)}
   .arch{position:absolute;inset:0;border-radius:999px 999px 28px 28px;overflow:hidden;background:radial-gradient(120% 80% at 50% 10%,#f9e6d6 0%,#e9c4a6 55%,#c98e69 100%);box-shadow:0 40px 70px -40px rgba(80,40,20,.55)}
-  .arch img{position:absolute;inset:8% 10% 0;width:80%;height:92%;object-fit:contain;filter:drop-shadow(0 26px 30px rgba(80,40,20,.35))}
+  .arch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
   .float{position:absolute;background:var(--paper);border-radius:18px;padding:12px 16px;box-shadow:0 18px 40px -18px rgba(31,43,37,.45);font-size:.82rem;line-height:1.35;animation:bob 6s ease-in-out infinite}
   .float b{display:block;font-size:.95rem}
   .float small{color:var(--muted)}
@@ -296,6 +296,11 @@
   .m-thumbs button{width:48px;height:56px;border-radius:8px;overflow:hidden;border:2px solid transparent;background:#fff}
   .m-thumbs button[aria-pressed="true"]{border-color:var(--ink)}
   .m-thumbs img{position:static;width:100%;height:100%;object-fit:cover}
+  .m-opts{display:flex;flex-wrap:wrap;gap:6px}
+  .m-opts[hidden]{display:none}
+  .m-opts .chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .m-optlab{font-size:.8rem;font-weight:600;margin-top:4px}
+  .m-optlab[hidden]{display:none}
   .m-info{padding:34px 30px 28px;display:flex;flex-direction:column;gap:10px}
   .m-info .x{position:absolute;top:14px;right:14px;background:var(--paper);box-shadow:0 4px 14px rgba(0,0,0,.12)}
   .m-info h3{font-size:2rem}
@@ -359,9 +364,9 @@
         <div class="hero-trust"><span>Licensed esthetician</span><span>Studio, video or WhatsApp</span><span>₦10,000 back on products</span></div>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="arch"><img id="heroImg" alt=""></div>
+        <div class="arch"><img id="heroImg" src="img/p/lifestyle-foam.jpg" alt="Washing her face with a gentle foam cleanser"></div>
         <div class="float f1"><span class="dot"></span><b id="nextSlot">Checking times…</b><small>Next free consultation</small></div>
-        <div class="float f2"><b>Fade dark spots</b><small>Vitamin C · Alpha arbutin · SPF 50</small></div>
+        <div class="float f2"><b>Fade dark spots</b><small>Kojic acid · Niacinamide · SPF 50</small></div>
       </div>
     </div>
   </section>
@@ -467,6 +472,8 @@
     <div class="tags" id="mTags"></div>
     <p id="mDesc"></p>
     <div class="how" id="mHow"></div>
+    <b class="m-optlab" id="mOptLab" hidden>Choose one</b>
+    <div class="m-opts" id="mOpts" role="radiogroup" hidden></div>
     <span class="stock" id="mStock"></span>
     <div class="m-buy"><button class="btn btn-dark" id="mAdd">Add to bag</button></div>
   </div>
@@ -580,7 +587,7 @@ const DELIVERY = {
     nc:["FCT (Abuja)","Kwara","Kogi","Niger","Benue","Plateau","Nasarawa"],
     n:["Kano","Kaduna","Katsina","Sokoto","Kebbi","Zamfara","Jigawa","Bauchi","Gombe","Adamawa","Taraba","Borno","Yobe"]},
 };
-const CATS = ["Cleansers","Toners","Serums","Moisturisers","Sunscreen","Treatments","Sets"];
+const CATS = ["Cleansers","Toners","Serums","Moisturisers","Sunscreen","Treatments","Body care","Lips","Sets"];
 const CONCERNS = [
   ["Acne","Breakouts, blackheads, clogged pores","#d97a6c"], ["Dark spots","Marks, uneven tone, hyperpigmentation","#e39a4f"],
   ["Dryness","Tight, flaky or dull skin","#8fb4cf"], ["Oily skin","Shine, large pores","#7fa7a0"],
@@ -690,7 +697,7 @@ function renderShop(){
 $("#tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b){ tab = b.dataset.t; renderShop(); } });
 $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b){ concern = b.dataset.c || null; renderShop(); } });
 $("#grid").addEventListener("click", e => {
-  const a = e.target.closest("[data-add]"); if (a){ e.stopPropagation(); addToBag(a.dataset.add); return; }
+  const a = e.target.closest("[data-add]"); if (a){ e.stopPropagation(); const p = byId(a.dataset.add); if (p && (p.options || []).length) openProduct(p.id); else addToBag(a.dataset.add); return; }
   if (e.target.closest(".js-wa-inline")){ e.preventDefault(); openWA(`Hi ${STUDIO.name}! I'm looking for a product.`); return; }
   const c = e.target.closest(".card"); if (c) openProduct(c.dataset.id);
 });
@@ -712,19 +719,32 @@ function openProduct(id){
   $("#mDesc").textContent = p.description || "";
   $("#mHow").innerHTML = p.how_to ? `<b>How to use</b>${esc(p.how_to)}` : ""; $("#mHow").hidden = !p.how_to;
   $("#mStock").textContent = p.stock <= 0 ? "Sold out" : p.stock <= 3 ? `Only ${p.stock} left` : "";
+  const opts = p.options || []; curOpt = null;
+  $("#mOpts").hidden = $("#mOptLab").hidden = !opts.length;
+  $("#mOpts").innerHTML = opts.map(o => `<button type="button" class="chip" role="radio" aria-pressed="false" data-o="${esc(o)}">${esc(o)}</button>`).join("");
   $("#mAdd").disabled = p.stock <= 0; $("#mAdd").textContent = p.stock <= 0 ? "Sold out" : "Add to bag";
   open("#modal");
 }
-$("#mAdd").addEventListener("click", () => { if (cur){ addToBag(cur.id); } });
+let curOpt = null;
+$("#mOpts").addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (!b) return; curOpt = b.dataset.o; $("#mOpts").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+$("#mAdd").addEventListener("click", () => {
+  if (!cur) return;
+  if ((cur.options || []).length && !curOpt){ toast("Choose an option first"); $("#mOpts").animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"none"}], 240); return; }
+  addToBag(cur.id, curOpt);
+});
 
 /* ===== Bag ===== */
 let bag = store.get("mmaBag", []);
 const save = () => store.set("mmaBag", bag);
 const subtotal = () => bag.reduce((a, l) => { const p = byId(l.id); return a + (p ? p.price * l.qty : 0); }, 0);
-function addToBag(id){
+const inBag = id => bag.filter(x => x.id === id).reduce((a, x) => a + x.qty, 0);   // options share one stock count
+const optTxt = l => l.option ? `<small class="opt">${esc(l.option)}</small><br>` : "";
+function addToBag(id, option){
   const p = byId(id); if (!p || p.stock <= 0) return;
-  const l = bag.find(x => x.id === id);
-  if (l){ if (l.qty >= p.stock){ toast(`Only ${p.stock} in stock`); return; } l.qty++; } else bag.push({id, qty: 1});
+  option = option || null;
+  const l = bag.find(x => x.id === id && (x.option || null) === option);
+  if (inBag(id) >= p.stock){ toast(`Only ${p.stock} in stock`); return; }
+  if (l) l.qty++; else bag.push({id, option, qty: 1});
   save(); renderBag(); open("#bag");
 }
 function renderBag(){
@@ -732,9 +752,9 @@ function renderBag(){
   $("#bagCount").textContent = n; $("#bagCount").hidden = !n;
   const myCode = unusedCode();
   $("#bagBody").innerHTML = !bag.length ? `<p class="loading" style="padding:30px 0">Your bag is empty.</p><a href="#shop" class="btn btn-line" data-close>Shop skincare</a>`
-    : bag.map(l => { const p = byId(l.id); if (!p) return ""; return `<div class="line">${imgTag(p)}<div><h5>${esc(p.name)}</h5><small>${money(p.price)}</small><br>
-        <span class="qty"><button data-q="-1" data-id="${esc(p.id)}" aria-label="Less">−</button>${l.qty}<button data-q="1" data-id="${esc(p.id)}" aria-label="More">+</button></span>
-        <button class="rm" data-rm="${esc(p.id)}">Remove</button></div><b>${money(p.price * l.qty)}</b></div>`; }).join("")
+    : bag.map((l, i) => { const p = byId(l.id); if (!p) return ""; return `<div class="line">${imgTag(p)}<div><h5>${esc(p.name)}</h5>${optTxt(l)}<small>${money(p.price)}</small><br>
+        <span class="qty"><button data-q="-1" data-i="${i}" aria-label="Less">−</button>${l.qty}<button data-q="1" data-i="${i}" aria-label="More">+</button></span>
+        <button class="rm" data-rm="${i}">Remove</button></div><b>${money(p.price * l.qty)}</b></div>`; }).join("")
       + (myCode ? `<div class="promo">Your consultation code <b>${esc(myCode.code)}</b> takes ${money(SETTINGS.code_value)} off at checkout.</div>`
                 : `<div class="promo">Book a consultation and get <b>${money(SETTINGS.code_value)} off</b> your products. <button type="button" class="js-book">Book now</button></div>`);
   $("#bagFoot").hidden = !bag.length;
@@ -742,8 +762,10 @@ function renderBag(){
 }
 $("#bagBody").addEventListener("click", e => {
   const q = e.target.closest("[data-q]"), r = e.target.closest("[data-rm]");
-  if (q){ const l = bag.find(x => x.id === q.dataset.id), p = byId(q.dataset.id); l.qty += +q.dataset.q; if (p && l.qty > p.stock){ l.qty = p.stock; toast(`Only ${p.stock} in stock`); } if (l.qty < 1) bag = bag.filter(x => x !== l); save(); renderBag(); }
-  if (r){ bag = bag.filter(x => x.id !== r.dataset.rm); save(); renderBag(); }
+  if (q){ const l = bag[+q.dataset.i]; if (!l) return; const p = byId(l.id), d = +q.dataset.q;
+    if (d > 0 && p && inBag(l.id) >= p.stock){ toast(`Only ${p.stock} in stock`); return; }
+    l.qty += d; if (l.qty < 1) bag.splice(+q.dataset.i, 1); save(); renderBag(); }
+  if (r){ bag.splice(+r.dataset.rm, 1); save(); renderBag(); }
 });
 $("#bagBtn").addEventListener("click", () => { renderBag(); open("#bag"); });
 
@@ -765,7 +787,7 @@ function renderCheckout(){
     : `<p class="note">Choose your state to see delivery options.</p>`;
   $("#coPay").innerHTML = PAYS.map(p => `<button type="button" class="opt" aria-pressed="${p.id === co.pay}" data-pay="${p.id}"><b>${p.name}</b><small>${p.sub}</small></button>`).join("");
   $("#coAddrWrap").hidden = co.ship === "pick";
-  $("#coItems").innerHTML = bag.map(l => { const p = byId(l.id); return p ? `<div class="line">${imgTag(p)}<div><h5>${esc(p.name)}</h5><small>Qty ${l.qty}</small></div><b>${money(p.price * l.qty)}</b></div>` : ""; }).join("");
+  $("#coItems").innerHTML = bag.map(l => { const p = byId(l.id); return p ? `<div class="line">${imgTag(p)}<div><h5>${esc(p.name)}</h5>${optTxt(l)}<small>Qty ${l.qty}</small></div><b>${money(p.price * l.qty)}</b></div>` : ""; }).join("");
   const ship = opts.find(o => o.id === co.ship), fee = ship ? ship.fee : 0, sub = subtotal(), disc = co.code ? Math.min(co.value, sub) : 0;
   $("#coSub").textContent = money(sub);
   $("#coDiscRow").hidden = !disc; $("#coDisc").textContent = "−" + money(disc);
@@ -815,13 +837,13 @@ $("#coPlace").addEventListener("click", async () => {
   if (!sb){ $("#coErr").textContent = "We couldn't reach the shop. Check your connection and try again."; return; }
   const btn = $("#coPlace"); btn.disabled = true; btn.innerHTML = `<span class="spin"></span> Processing…`; $("#coErr").textContent = "";
   const ship = shipOptions(d.state).find(o => o.id === co.ship);
-  const {data, error} = await sb.rpc("mma_place_order", {p: {...d, zone: STATE_ZONE[d.state], ship: co.ship, pay: co.pay, code: co.code, items: bag.map(l => ({id: l.id, qty: l.qty}))}});
+  const {data, error} = await sb.rpc("mma_place_order", {p: {...d, zone: STATE_ZONE[d.state], ship: co.ship, pay: co.pay, code: co.code, items: bag.map(l => ({id: l.id, qty: l.qty, option: l.option || null}))}});
   btn.disabled = false;
   if (error){
     renderCheckout();
     const gone = /(?:out_of_stock|gone):([\w-]+)/.exec(error.message || ""), gp = gone && byId(gone[1]);
     $("#coErr").textContent = gp ? `Sorry, ${gp.name} just sold out or has fewer left. Please update your bag.`
-      : errText(error, {code_used: "That code has just been used. Remove it to continue.", code_invalid: "That code isn't valid.", code_unpaid: "That code isn't active yet."})
+      : errText(error, {code_used: "That code has just been used. Remove it to continue.", code_invalid: "That code isn't valid.", code_unpaid: "That code isn't active yet.", bad_option: "Please re-add any item that needs a scent or shade chosen."})
       || "We couldn't place your order. Check your connection and try again.";
     if (gp) loadProducts();
     return;
@@ -831,7 +853,7 @@ $("#coPlace").addEventListener("click", async () => {
   const order = data;
   $("#doneBody").innerHTML = `<div class="done-ic">✓</div><h3 class="center" style="font-size:1.8rem">Thank you, ${esc(d.name.split(" ")[0])}</h3>
     <p class="center note">Order <b>${esc(order.no)}</b> is confirmed. We'll message you on WhatsApp when it ships.</p>
-    ${order.items.map(i => `<div class="line" style="grid-template-columns:1fr auto"><div><h5>${esc(i.name)}</h5><small>Qty ${i.qty}</small></div><b>${money(i.price * i.qty)}</b></div>`).join("")}
+    ${order.items.map(i => `<div class="line" style="grid-template-columns:1fr auto"><div><h5>${esc(i.name)}</h5>${optTxt(i)}<small>Qty ${i.qty}</small></div><b>${money(i.price * i.qty)}</b></div>`).join("")}
     <div class="sum"><div><span>Subtotal</span><b>${money(order.sub)}</b></div>${order.disc ? `<div class="disc"><span>Consultation code</span><b>−${money(order.disc)}</b></div>` : ""}
     <div><span>Delivery (${esc(ship ? ship.name : "")})</span><b>${order.fee ? money(order.fee) : "Free"}</b></div><div class="grand"><span>Total</span><b>${money(order.total)}</b></div></div>
     ${co.pay === "transfer" ? `<div class="pay-box"><b>Complete your transfer</b><br>Send ${money(order.total)} to <b>${esc(STUDIO.bank.name)}</b> · ${esc(STUDIO.bank.number)} · ${esc(STUDIO.bank.bank)}, with <b>${esc(order.no)}</b> as the reference.</div>`
@@ -962,7 +984,8 @@ const GX = (() => {
       el.innerHTML = `<span class="gx-frame"><img alt="" draggable="false" decoding="async"></span>${tag ? `<span class="gx-tag">${tag}</span>` : ""}<span class="gx-cap"><b></b><small>${money(p.price)}</small></span>`;
       el.querySelector("b").textContent = p.name;
       world.appendChild(el);
-      return {el, img: el.querySelector("img"), src: imgOf(p), loaded: false};
+      const img = el.querySelector("img"); img.onload = () => { el.style.willChange = "auto"; requestAnimationFrame(() => requestAnimationFrame(() => el.style.willChange = "")); };   // re-raster frames whose photo arrives after their layer was drawn
+      return {el, img, src: imgOf(p), loaded: false};
     });
     len = Math.max(items.length * STEP, FAR + 600);
     $("#gxCount").textContent = items.length ? `1 / ${items.length}` : "";
@@ -1046,10 +1069,9 @@ async function loadProducts(){
   const {data, error} = await sb.from("mma_products").select("*").order("sort");
   if (error){ renderShop(); return; }
   PRODUCTS = data || [];
-  bag = bag.filter(l => byId(l.id)); save();
+  bag = bag.filter(l => { const p = byId(l.id); return p && ((p.options || []).length ? p.options.includes(l.option) : true); }); save();
   renderShop(); renderBag(); GX.build();
-  const hero = byId("vitamin-c") || PRODUCTS.find(hasPhoto) || PRODUCTS[0];
-  if (hero){ $("#heroImg").src = imgOf(hero); }
+
 }
 (async () => {
   applySettings(); renderBag();
