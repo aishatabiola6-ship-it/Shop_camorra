@@ -39,7 +39,7 @@ Mma shares the Supabase project with the Bloom app but uses only its own tables,
 The website books and orders through database functions (`mma_book`, `mma_place_order`, `mma_check_code`, `mma_taken_slots`). They check the time, the price, the stock, the delivery fee and the code on the server, so none of it can be changed from the browser. The public only ever sees which hours are taken, never who booked them.
 
 - `supabase/schema.sql`: tables, rules and functions. Safe to run again.
-- `supabase/seed-products.sql`: the shop's 84 products (prices are starting estimates; change them in admin). Re-running it never overwrites products you've edited.
+- `supabase/seed-products.sql`: the shop's 88 products (prices are starting estimates; change them in admin). Re-running it never overwrites products you've edited.
 - `img/p/`: product photos, cropped to 4:5. `img/p/lifestyle-foam.jpg` is the home page photo.
 - **Options:** a product can have scents or shades (e.g. Tree Hut scrub flavours). Add them in admin as a comma list; customers must pick one, and the order shows which. Options share the product's stock count.
 
