@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2a1026">
+<title>Preshy Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf3f6;--surface:#fff;--line:#efdfe6;--text:#2b1724;--muted:#8c7382;--rose:#9c2a56;--rose-soft:#f9e1ea;--plum:#2a1026;--ok:#1e9e57;--warn:#b26a00;--shadow:0 6px 20px rgba(92,30,62,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;margin:0 0 .4em;line-height:1.2}
+a{color:var(--rose)}
+button,input,textarea,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.top{position:sticky;top:0;z-index:20;background:var(--plum);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:"Playfair Display",serif;font-weight:700;font-size:1.15rem}
+.brand span{color:#ff9cc0;font-style:italic}
+.top a,.top button{color:#f0cfe0;background:none;border:0;font-size:.85rem;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:999px;border:1px solid transparent;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--rose);color:#fff}
+.btn.ghost{background:var(--surface);border-color:var(--line);color:var(--text)}
+.btn.danger{background:#fff;border-color:#f3c4c4;color:#b3261e}
+.btn.wa{background:#25d366;color:#fff}
+.btn.block{width:100%}
+.btn.sm{padding:8px 13px;font-size:.85rem}
+.btn:disabled{opacity:.55;cursor:wait}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:14px 0 6px}
+input[type=text],input[type=number],input[type=password],input[type=search],textarea,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:1rem}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid #c4457a;border-color:transparent}
+.hint{font-size:.78rem;color:var(--muted);margin-top:5px}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 70% 10%,rgba(255,140,180,.35),transparent 55%),linear-gradient(160deg,#4a1440,var(--plum))}
+.login .card{width:100%;max-width:380px;padding:26px}
+.login h1{font-size:1.7rem}
+.login h1 span{color:var(--rose);font-style:italic}
+.err{color:#b3261e;font-size:.88rem;margin-top:10px}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;background:none;border:0;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.72rem;font-weight:600;color:var(--muted);cursor:pointer}
+.tabs button.on{color:var(--rose)}
+.tabs svg{width:23px;height:23px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.35rem}
+.stat span{font-size:.72rem;color:var(--muted)}
+/* orders */
+.order .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.order .ref{font-weight:700;font-size:.92rem}
+.order .date{font-size:.78rem;color:var(--muted)}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--rose-soft);color:var(--rose);white-space:nowrap}
+.pill.ok{background:#e6f7ec;color:var(--ok)}.pill.warn{background:#fff3e0;color:var(--warn)}.pill.grey{background:#eee;color:#666}
+.items{white-space:pre-line;font-size:.9rem;background:#faf5f7;border-radius:12px;padding:10px 12px;margin:10px 0}
+.kv{font-size:.9rem;margin:4px 0}.kv b{font-weight:600}
+.order .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.order select{flex:1;min-width:180px;padding:9px 12px;font-size:.9rem}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:.85rem;font-weight:500;cursor:pointer}
+.chip.on{background:var(--plum);border-color:var(--plum);color:#fff}
+/* products */
+.plist{display:flex;flex-direction:column;gap:10px}
+.pitem{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px;cursor:pointer}
+.pitem img,.pitem .noimg{width:62px;height:62px;border-radius:12px;object-fit:cover;background:#f3e8ee;flex:none}
+.pitem .info{flex:1;min-width:0}
+.pitem .nm{font-weight:600;font-size:.93rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem .sub{font-size:.8rem;color:var(--muted)}
+.pitem .pr{font-weight:700}
+.switch{position:relative;width:46px;height:28px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;border-radius:999px;background:#d8c9d1;transition:.2s;cursor:pointer}
+.switch span::before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked+span{background:var(--ok)}
+.switch input:checked+span::before{transform:translateX(18px)}
+.stockrow{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.photos{display:flex;gap:10px;flex-wrap:wrap}
+.ph{position:relative;width:88px;height:88px;border-radius:12px;overflow:hidden;background:#f3e8ee;border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:1;cursor:pointer}
+.ph .main{position:absolute;left:4px;bottom:4px;font-size:.62rem;font-weight:700;background:var(--rose);color:#fff;padding:2px 6px;border-radius:6px}
+.addph{width:88px;height:88px;border-radius:12px;border:2px dashed #d9bccb;display:grid;place-items:center;text-align:center;font-size:.75rem;color:var(--muted);cursor:pointer;background:#fff}
+.addph input{display:none}
+.bar{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;gap:10px;background:var(--bg);padding:12px 0}
+.empty{text-align:center;padding:40px 10px}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);background:var(--plum);color:#fff;padding:11px 18px;border-radius:999px;z-index:60;font-size:.9rem;font-weight:500;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.spinner{width:28px;height:28px;border:3px solid var(--rose-soft);border-top-color:var(--rose);border-radius:50%;animation:sp .8s linear infinite;margin:40px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pagehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.pagehead h2{margin:0}
+.pagehead .btn{flex:none;white-space:nowrap}
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--text);font-weight:600;cursor:pointer;padding:6px 0;margin-bottom:6px}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<section id="loginView" class="login hidden">
+  <form class="card" id="loginForm">
+    <h1>Preshy <span>Admin</span></h1>
+    <p class="muted" style="margin-top:0">Manage your products and orders.</p>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn primary block" style="margin-top:18px" type="submit">Log in</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</section>
+
+<!-- App -->
+<div id="appView" class="hidden">
+  <header class="top">
+    <div class="brand">Preshy <span>Admin</span></div>
+    <div><a href="/" target="_blank" rel="noopener">View shop ↗</a> &nbsp; <button id="logout">Log out</button></div>
+  </header>
+  <main class="wrap" id="main"></main>
+  <nav class="tabs">
+    <button data-tab="orders" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Orders</button>
+    <button data-tab="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Products</button>
+    <button data-tab="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add product</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  const API = "/.netlify/functions/admin";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const money = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
+  const imgSrc = (u) => (/^https?:/.test(u) ? u : "/" + String(u).replace(/^\/+/, ""));
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  let token = ls.get("pe_admin_token");
+  let products = null, orders = null, statuses = [], orderFilter = "todo", productSearch = "";
+
+  function toast(msg, ms) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), ms || 2600); }
+
+  async function api(action, data) {
+    const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action, token }, data || {})) });
+    const j = await res.json().catch(() => ({ ok: false, message: "The server didn't answer properly. Try again." }));
+    if (res.status === 401 && action !== "login") { logout(); throw new Error("Please log in again."); }
+    if (!j.ok) throw new Error(j.message || j.error || "Something went wrong.");
+    return j;
+  }
+
+  /* ---------- login ---------- */
+  function showLogin() { $("appView").classList.add("hidden"); $("loginView").classList.remove("hidden"); setTimeout(() => $("pw").focus(), 50); }
+  function logout() { token = null; ls.del("pe_admin_token"); products = orders = null; showLogin(); }
+  $("logout").addEventListener("click", logout);
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button"); btn.disabled = true; $("loginErr").textContent = "";
+    try {
+      const j = await api("login", { password: $("pw").value });
+      token = j.token; ls.set("pe_admin_token", token); $("pw").value = "";
+      startApp();
+    } catch (err) { $("loginErr").textContent = err.message; }
+    btn.disabled = false;
+  });
+
+  /* ---------- tabs ---------- */
+  let tab = "orders";
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => go(b.dataset.tab)));
+  function go(t, arg) {
+    tab = t;
+    document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === (t === "edit" ? "products" : t)));
+    window.scrollTo(0, 0);
+    if (t === "orders") return showOrders();
+    if (t === "products") return showProducts();
+    if (t === "new") return showEdit(null);
+    if (t === "edit") return showEdit(arg);
+  }
+  const main = () => $("main");
+  const loading = () => { main().innerHTML = '<div class="spinner"></div>'; };
+  const errorBox = (msg, retry) => { main().innerHTML = `<div class="card"><p><b>Couldn't load.</b></p><p class="muted">${esc(msg)}</p><button class="btn ghost" id="retry">Try again</button></div>`; $("retry").onclick = retry; };
+
+  function startApp() {
+    $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
+    go("orders");
+  }
+
+  /* ---------- orders ---------- */
+  const statusClass = (s) => /delivered/i.test(s) ? "grey" : /check|cancel/i.test(s) ? "warn" : /arranged/i.test(s) ? "ok" : "";
+  async function showOrders(fresh) {
+    if (!orders || fresh) {
+      loading();
+      try { const j = await api("orders"); statuses = j.statuses; orders = toObjects(j.head, j.rows).reverse(); }
+      catch (err) { return errorBox(err.message, () => showOrders(true)); }
+    }
+    if (tab !== "orders") return;
+    const isTodo = (o) => /arrange delivery|waiting for delivery|arranged|check/i.test(o.status);
+    const today = new Date().toDateString();
+    const todays = orders.filter((o) => new Date(o.date).toDateString() === today);
+    const paidToday = todays.reduce((s, o) => s + (Number(String(o.amount).replace(/[^\d.]/g, "")) || 0), 0);
+    const list = orders.filter((o) => orderFilter === "all" ? true : orderFilter === "todo" ? isTodo(o) : /delivered/i.test(o.status));
+    main().innerHTML = `
+      <div class="pagehead"><h2>Orders</h2><button class="btn ghost sm" id="refresh">↻ Refresh</button></div>
+      <div class="stats">
+        <div class="stat"><b>${orders.filter(isTodo).length}</b><span>To deliver</span></div>
+        <div class="stat"><b>${todays.length}</b><span>Orders today</span></div>
+        <div class="stat"><b>${money(paidToday)}</b><span>Paid today</span></div>
+      </div>
+      <div class="filters">
+        ${[["todo", "To deliver"], ["done", "Delivered"], ["all", "All orders"]].map(([k, l]) => `<button class="chip ${orderFilter === k ? "on" : ""}" data-f="${k}">${l}</button>`).join("")}
+      </div>
+      ${list.length ? list.map(orderCard).join("") : `<div class="empty"><h3>No orders here yet</h3><p class="muted">New paid orders show up here automatically.</p></div>`}`;
+    $("refresh").onclick = () => showOrders(true);
+    main().querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { orderFilter = b.dataset.f; showOrders(); });
+    main().querySelectorAll("select[data-ref]").forEach((sel) => sel.onchange = async () => {
+      sel.disabled = true;
+      try { await api("order_status", { ref: sel.dataset.ref, status: sel.value }); const o = orders.find((x) => x.ref === sel.dataset.ref); if (o) o.status = sel.value; toast("Order updated ✓"); showOrders(); }
+      catch (err) { toast(err.message, 4000); sel.disabled = false; }
+    });
+  }
+  function toObjects(head, rows) {
+    const key = { "date": "date", "order ref": "ref", "status": "status", "amount paid (₦)": "amount", "order total (₦)": "total", "items": "items", "customer name": "name", "whatsapp": "whatsapp", "reply on whatsapp": "wa", "delivery address": "address", "note": "note", "email": "email" };
+    const idx = head.map((h) => key[String(h).trim().toLowerCase()]);
+    return rows.map((r) => { const o = {}; idx.forEach((k, i) => { if (k) o[k] = r[i]; }); return o; }).filter((o) => o.ref);
+  }
+  function orderCard(o) {
+    const opts = statuses.includes(o.status) ? statuses : [o.status, ...statuses];
+    return `<div class="card order">
+      <div class="head"><div><div class="ref">${esc(o.name || "Customer")} · ${esc(o.amount ? money(String(o.amount).replace(/[^\d.]/g, "")) : "")}</div><div class="date">${esc(o.date)} · ${esc(o.ref)}</div></div><span class="pill ${statusClass(o.status)}">${esc(o.status)}</span></div>
+      ${o.items ? `<div class="items">${esc(o.items)}</div>` : ""}
+      ${o.address ? `<div class="kv">📍 ${esc(o.address)}</div>` : ""}
+      ${o.whatsapp ? `<div class="kv">📱 ${esc(o.whatsapp)}</div>` : ""}
+      ${o.note ? `<div class="kv">📝 ${esc(o.note)}</div>` : ""}
+      <div class="actions">
+        ${o.wa ? `<a class="btn wa sm" href="${esc(o.wa)}" target="_blank" rel="noopener">WhatsApp customer</a>` : ""}
+        <select data-ref="${esc(o.ref)}" aria-label="Order status">${opts.map((s) => `<option ${s === o.status ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+      </div>
+    </div>`;
+  }
+
+  /* ---------- products ---------- */
+  async function loadProducts(fresh) {
+    if (products && !fresh) return products;
+    const j = await api("products"); products = j.products; return products;
+  }
+  async function showProducts(fresh) {
+    loading();
+    try { await loadProducts(fresh); } catch (err) { return errorBox(err.message, () => showProducts(true)); }
+    if (tab !== "products") return;
+    if (!products.length) {
+      main().innerHTML = `<div class="card empty"><h2>Let's set up your products</h2>
+        <p class="muted">Import the products that are on your website now, then you can edit prices, photos and stock here.</p>
+        <button class="btn primary" id="import">Import my current products</button></div>`;
+      $("import").onclick = async (e) => {
+        e.target.disabled = true; e.target.textContent = "Importing…";
+        try { const j = await api("products_import"); toast(j.count + " products imported ✓"); showProducts(true); }
+        catch (err) { toast(err.message, 5000); e.target.disabled = false; e.target.textContent = "Import my current products"; }
+      };
+      return;
+    }
+    const q = productSearch.toLowerCase();
+    const list = products.filter((p) => !q || (p.name + " " + p.category).toLowerCase().includes(q));
+    main().innerHTML = `
+      <div class="pagehead"><h2>Products <span class="muted" style="font-family:Inter;font-size:.9rem">(${products.length})</span></h2><button class="btn primary sm" id="addBtn">+ Add product</button></div>
+      <input type="search" id="psearch" placeholder="Search products…" value="${esc(productSearch)}" style="margin-bottom:12px">
+      <div class="plist">${list.map((p) => `
+        <div class="pitem" data-id="${esc(p.id)}">
+          ${p.images && p.images[0] ? `<img src="${esc(imgSrc(p.images[0]))}" alt="" loading="lazy">` : `<div class="noimg"></div>`}
+          <div class="info"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.category)}${p.inStock === false ? " · <b style='color:#b3261e'>Sold out</b>" : ""}</div><div class="pr">${money(p.price)}</div></div>
+          <label class="switch" title="In stock" onclick="event.stopPropagation()"><input type="checkbox" data-stock="${esc(p.id)}" ${p.inStock === false ? "" : "checked"}><span></span></label>
+        </div>`).join("")}</div>
+      <p class="hint" style="text-align:center;margin-top:14px">Green switch = in stock. Tap a product to edit it.</p>`;
+    $("addBtn").onclick = () => go("new");
+    const ps = $("psearch"); ps.oninput = () => { productSearch = ps.value; const pos = ps.selectionStart; showProducts().then(() => { const n = $("psearch"); n.focus(); n.setSelectionRange(pos, pos); }); };
+    main().querySelectorAll(".pitem").forEach((el) => el.onclick = () => go("edit", el.dataset.id));
+    main().querySelectorAll("[data-stock]").forEach((cb) => cb.onchange = async () => {
+      const p = products.find((x) => x.id === cb.dataset.stock); cb.disabled = true;
+      try { await api("product_save", { product: Object.assign({}, p, { inStock: cb.checked }) }); p.inStock = cb.checked; toast(cb.checked ? "Back in stock ✓" : "Marked sold out"); showProducts(); }
+      catch (err) { toast(err.message, 4000); cb.checked = !cb.checked; cb.disabled = false; }
+    });
+  }
+
+  async function showEdit(id) {
+    loading();
+    try { await loadProducts(); } catch (err) { return errorBox(err.message, () => showEdit(id)); }
+    const p = id ? products.find((x) => x.id === id) : null;
+    if (id && !p) return go("products");
+    const d = p ? JSON.parse(JSON.stringify(p)) : { name: "", category: "", price: "", inStock: true, description: "", features: [], howItWorks: [], images: [] };
+    const cats = [...new Set(products.map((x) => x.category))].sort();
+    main().innerHTML = `
+      <button class="back" id="back">‹ Products</button>
+      <h2>${p ? "Edit product" : "Add a product"}</h2>
+      <div class="card">
+        <label>Photos</label>
+        <div class="photos" id="photos"></div>
+        <div class="hint">The first photo is the main one in the shop. Square photos with good light look best.</div>
+
+        <label for="f-name">Product name</label>
+        <input type="text" id="f-name" value="${esc(d.name)}" placeholder="e.g. Rose Air-Pulse Stimulator">
+
+        <div class="row">
+          <div><label for="f-price">Price (₦)</label><input type="number" id="f-price" inputmode="numeric" min="1" value="${esc(d.price)}" placeholder="15000"></div>
+          <div><label for="f-cat">Category</label><input type="text" id="f-cat" list="cats" value="${esc(d.category)}" placeholder="For Her"><datalist id="cats">${cats.map((c) => `<option value="${esc(c)}">`).join("")}</datalist></div>
+        </div>
+
+        <div class="stockrow"><div><b>In stock</b><div class="hint" style="margin:0">Turn off to show "Sold out"</div></div><label class="switch"><input type="checkbox" id="f-stock" ${d.inStock === false ? "" : "checked"}><span></span></label></div>
+
+        <label for="f-desc">Description</label>
+        <textarea id="f-desc" placeholder="What is it and why will they love it?">${esc(d.description)}</textarea>
+
+        <label for="f-feat">Why you'll love it <span style="font-weight:400">(one point per line)</span></label>
+        <textarea id="f-feat" placeholder="Waterproof&#10;10 vibration modes&#10;USB rechargeable">${esc((d.features || []).join("\n"))}</textarea>
+
+        <label for="f-how">How it works <span style="font-weight:400">(one step per line)</span></label>
+        <textarea id="f-how" placeholder="Charge it fully before first use&#10;Press and hold the button to switch on&#10;Wash with warm soapy water after use">${esc((d.howItWorks || []).join("\n"))}</textarea>
+
+        <label>Colours / sizes <span style="font-weight:400">(optional)</span></label>
+        <div class="row">
+          <div style="flex:.8"><input type="text" id="f-optname" value="${esc(d.options ? d.options.label : "")}" placeholder="Colour"></div>
+          <div style="flex:1.6"><input type="text" id="f-opts" value="${esc(d.options ? d.options.values.join(", ") : "")}" placeholder="Pink, Purple, Red"></div>
+        </div>
+        <div class="hint">Separate choices with commas. Leave empty if there's only one type.</div>
+
+        <label for="f-note">Important note <span style="font-weight:400">(optional)</span></label>
+        <input type="text" id="f-note" value="${esc(d.note || "")}" placeholder="e.g. Strictly 18+">
+      </div>
+      <div class="bar">
+        ${p ? `<button class="btn danger" id="del">Delete</button>` : ""}
+        <button class="btn primary" style="flex:1" id="save">${p ? "Save changes" : "Add to shop"}</button>
+      </div>`;
+
+    const photos = (d.images || []).slice();
+    const drawPhotos = () => {
+      $("photos").innerHTML = photos.map((u, i) => `<div class="ph"><img src="${esc(imgSrc(u))}" alt="">${i === 0 ? '<span class="main">MAIN</span>' : ""}<button data-rm="${i}" aria-label="Remove photo">×</button></div>`).join("") +
+        `<label class="addph" id="addph">＋<br>Add photo<input type="file" accept="image/*" multiple id="file"></label>`;
+      $("photos").querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => { photos.splice(Number(b.dataset.rm), 1); drawPhotos(); });
+      $("file").onchange = async (e) => {
+        const files = [...e.target.files]; if (!files.length) return;
+        const box = $("addph"); box.innerHTML = "Uploading…";
+        for (const f of files) {
+          try { const data = await shrink(f); const j = await api("photo_upload", { data, name: $("f-name").value || "product" }); photos.push(j.url); }
+          catch (err) { toast(err.message, 5000); }
+        }
+        drawPhotos();
+      };
+    };
+    drawPhotos();
+
+    $("back").onclick = () => go("products");
+    if (p) $("del").onclick = async () => {
+      if (!confirm('Delete "' + p.name + '" from your shop?')) return;
+      try { await api("product_delete", { id: p.id }); products = products.filter((x) => x.id !== p.id); toast("Product deleted"); go("products"); }
+      catch (err) { toast(err.message, 4000); }
+    };
+    $("save").onclick = async (e) => {
+      const lines = (id) => $(id).value.split("\n").map((s) => s.trim()).filter(Boolean);
+      const optVals = $("f-opts").value.split(",").map((s) => s.trim()).filter(Boolean);
+      const prod = {
+        id: p ? p.id : "", name: $("f-name").value.trim(), price: Number($("f-price").value),
+        category: $("f-cat").value.trim() || "Other", inStock: $("f-stock").checked,
+        description: $("f-desc").value.trim(), features: lines("f-feat"), howItWorks: lines("f-how"),
+        note: $("f-note").value.trim(), images: photos,
+        options: optVals.length ? { label: $("f-optname").value.trim() || "Option", values: optVals } : null
+      };
+      if (!prod.name) return toast("Please add a product name");
+      if (!(prod.price > 0)) return toast("Please add a price (numbers only)");
+      e.target.disabled = true; e.target.textContent = "Saving…";
+      try {
+        const j = await api("product_save", { product: prod });
+        prod.id = j.id;
+        if (p) Object.assign(p, prod); else products.unshift(prod);
+        toast(p ? "Saved ✓ Live on your shop in about 2 minutes" : "Added ✓ Live on your shop in about 2 minutes", 3500);
+        go("products");
+      } catch (err) { toast(err.message, 5000); e.target.disabled = false; e.target.textContent = p ? "Save changes" : "Add to shop"; }
+    };
+  }
+
+  // Resize photos on the phone before uploading (max 1200px, JPEG).
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(); const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const s = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+        const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg", 0.85).split(",")[1]);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That file isn't a photo we can use.")); };
+      img.src = url;
+    });
+  }
+
+  if (token) startApp(); else showLogin();
+})();
+</script>
+</body>
+</html>

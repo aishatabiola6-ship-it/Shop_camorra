@@ -11,6 +11,7 @@ import vm from "node:vm";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import "../../products-sheet.js"; // defines globalThis.parseProductRows / parseProductsCsv
 
 export const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -43,7 +44,20 @@ export async function verifyTransaction({ transactionId, txRef }) {
  * 1st choice: the copies shipped with the function (netlify.toml -> included_files).
  * Backup: download them from the live site.
  */
-export async function loadSite(origin) {
+/** Products managed on the admin page (Google Sheet "Products" tab). Cached for 60 seconds. */
+let sheetCache = { at: 0, list: null };
+export async function sheetProducts({ fresh = false } = {}) {
+  if (!fresh && sheetCache.list && Date.now() - sheetCache.at < 60000) return sheetCache.list;
+  if (!(process.env.SHEET_WEBHOOK_URL || "").trim()) return null;
+  const r = await callScript({ action: "products_list" });
+  if (!r.ok || !r.body) return null;
+  const list = globalThis.parseProductRows([r.body.head || [], ...(r.body.rows || [])]);
+  sheetCache = { at: Date.now(), list };
+  return list;
+}
+export function clearProductCache() { sheetCache = { at: 0, list: null }; }
+
+export async function loadSite(origin, { skipSheet = false } = {}) {
   const errors = [];
   const parse = (cfgText, prodText, source) => {
     const ctx = { window: {} };
@@ -53,19 +67,19 @@ export async function loadSite(origin) {
     if (!products.length) throw new Error("no products found");
     return { config: ctx.window.STORE_CONFIG || {}, products, source };
   };
-  // When the owner keeps products in a Google Sheet, price orders from that sheet.
+  // Products edited on the admin page (or a published CSV sheet) take priority over products.js.
   const withSheet = async (site) => {
+    if (skipSheet) return site;
+    try {
+      const managed = await sheetProducts();
+      if (managed && managed.length) return { ...site, products: managed, source: site.source + " + admin" };
+    } catch (e) { console.error("[products] admin products unavailable:", e && e.message); }
     const url = site.config.productsSheetCsv;
     if (!url) return site;
     try {
-      let parserSrc = null;
-      for (const d of dirs) { try { parserSrc = await fs.readFile(path.join(d, "products-sheet.js"), "utf8"); break; } catch (e) { /* next */ } }
-      if (!parserSrc) for (const o of origins) { try { const r = await fetch(o + "/products-sheet.js"); if (r.ok) { parserSrc = await r.text(); break; } } catch (e) { /* next */ } }
-      const ctx = { window: {} };
-      vm.runInNewContext(parserSrc, ctx, { timeout: 1000 });
       const r = await fetch(url);
       if (!r.ok) throw new Error("HTTP " + r.status);
-      const list = ctx.window.parseProductsCsv(await r.text());
+      const list = globalThis.parseProductsCsv(await r.text());
       if (list.length) return { ...site, products: list, source: site.source + " + sheet" };
     } catch (e) { console.error("[products] could not read the products sheet, using products.js:", e && e.message); }
     return site;
@@ -142,7 +156,7 @@ export async function sendToSheet(payload) {
 export async function callScript(payload) {
   const url = (process.env.SHEET_WEBHOOK_URL || "").trim();
   if (!url) { console.error("[sheet] SHEET_WEBHOOK_URL is not set"); return { ok: false, error: "SHEET_WEBHOOK_URL is not set in Netlify" }; }
-  const what = payload.action === "email" ? `email "${String(payload.subject || "").slice(0, 60)}"` : `order row ${payload.ref}`;
+  const what = payload.action === "email" ? `email "${String(payload.subject || "").slice(0, 60)}"` : payload.action ? `action ${payload.action}` : `order row ${payload.ref}`;
   try {
     const r = await fetch(url, {
       method: "POST",
@@ -153,12 +167,12 @@ export async function callScript(payload) {
     const text = await r.text();
     let body = null;
     try { body = JSON.parse(text); } catch (e) { /* not JSON – probably a Google error page */ }
-    if (r.ok && body && body.ok) { console.log(`[sheet] OK: ${what}`); return { ok: true }; }
+    if (r.ok && body && body.ok) { if (payload.action !== "products_list") console.log(`[sheet] OK: ${what}`); return { ok: true, body }; }
     // Google error pages hide the real message inside HTML – pull out the readable part.
     const plain = text.replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
     const error = `HTTP ${r.status} – ${body ? JSON.stringify(body) : plain.slice(0, 500)}`;
     console.error(`[sheet] FAILED: ${what} – ${error}`);
-    return { ok: false, error };
+    return { ok: false, error, body };
   } catch (e) {
     console.error(`[sheet] FAILED: ${what} – could not reach Google: ${e && e.message}`);
     return { ok: false, error: "could not reach Google: " + (e && e.message) };

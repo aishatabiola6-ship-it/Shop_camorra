@@ -93,3 +93,24 @@ It shows a ✅ or ❌ for every part, and tells you how to fix anything that's r
 - Rows marked **⚠ CHECK PAYMENT** could not be verified – look up the order ref in Flutterwave before sending anything.
 - Rows marked **PAID – waiting for delivery details** were paid but the customer didn't finish – email them
   (their email is in the row) to ask for their address.
+
+---
+
+## Admin page (manage products & orders) – preshy-emporium.netlify.app/admin
+
+The admin page lets the owner add products, change prices, upload photos, mark items sold out and
+track orders from her phone. It uses the same Google Sheet and script as the orders.
+
+One-time setup:
+
+1. **Update the Google script** (Extensions → Apps Script): paste the newest `google-apps-script.gs`,
+   put your TOKEN phrase and OWNER_EMAIL back in, and Save.
+2. In the function drop-down choose **setupAdmin** → **▶ Run** → allow the new permission (Google Drive,
+   for product photos). This creates a "Products" tab and a "Preshy Emporium Photos" folder in Drive.
+3. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy** (the URL stays the same).
+4. In **Netlify → Environment variables** add `ADMIN_PASSWORD` = the password for the admin page
+   (long, not used anywhere else). Then **Deploys → Trigger deploy**.
+5. Open **/admin**, log in, go to **Products** and tap **Import my current products** (once).
+
+From then on the website shows the products from the admin page (changes appear within about 2 minutes).
+Check everything with /.netlify/functions/check-setup – it should say the script is v3 and ADMIN_PASSWORD is set.

@@ -989,37 +989,49 @@
     if (parse().parts[0] === "saved") render();
   });
 
-  /* ---------------- products from Google Sheet ----------------
-     If config.js has productsSheetCsv, the product list comes from that sheet (the owner edits it
-     in Google Sheets). The last good copy is kept in the browser so the shop opens instantly;
-     if the sheet can't be reached, the built-in products.js list is used. */
+  /* ---------------- products ----------------
+     1) products edited on the admin page (/.netlify/functions/products)
+     2) a published Google Sheet CSV (config.js productsSheetCsv), if set
+     3) the built-in products.js list
+     The last good list is kept in the browser so the shop opens instantly. */
+  async function getWithTimeout(url, ms) {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+    try { return await fetch(url, { signal: ctl.signal }); } finally { clearTimeout(t); }
+  }
   async function loadProducts() {
-    const url = CFG.productsSheetCsv;
-    if (!url || typeof window.parseProductsCsv !== "function") return;
     const cached = store.get("sheet_products", null);
     if (cached && cached.length) PRODUCTS = cached;
     try {
-      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
-      const res = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Math.floor(Date.now() / 60000), { signal: ctl.signal });
-      clearTimeout(t);
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const list = window.parseProductsCsv(await res.text());
-      if (list.length) { PRODUCTS = list; store.set("sheet_products", list); }
-    } catch (e) { /* keep cached / built-in list */ }
+      const r = await getWithTimeout("/.netlify/functions/products", 7000);
+      if (r.ok) {
+        const j = await r.json();
+        if (j.ok && Array.isArray(j.products) && j.products.length) { PRODUCTS = j.products; store.set("sheet_products", j.products); return; }
+        if (j.ok && !CFG.productsSheetCsv) { PRODUCTS = window.PRODUCTS; store.del("sheet_products"); return; } // admin list not set up yet
+      }
+    } catch (e) { /* fall through */ }
+    if (CFG.productsSheetCsv && typeof window.parseProductsCsv === "function") {
+      try {
+        const url = CFG.productsSheetCsv;
+        const res = await getWithTimeout(url + (url.includes("?") ? "&" : "?") + "t=" + Math.floor(Date.now() / 60000), 6000);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const list = window.parseProductsCsv(await res.text());
+        if (list.length) { PRODUCTS = list; store.set("sheet_products", list); }
+      } catch (e) { /* keep cached / built-in list */ }
+    }
   }
 
   window.addEventListener("hashchange", render);
   updateBadge();
   updateAccountLink();
-  if (CFG.productsSheetCsv && !store.get("sheet_products", null)) {
-    app.innerHTML = '<div class="empty"><div class="ic">🌹</div><p class="muted">Loading the shop…</p></div>';
-    loadProducts().then(render);
-  } else {
+  {
+    const cached = store.get("sheet_products", null);
+    if (cached && cached.length) PRODUCTS = cached;
+    const before = JSON.stringify(PRODUCTS);
     render();
-    // refresh quietly in the background, then redraw if anything changed
-    if (CFG.productsSheetCsv) {
-      const before = JSON.stringify(PRODUCTS);
-      loadProducts().then(() => { if (JSON.stringify(PRODUCTS) !== before) render(); });
-    }
+    loadProducts().then(() => {
+      if (JSON.stringify(PRODUCTS) === before) return;
+      const route = parse().parts[0] || "";
+      if (["shop", "product", "saved", "cart", "checkout"].includes(route)) render();
+    });
   }
 })();

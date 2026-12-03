@@ -38,6 +38,7 @@ export default async (req) => {
   add(env("SHEET_TOKEN"), "Netlify has SHEET_TOKEN", "Add it in Netlify → Environment variables, then redeploy.");
   add(env("FLW_SECRET_KEY"), "Netlify has FLW_SECRET_KEY", "Add it in Netlify → Environment variables, then redeploy.");
   add(env("FLW_WEBHOOK_HASH"), "Netlify has FLW_WEBHOOK_HASH", "Add it in Netlify → Environment variables, then redeploy.");
+  add(env("ADMIN_PASSWORD"), "Netlify has ADMIN_PASSWORD (for the /admin page)", "Add ADMIN_PASSWORD in Netlify → Environment variables (the password for /admin), then redeploy.");
 
   const url = (process.env.SHEET_WEBHOOK_URL || "").trim();
   if (url) {
@@ -67,7 +68,8 @@ export default async (req) => {
         add(false, "Google script is the latest version",
           "The OLD script is still running. Paste the new code, put your TOKEN back, Save, then Deploy → Manage deployments → ✏️ → Version: New version → Deploy.");
       } else {
-        add(true, "Google script is the latest version (v" + reply.version + ")");
+        add(reply.version >= 3, "Google script is the latest version (v" + reply.version + ")",
+          "Paste the newest google-apps-script.gs, put your TOKEN and email back, Save, run setupAdmin once, then Deploy → Manage deployments → ✏️ → New version → Deploy.");
         add(reply.ok === true, "Secret phrase matches (script TOKEN = Netlify SHEET_TOKEN)",
           "The TOKEN line in the script and SHEET_TOKEN in Netlify must be exactly the same (no spaces, same capitals). Fix one, then redeploy that side.");
         if (reply.ok) add(reply.quota > 0, "Gmail can still send emails today (" + reply.quota + " left)", "Daily Gmail limit reached – emails resume tomorrow.");

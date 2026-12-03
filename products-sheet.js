@@ -44,7 +44,12 @@
   const COLORS = ["#e0457b", "#9c2a56", "#7b1fa2", "#3f51b5", "#c62828", "#ef6c00", "#00838f", "#5d4037"];
 
   function parseProductsCsv(text) {
-    const rows = parseCsv(text);
+    return parseProductRows(parseCsv(text));
+  }
+
+  // rows[0] = headings, rows[1..] = products (same format as the sheet)
+  function parseProductRows(rows) {
+    rows = (rows || []).filter((r) => r && r.some((x) => String(x == null ? "" : x).trim() !== ""));
     if (rows.length < 2) return [];
     const head = rows[0].map((h) => String(h).trim().toLowerCase().replace(/[^a-z]+/g, "_").replace(/^_|_$/g, ""));
     const col = (r, ...names) => { for (const n of names) { const i = head.indexOf(n); if (i !== -1 && r[i] != null) return String(r[i]).trim(); } return ""; };
@@ -76,4 +81,6 @@
   }
 
   g.parseProductsCsv = parseProductsCsv;
+  g.parseProductRows = parseProductRows;
+  g.productSlug = slug;
 })(typeof window !== "undefined" ? window : globalThis);
