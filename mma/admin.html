@@ -106,8 +106,9 @@
       <button role="tab" data-tab="bookings" aria-selected="true">Bookings <b id="cntBook" hidden></b></button>
       <button role="tab" data-tab="orders">Orders <b id="cntOrd" hidden></b></button>
       <button role="tab" data-tab="products">Products</button>
+      <button role="tab" data-tab="signups">Sign-ups <b id="cntSign" hidden></b></button>
       <button role="tab" data-tab="closed">Closed days</button>
-      <button role="tab" data-tab="settings">Prices &amp; hours</button>
+      <button role="tab" data-tab="settings">Prices, hours &amp; payments</button>
     </nav>
 
     <section id="tab-bookings">
@@ -133,6 +134,12 @@
       <div class="tbl-wrap"><table><thead><tr><th></th><th>Product</th><th>Price (₦)</th><th>Stock</th><th></th></tr></thead><tbody id="products"></tbody></table></div>
     </section>
 
+    <section id="tab-signups" hidden>
+      <p class="muted" style="margin-bottom:12px">People who joined on the welcome page. Each confirmed email gets one GLOW code for their first order.</p>
+      <div class="bar"><input id="signSearch" type="search" placeholder="Search name, email or code" style="flex:1;min-width:200px"><button class="btn small line" id="signReload">Refresh</button></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Joined</th><th>Name</th><th>Email</th><th>Welcome code</th></tr></thead><tbody id="signups"></tbody></table></div>
+    </section>
+
     <section id="tab-closed" hidden>
       <p class="muted" style="margin-bottom:12px">Days you add here can't be booked (holidays, training days, travel). Sundays are already closed.</p>
       <form class="bar" id="closedForm"><input type="date" name="day" required><input name="note" placeholder="Note (optional), e.g. Christmas" style="flex:1;min-width:180px"><button class="btn" type="submit">Close this day</button></form>
@@ -144,8 +151,9 @@
       <form class="card" id="setForm" style="width:min(520px,100%)">
         <div class="two">
           <label class="f">Consultation price (₦)<input name="fee" type="number" min="0" step="500"></label>
-          <label class="f">Code takes off (₦)<input name="code_value" type="number" min="0" step="500"></label>
+          <label class="f">Consultation code takes off (₦)<input name="code_value" type="number" min="0" step="500"></label>
         </div>
+        <label class="f">Welcome code takes off (₦)<input name="welcome_value" type="number" min="0" step="500"></label>
         <div class="two">
           <label class="f">First slot starts<select name="first_hour"></select></label>
           <label class="f">Last slot starts<select name="last_hour"></select></label>
@@ -153,6 +161,11 @@
         <label class="f">Open days</label>
         <div class="checks" id="setDays"></div>
         <label class="f">How far ahead people can book (days)<input name="days_ahead" type="number" min="1" max="90"></label>
+        <h3 style="margin:18px 0 6px;font-size:1.2rem">Flutterwave payments</h3>
+        <label class="f">Flutterwave public key<input name="flw_public_key" placeholder="FLWPUBK-…" autocomplete="off" spellcheck="false"></label>
+        <p class="muted" style="font-size:.8rem;margin:-4px 0 10px">Only the <b>public</b> key goes here. The secret key goes in Supabase → Edge Functions → Secrets as FLW_SECRET_KEY, never on this page.</p>
+        <div class="checks" style="margin-bottom:6px"><label><input type="checkbox" name="pay_live"> Take real payments</label></div>
+        <p class="muted" style="font-size:.8rem;margin:0 0 14px">Off: demo mode, bookings and orders count as paid without charging anyone. On: customers pay with Flutterwave, and only payments Flutterwave confirms count.</p>
         <button class="btn" type="submit">Save</button>
         <p class="err" id="setErr"></p>
       </form>
@@ -200,6 +213,7 @@ const sb = window.supabase.createClient(SUPA.url, SUPA.key, {auth: {storageKey: 
 const CATS = ["Cleansers","Toners","Serums","Moisturisers","Sunscreen","Treatments","Body care","Lips","Sets"];
 const CONCERNS = ["Acne","Dark spots","Dryness","Oily skin","Sensitive","Anti-ageing"];
 const MODES = {studio: "Studio", video: "Video call", chat: "WhatsApp chat"};
+const PLACES = {island: "Lagos Island", ikeja: "Ikeja"};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => "₦" + Number(n || 0).toLocaleString("en-NG");
@@ -214,7 +228,7 @@ async function enter(){
   const {data: ok} = await sb.rpc("mma_is_admin");
   if (!ok){ await sb.auth.signOut(); $("#signinErr").textContent = "This account isn't an Mma admin."; return; }
   $("#signin").hidden = true; $("#app").hidden = false;
-  loadBookings(); loadOrders(); loadProducts(); loadClosed(); loadSettings();
+  loadBookings(); loadOrders(); loadProducts(); loadSignups(); loadClosed(); loadSettings();
 }
 $("#signinForm").addEventListener("submit", async e => {
   e.preventDefault(); const f = e.target; $("#signinErr").textContent = "";
@@ -244,7 +258,7 @@ function renderBookings(){
   const week = new Date(Date.now() + 3600e3 + 7 * 864e5).toISOString().slice(0, 10);
   $("#bookStats").innerHTML = [
     [upcoming.filter(b => b.day === t).length, "Today"], [upcoming.filter(b => b.day <= week).length, "Next 7 days"],
-    [BOOKINGS.filter(b => !b.paid && b.status !== "cancelled").length, "Awaiting transfer"],
+    [BOOKINGS.filter(b => !b.paid && b.status !== "cancelled").length, "Awaiting payment"],
     [money(live.filter(b => b.paid).reduce((a, b) => a + b.fee, 0)), "Consultation income"],
   ].map(([n, l]) => `<div class="stat"><b>${n}</b><small>${l}</small></div>`).join("");
   $("#cntBook").textContent = upcoming.length; $("#cntBook").hidden = !upcoming.length;
@@ -255,10 +269,10 @@ function renderBookings(){
   $("#bookings").innerHTML = list.map(b => {
     const head = b.day !== lastDay ? `<h3 class="day-h">${dayLong(b.day)}</h3>` : ""; lastDay = b.day;
     return head + `<div class="row">
-      <div class="when"><b>${hr(b.hour)} – ${hr(b.hour + 1)}</b><small>${MODES[b.mode]}</small></div>
+      <div class="when"><b>${hr(b.hour)} – ${hr(b.hour + 1)}</b><small>${MODES[b.mode]}${b.place ? " · " + (PLACES[b.place] || esc(b.place)) : ""}</small></div>
       <div class="who"><b>${esc(b.name)}</b> · <a href="${wa(b.phone, `Hi ${b.name.split(" ")[0]}, this is Mma Skin Studio about your consultation on ${dayLong(b.day)} at ${hr(b.hour)}.`)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(b.phone)}</a>${b.email ? " · " + esc(b.email) : ""}
         <p>${b.concerns ? esc(b.concerns) : "<i>No notes</i>"}</p>
-        <div style="margin-top:6px">${b.paid ? `<span class="pill ok">Paid ${money(b.fee)}</span>` : `<span class="pill warn">Awaiting transfer · ${money(b.fee)}</span>`}
+        <div style="margin-top:6px">${b.paid ? `<span class="pill ok">Paid ${money(b.fee)}</span>` : `<span class="pill warn">Awaiting payment · ${money(b.fee)}</span>`}
           <span class="pill">${esc(b.code)}</span>${b.code_used_at ? `<span class="pill off">Code used · ${esc(b.code_order || "")}</span>` : ""}
           ${b.status !== "booked" ? `<span class="pill ${b.status === "done" ? "ok" : "off"}">${b.status}</span>` : ""}</div></div>
       <div class="acts">
@@ -301,9 +315,16 @@ function renderOrders(){
     <div class="who"><b>${esc(o.name)}</b> · <a href="${wa(o.phone, `Hi ${o.name.split(" ")[0]}, this is Mma Skin Studio about your order ${o.no}.`)}" target="_blank" rel="noopener" style="text-decoration:underline">${esc(o.phone)}</a>
       <p>${o.items.map(i => `${i.qty} × ${esc(i.name)}${i.option ? ` (${esc(i.option)})` : ""}`).join(", ")}</p>
       <p>${esc(o.ship === "pick" ? "Pickup at the studio" : [o.address, o.city, o.state].filter(Boolean).join(", "))} · ${o.ship === "exp" ? "Express" : o.ship === "pick" ? "Pickup" : "Standard"}</p>
-      <div style="margin-top:6px"><span class="pill ok">${money(o.total)}</span>${o.disc ? `<span class="pill">Code ${esc(o.code)} · −${money(o.disc)}</span>` : ""}<span class="pill ${o.pay === "transfer" ? "warn" : ""}">${o.pay === "transfer" ? "Bank transfer" : "Card (demo)"}</span></div></div>
+      <div style="margin-top:6px"><span class="pill ok">${money(o.total)}</span>${o.disc ? `<span class="pill">Code ${esc(o.code)} · −${money(o.disc)}</span>` : ""}${payPill(o)}</div></div>
     <div class="acts"><select data-ord="${esc(o.no)}" aria-label="Status">${["new","paid","packed","shipped","delivered","cancelled"].map(s => `<option ${s === o.status ? "selected" : ""} value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("")}</select></div>
   </div>`).join("");
+}
+function payPill(o){
+  if (o.pay === "flutterwave"){
+    if (o.status === "cancelled" && o.paid_at) return `<span class="pill warn">Paid after it was cancelled: refund or send it</span>`;
+    return o.paid_at ? `<span class="pill ok">Paid online</span>` : o.status === "cancelled" ? "" : `<span class="pill warn">Awaiting payment</span>`;
+  }
+  return `<span class="pill ${o.pay === "transfer" ? "warn" : ""}">${o.pay === "transfer" ? "Bank transfer" : "Card (demo)"}</span>`;
 }
 $("#ordView").addEventListener("change", renderOrders);
 $("#ordReload").addEventListener("click", loadOrders);
@@ -437,6 +458,26 @@ $("#closed").addEventListener("click", async e => {
   await sb.from("mma_closed_days").delete().eq("day", b.dataset.open); toast("Day opened"); loadClosed();
 });
 
+/* sign-ups */
+let SIGNUPS = [];
+async function loadSignups(){
+  const {data, error} = await sb.from("mma_signups").select("email,name,verified_at,code,code_used_at,code_order,created_at").order("created_at", {ascending: false});
+  if (error){ $("#signups").innerHTML = `<tr><td colspan="4" class="err">Couldn't load sign-ups.</td></tr>`; return; }
+  SIGNUPS = data; renderSignups();
+}
+function renderSignups(){
+  const q = $("#signSearch").value.trim().toLowerCase();
+  const done = SIGNUPS.filter(s => s.verified_at);
+  $("#cntSign").textContent = done.length; $("#cntSign").hidden = !done.length;
+  const list = SIGNUPS.filter(s => !q || [s.name, s.email, s.code].join(" ").toLowerCase().includes(q));
+  $("#signups").innerHTML = !list.length ? `<tr><td colspan="4" class="empty">No sign-ups yet.</td></tr>` : list.map(s => `<tr>
+    <td>${new Date(s.created_at).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"})}</td>
+    <td>${esc(s.name || "")}</td><td>${esc(s.email)}</td>
+    <td>${!s.verified_at ? `<span class="pill off">Email not confirmed yet</span>` : `<span class="pill">${esc(s.code)}</span>${s.code_used_at ? `<span class="pill off">Used · ${esc(s.code_order || "")}</span>` : `<span class="pill ok">Not used yet</span>`}`}</td></tr>`).join("");
+}
+$("#signSearch").addEventListener("input", renderSignups);
+$("#signReload").addEventListener("click", loadSignups);
+
 /* settings */
 const sf = $("#setForm");
 for (let h = 6; h <= 21; h++){ sf.first_hour.insertAdjacentHTML("beforeend", `<option value="${h}">${hr(h)}</option>`); sf.last_hour.insertAdjacentHTML("beforeend", `<option value="${h}">${hr(h)}</option>`); }
@@ -444,15 +485,19 @@ $("#setDays").innerHTML = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d, i)
 async function loadSettings(){
   const {data} = await sb.from("mma_settings").select("*").eq("id", 1).single();
   if (!data) return;
-  ["fee","code_value","first_hour","last_hour","days_ahead"].forEach(k => sf[k].value = data[k]);
+  ["fee","code_value","welcome_value","first_hour","last_hour","days_ahead"].forEach(k => sf[k].value = data[k]);
+  sf.flw_public_key.value = data.flw_public_key || ""; sf.pay_live.checked = !!data.pay_live;
   $("#setDays").querySelectorAll("input").forEach(c => c.checked = data.open_days.includes(+c.value));
 }
 sf.addEventListener("submit", async e => {
   e.preventDefault(); $("#setErr").textContent = "";
   const row = {fee: +sf.fee.value, code_value: +sf.code_value.value, first_hour: +sf.first_hour.value, last_hour: +sf.last_hour.value, days_ahead: +sf.days_ahead.value,
+    welcome_value: +sf.welcome_value.value, flw_public_key: sf.flw_public_key.value.trim() || null, pay_live: sf.pay_live.checked,
     open_days: [...$("#setDays").querySelectorAll("input:checked")].map(c => +c.value)};
   if (row.last_hour < row.first_hour) return $("#setErr").textContent = "The last slot can't start before the first one.";
   if (!row.open_days.length) return $("#setErr").textContent = "Pick at least one open day.";
+  if (row.flw_public_key && !/^FLWPUBK(_TEST)?-/.test(row.flw_public_key)) return $("#setErr").textContent = "That doesn't look like a Flutterwave public key (it starts with FLWPUBK-). Never paste the secret key here.";
+  if (row.pay_live && !row.flw_public_key) return $("#setErr").textContent = "Add your Flutterwave public key before turning on real payments.";
   const {error} = await sb.from("mma_settings").update(row).eq("id", 1);
   if (error) return $("#setErr").textContent = "Couldn't save.";
   toast("Saved. The website uses the new prices and hours straight away.");

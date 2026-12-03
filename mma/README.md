@@ -2,26 +2,51 @@
 
 A skincare website with paid skin consultations and a shop. Separate from Strut and Blush.
 
-- **Consultations:** ₦30,000 for 1 hour, Monday–Saturday, 9am–5pm. Customers choose the studio, a video call or a WhatsApp chat. Once a time is booked it disappears for everyone, and the database refuses a second booking for the same hour.
-- **₦10,000 code:** every booking gets its own code (e.g. `MMA-7KQ2-XH4D`). At checkout it takes ₦10,000 off the products. It works once, only for a paid booking, and can't be guessed. Customers without a code pay the normal price.
-- **Shop:** filter by category and skin concern, bag, checkout with delivery fees by state.
+- **Welcome pages:** on a first visit, people see a welcome page, a short page about skincare, then a sign-up. They enter their name and email, get a 6-digit code by email, type it in, and receive a **GLOW-XXXX-XXXX** code for ₦5,000 off their first order plus a welcome email. "Skip to the shop" is on every step, and the **Join** button reopens it.
+- **Consultations:** ₦30,000 for 1 hour, Monday–Saturday, 9am–5pm. Customers choose a studio (**Lagos Island** in Lekki Phase 1 or **Ikeja** in Ikeja GRA), a video call or a WhatsApp chat. Once a time is booked it disappears for everyone, and the database refuses a second booking for the same hour.
+- **₦10,000 code:** every booking gets its own code (e.g. `MMA-7KQ2-XH4D`) for ₦10,000 off products. Codes work once and can't be guessed. One code (GLOW or MMA) per order.
+- **Payments:** Flutterwave (card, bank transfer, USSD). In demo mode nothing is charged.
+- **Shop:** filter by category, skin concern or search; options (scents, shades); bag; checkout with delivery fees by state, or pick up at either studio.
 - **Gallery:** the 3D walk-through of products ("New arrivals").
-- **Admin page** (`admin.html`): bookings (mark transfers as paid, done, no-show, cancel), orders (status), products (add, edit with photos, price, stock, remove), closed days, and the consultation price, code value, hours and open days.
+- **Admin page** (`admin.html`): bookings (with studio), orders, sign-ups, products, closed days, prices, hours and the Flutterwave settings.
 
-Payments are a demo (no money is charged), like Blush. Bank transfer bookings hold the time, and their code starts working when you press **Mark paid** in the admin page.
+## How it's built
 
-Plain HTML, no build step.
+The website is a React app in `app/` (Vite, TypeScript, Tailwind CSS, Motion, Radix, input-otp, shadcn/ui-style components). It builds into this folder: `index.html` and `assets/`. `admin.html` is plain HTML and needs no build.
+
+    cd mma/app
+    npm install
+    npm run build     # writes ../index.html and ../assets/
+
+Commit the built `index.html` and `assets/` so the site can be hosted as static files.
 
 ## Editing
 
-At the top of the `<script>` in `index.html`:
+In `app/src/lib/config.ts`:
 
-- `STUDIO`: name, WhatsApp number, Instagram, studio address, the esthetician's name, photo and bio, bank details for transfers
-- `DELIVERY`: delivery zones, fees and states (the fees are also in `mma_place_order` in `supabase/schema.sql`, which is what actually charges them)
+- `STUDIO`: name, WhatsApp number, Instagram link (empty = the icon shows with no link), hours, the esthetician's name, photo and bio
+- `PLACES`: the two studios. Put the exact street addresses here when they're final
+- `DELIVERY`: delivery zones, fees and states (the fees are also in `mma_place_order`, which is what actually charges them)
 
-Prices, stock, products, closed days, the consultation price, code value and hours are changed in the admin page, not in the code.
+Prices, stock, products, closed days, the consultation price, both code values, hours and payments are changed in the admin page, not in the code.
 
-Products without a photo show a simple drawing until you add one. Photos go in through the admin page (they're resized and stored in Supabase). Use a plain light background and a portrait shape (about 4:5).
+## Turning on real payments (Flutterwave)
+
+1. Create a Flutterwave business account and get your API keys (Settings → API keys).
+2. Supabase → Edge Functions → Secrets: add `FLW_SECRET_KEY` with your **secret** key.
+3. Admin page → Prices, hours & payments: paste your **public** key (`FLWPUBK-…`) and tick **Take real payments**.
+
+When it's on, a booking or order only counts as paid when the `mma-pay` function has checked with Flutterwave that the payment really succeeded for the full amount in naira. An unpaid booking holds its time for 30 minutes; an unpaid order holds its stock for 2 hours, then is cancelled automatically.
+
+## Sending the emails (Brevo)
+
+The sign-up code and welcome email are sent by the `mma-signup` function through Brevo (free for 300 emails a day).
+
+1. Create a Brevo account, add and verify the sender email (e.g. hello@yourdomain).
+2. Create an API key (SMTP & API → API keys).
+3. Supabase → Edge Functions → Secrets: add `BREVO_API_KEY` and `BREVO_SENDER` (the verified sender email). Optional: `MMA_SITE_URL` (adds a "Visit the shop" button to the welcome email).
+
+Until `BREVO_API_KEY` is set, the sign-up page shows the code on screen instead of emailing it, so the flow can be tried.
 
 ## Database (Supabase project "Bloom")
 
@@ -33,12 +58,15 @@ Mma shares the Supabase project with the Bloom app but uses only its own tables,
 | `mma_orders` | Every order: customer, address, items, code, totals | Admins only |
 | `mma_products` | Products, prices, stock, photos | Everyone reads, admins edit |
 | `mma_closed_days` | Days that can't be booked | Everyone reads, admins edit |
-| `mma_settings` | Consultation price, code value, hours, open days | Everyone reads, admins edit |
+| `mma_settings` | Consultation price, code values, hours, open days, Flutterwave public key, demo/live | Everyone reads, admins edit |
+| `mma_signups` | Welcome sign-ups: email, name, GLOW code and whether it's used (the 6-digit code is stored only as a hash) | Admins only |
 | `mma_admins` | Accounts allowed into `admin.html` | Nobody from the website |
 
 The website books and orders through database functions (`mma_book`, `mma_place_order`, `mma_check_code`, `mma_taken_slots`). They check the time, the price, the stock, the delivery fee and the code on the server, so none of it can be changed from the browser. The public only ever sees which hours are taken, never who booked them.
 
 - `supabase/schema.sql`: tables, rules and functions. Safe to run again.
+- `supabase/02-welcome-payments.sql`: run after schema.sql. Sign-ups, studio choice, Flutterwave. Safe to run again.
+- `supabase/functions/mma-signup`, `supabase/functions/mma-pay`: the two edge functions (sign-up emails, payment check). They use the service key, which only exists inside Supabase.
 - `supabase/seed-products.sql`: the shop's 88 products (prices are starting estimates; change them in admin). Re-running it never overwrites products you've edited.
 - `img/p/`: product photos, cropped to 4:5. `img/p/lifestyle-foam.jpg` is the home page photo.
 - **Options:** a product can have scents or shades (e.g. Tree Hut scrub flavours). Add them in admin as a comma list; customers must pick one, and the order shows which. Options share the product's stock count.

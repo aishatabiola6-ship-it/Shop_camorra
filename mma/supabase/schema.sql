@@ -111,42 +111,7 @@ returns table(day date, hour int) language sql stable security definer set searc
   where b.status <> 'cancelled' and b.day between d1 and least(d2, d1 + 90);
 $$;
 
--- ===== Book a consultation =====
-create or replace function public.mma_book(p_day date, p_hour int, p_mode text, p_name text, p_email text, p_phone text, p_concerns text, p_pay text)
-returns json language plpgsql security definer set search_path = public as $$
-declare
-  s public.mma_settings;
-  now_lagos timestamp := (now() at time zone 'Africa/Lagos');
-  alphabet text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  c text; i int; b public.mma_bookings;
-begin
-  select * into s from public.mma_settings where id = 1;
-  if p_hour is null or p_hour < s.first_hour or p_hour > s.last_hour then raise exception 'bad_time'; end if;
-  if not (extract(dow from p_day)::int = any (s.open_days)) then raise exception 'closed_day'; end if;
-  if exists (select 1 from public.mma_closed_days where day = p_day) then raise exception 'closed_day'; end if;
-  if (p_day + make_interval(hours => p_hour)) < now_lagos + interval '1 hour' then raise exception 'too_late'; end if;
-  if p_day > now_lagos::date + s.days_ahead then raise exception 'too_far'; end if;
-  if p_mode not in ('studio','video','chat') or p_pay not in ('card','transfer') then raise exception 'bad_input'; end if;
-  if length(trim(coalesce(p_name,''))) < 2 or length(regexp_replace(coalesce(p_phone,''), '\D', '', 'g')) < 10 then raise exception 'bad_details'; end if;
-  loop                                      -- MMA-XXXX-XXXX: about 1 trillion combinations, so codes can't be guessed
-    c := 'MMA-';
-    for i in 1..8 loop
-      c := c || substr(alphabet, 1 + floor(random() * length(alphabet))::int, 1);
-      if i = 4 then c := c || '-'; end if;
-    end loop;
-    exit when not exists (select 1 from public.mma_bookings where code = c);
-  end loop;
-  begin
-    insert into public.mma_bookings (day, hour, mode, name, email, phone, concerns, fee, pay, paid, code)
-    values (p_day, p_hour, p_mode, trim(p_name), nullif(trim(coalesce(p_email,'')),''), trim(p_phone), left(p_concerns, 1000), s.fee, p_pay,
-            p_pay = 'card',               -- demo card payment counts as paid; transfers are confirmed in the admin page
-            c)
-    returning * into b;
-  exception when unique_violation then
-    raise exception 'slot_taken';
-  end;
-  return json_build_object('code', b.code, 'day', b.day, 'hour', b.hour, 'mode', b.mode, 'fee', b.fee, 'paid', b.paid, 'code_value', s.code_value);
-end $$;
+-- (Booking a consultation: mma_book() lives in 02-welcome-payments.sql)
 
 -- ===== Check a code at checkout (does not use it up) =====
 create or replace function public.mma_check_code(p_code text)
@@ -228,11 +193,9 @@ drop trigger if exists mma_orders_cancel on public.mma_orders;
 create trigger mma_orders_cancel after update of status on public.mma_orders for each row execute function public.mma_on_order_cancel();
 
 -- ===== Who may call what =====
-revoke all on function public.mma_book(date,int,text,text,text,text,text,text) from public;
 revoke all on function public.mma_place_order(jsonb) from public;
 revoke all on function public.mma_check_code(text) from public;
 revoke all on function public.mma_taken_slots(date,date) from public;
-grant execute on function public.mma_book(date,int,text,text,text,text,text,text) to anon, authenticated;
 grant execute on function public.mma_place_order(jsonb) to anon, authenticated;
 grant execute on function public.mma_check_code(text) to anon, authenticated;
 grant execute on function public.mma_taken_slots(date,date) to anon, authenticated;
