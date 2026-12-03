@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mane &amp; Muse | Salon and Spa, Ikeja</title>
+<meta name="description" content="Book hair care, wigs, nails, massage and waxing online. Pick your service, choose a time and pay a small deposit to secure your slot.">
+<meta name="theme-color" content="#16231e">
+<meta property="og:title" content="Mane & Muse Salon and Spa">
+<meta property="og:description" content="Book your appointment online in under a minute.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2316231e%22/%3E%3Cpath d=%22M10 22c0-7 3-12 6-12s6 5 6 12%22 stroke=%22%23c9a46a%22 stroke-width=%222.4%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f3ef; --paper:#ffffff; --ink:#16231e; --muted:#5f6b66; --line:#dfe2dc;
+    --deep:#16231e; --deep-2:#22332c; --gold:#b98d4f; --gold-soft:#f1e7d6;
+    --ok:#2f7a4f; --ok-soft:#e2f1e7; --bad:#b03a3a; --bad-soft:#f8e3e1;
+    --serif:"Fraunces",Georgia,serif;
+    --sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer;background:none;border:0}
+  a{color:inherit}
+  .wrap{width:min(1080px,100% - 32px);margin-inline:auto}
+  h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.1;text-wrap:balance}
+  .eyebrow{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .muted{color:var(--muted)}
+  .btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.5em;padding:.85em 1.5em;border-radius:999px;font-weight:700;font-size:.92rem;transition:background .2s,opacity .2s}
+  .btn-gold{background:var(--gold);color:#fff}
+  .btn-gold:hover{background:#a67b3f}
+  .btn-dark{background:var(--deep);color:#fff}
+  .btn-dark:hover{background:var(--deep-2)}
+  .btn-line{border:1.5px solid var(--line);background:var(--paper)}
+  .btn-line:hover{border-color:var(--ink)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+  /* demo strip + header */
+  .demo{background:var(--gold-soft);color:#6b4d1f;font-size:.82rem;text-align:center;padding:7px 16px}
+  header.top{background:var(--deep);color:#fff;position:sticky;top:0;z-index:20}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+  .brand{font-family:var(--serif);font-size:1.35rem;text-decoration:none;display:flex;align-items:center;gap:10px}
+  .brand svg{flex:none}
+  nav.links{display:flex;gap:4px;flex-wrap:wrap}
+  nav.links a{text-decoration:none;font-size:.88rem;padding:7px 12px;border-radius:999px;color:#d9e0dc}
+  nav.links a:hover,nav.links a[aria-current="page"]{background:var(--deep-2);color:#fff}
+
+  /* hero */
+  .hero{background:var(--deep);color:#fff;padding:48px 0 56px}
+  .hero .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:end}
+  .hero h1{font-size:clamp(2.2rem,6vw,3.8rem);letter-spacing:-.02em}
+  .hero p.lede{color:#c7d1cc;font-size:1.08rem;margin:16px 0 26px;max-width:46ch}
+  .hero .facts{display:grid;gap:14px;font-size:.92rem;color:#c7d1cc;border-left:1px solid #34463e;padding-left:24px}
+  .hero .facts strong{display:block;color:#fff;font-weight:600}
+  @media (max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero .facts{border-left:0;padding-left:0;border-top:1px solid #34463e;padding-top:20px}}
+
+  main section.block{padding:44px 0 8px}
+  .step-head{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}
+  .step-head .n{font-family:var(--serif);font-size:1rem;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--deep);color:#fff;flex:none}
+  .step-head h2{font-size:1.65rem}
+  .step-head p{font-size:.9rem}
+  .locked{opacity:.4;pointer-events:none}
+
+  /* services */
+  .cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .cats button{padding:8px 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-size:.88rem;font-weight:600}
+  .cats button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+  .svc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+  .svc{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:border-color .2s}
+  .svc:hover{border-color:#b9c1bb}
+  .svc[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;background:#fffdf8}
+  .svc .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .svc h3{font-family:var(--sans);font-size:1rem;font-weight:700}
+  .svc .price{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .svc p{font-size:.87rem;color:var(--muted)}
+  .svc .meta{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);margin-top:4px}
+  .svc .tick{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.75rem;color:transparent}
+  .svc[aria-pressed="true"] .tick{background:var(--gold);border-color:var(--gold);color:#fff}
+
+  /* staff */
+  .staff{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+  .person{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:14px;display:flex;gap:12px;align-items:center;text-align:left}
+  .person[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+  .person[disabled]{opacity:.4;cursor:not-allowed}
+  .avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:1.05rem;color:#fff;flex:none}
+  .person strong{display:block;font-size:.95rem}
+  .person span{font-size:.8rem;color:var(--muted)}
+
+  /* dates + times */
+  .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+  .day{flex:none;scroll-snap-align:start;width:68px;padding:10px 0;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);display:flex;flex-direction:column;align-items:center;gap:2px}
+  .day small{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .day b{font-family:var(--serif);font-size:1.35rem;font-weight:500}
+  .day[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+  .day[aria-pressed="true"] small{color:#c7d1cc}
+  .day[disabled]{opacity:.35;cursor:not-allowed}
+  .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:16px}
+  .time{padding:10px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-weight:600;font-size:.9rem;font-variant-numeric:tabular-nums}
+  .time[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#fff}
+  .empty{padding:18px;border:1.5px dashed var(--line);border-radius:var(--r);color:var(--muted);font-size:.92rem;margin-top:16px}
+  .warn{padding:12px 14px;border-radius:10px;background:var(--bad-soft);color:var(--bad);font-size:.9rem;margin-top:12px}
+
+  /* details */
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:720px}
+  .form label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;font-weight:600}
+  .form label.full{grid-column:1/-1}
+  .form input,.form textarea{padding:11px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-weight:400;font-size:.95rem}
+  .form input:focus,.form textarea:focus{outline:none;border-color:var(--gold)}
+  .form .err{color:var(--bad);font-size:.78rem;font-weight:500;min-height:1em}
+  @media (max-width:600px){.form{grid-template-columns:1fr}}
+
+  /* summary */
+  .summary{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:22px;max-width:720px;display:grid;gap:14px}
+  .line{display:flex;justify-content:space-between;gap:12px;font-size:.93rem;font-variant-numeric:tabular-nums}
+  .line.total{font-weight:700;font-size:1.05rem;border-top:1px solid var(--line);padding-top:12px}
+  .line.dep{color:var(--gold);font-weight:700}
+  .policy{font-size:.82rem;color:var(--muted);background:var(--bg);padding:12px;border-radius:10px}
+
+  /* sticky bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;background:var(--deep);color:#fff;z-index:30;padding:12px 0 calc(12px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s}
+  .bar.show{transform:none}
+  .bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .bar .info{font-size:.88rem;color:#c7d1cc;min-width:0}
+  .bar .info b{color:#fff;font-size:1rem;display:block}
+
+  /* my bookings + owner */
+  .bk-list{display:grid;gap:12px;max-width:760px}
+  .bk{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px}
+  .bk .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:4px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok)}
+  .pill.cancelled,.pill.noshow{background:var(--bad-soft);color:var(--bad)}
+  .pill.arrived{background:var(--gold-soft);color:#7a5622}
+  .bk .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .bk .acts .btn{padding:.55em 1.1em;font-size:.82rem}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+  .stat{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:16px}
+  .stat b{display:block;font-family:var(--serif);font-size:1.7rem;font-weight:500;font-variant-numeric:tabular-nums}
+  .stat span{font-size:.82rem;color:var(--muted)}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .col h3{font-family:var(--sans);font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .col h3 .avatar{width:28px;height:28px;font-size:.8rem}
+  .appt{background:var(--paper);border:1.5px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:.86rem}
+  .appt.online{border-left-color:var(--ok)}
+  .appt b{font-variant-numeric:tabular-nums}
+  .appt .acts{display:flex;gap:6px;margin-top:8px}
+  .appt .acts button{font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+  .legend{display:flex;gap:16px;font-size:.8rem;color:var(--muted);margin-bottom:14px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(10,18,15,.55);display:grid;place-items:center;z-index:50;padding:16px}
+  .sheet{background:var(--paper);border-radius:18px;max-width:460px;width:100%;max-height:92vh;overflow:auto;padding:26px;display:grid;gap:16px}
+  .sheet h2{font-size:1.5rem}
+  .paytabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .paytabs button{padding:10px;border-radius:10px;border:1.5px solid var(--line);font-weight:600;font-size:.88rem}
+  .paytabs button[aria-pressed="true"]{border-color:var(--gold);background:#fffdf8}
+  .bank{background:var(--bg);border-radius:10px;padding:14px;font-size:.9rem;display:grid;gap:4px}
+  .code{font-family:var(--serif);font-size:2rem;letter-spacing:.08em;text-align:center;padding:10px;border-radius:12px;background:var(--gold-soft);color:#6b4d1f}
+  .spinner{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:.88rem;z-index:60}
+
+  footer{margin-top:70px;background:var(--deep);color:#c7d1cc;padding:36px 0 120px;font-size:.9rem}
+  footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}
+  footer h3{color:#fff;font-size:1.1rem;margin-bottom:8px}
+  footer table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+  footer td{padding:2px 14px 2px 0}
+  [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="demo">Demo booking site. No money is charged and no real appointment is made.</div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#book" id="brand"></a>
+    <nav class="links">
+      <a href="#book" data-view="book">Book</a>
+      <a href="#mine" data-view="mine">My bookings</a>
+      <a href="#owner" data-view="owner">Owner view</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ BOOK ============ -->
+<div id="view-book">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow" id="heroArea"></p>
+        <h1 id="heroName"></h1>
+        <p class="lede" id="heroTag"></p>
+        <a class="btn btn-gold" href="#services">Book an appointment</a>
+      </div>
+      <div class="facts" id="heroFacts"></div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="block" id="services">
+      <div class="step-head"><span class="n">1</span><div><h2>Choose your service</h2><p class="muted">You can pick more than one.</p></div></div>
+      <div class="cats" id="cats" role="group" aria-label="Service type"></div>
+      <div class="svc-list" id="svcList"></div>
+    </section>
+
+    <section class="block" id="stepStaff">
+      <div class="step-head"><span class="n">2</span><div><h2>Who would you like?</h2><p class="muted">Or let us pick whoever is free.</p></div></div>
+      <div class="staff" id="staffList"></div>
+      <div id="staffWarn"></div>
+    </section>
+
+    <section class="block" id="stepTime">
+      <div class="step-head"><span class="n">3</span><div><h2>Pick a date and time</h2><p class="muted" id="durNote"></p></div></div>
+      <div class="days" id="days"></div>
+      <div id="times"></div>
+    </section>
+
+    <section class="block" id="stepDetails">
+      <div class="step-head"><span class="n">4</span><div><h2>Your details</h2><p class="muted">We send your confirmation and a reminder the day before.</p></div></div>
+      <form class="form" id="details" novalidate onsubmit="return false">
+        <label>Full name<input id="fName" autocomplete="name" placeholder="e.g. Funke Adeyemi"><span class="err" id="eName"></span></label>
+        <label>Phone (WhatsApp)<input id="fPhone" type="tel" autocomplete="tel" placeholder="0803 123 4567"><span class="err" id="ePhone"></span></label>
+        <label class="full">Email (optional)<input id="fEmail" type="email" autocomplete="email" placeholder="you@example.com"><span class="err" id="eEmail"></span></label>
+        <label class="full">Anything we should know? (optional)<textarea id="fNote" rows="2" placeholder="e.g. sensitive scalp, bringing my own hair"></textarea></label>
+      </form>
+    </section>
+
+    <section class="block" id="stepPay">
+      <div class="step-head"><span class="n">5</span><div><h2>Confirm and pay deposit</h2><p class="muted">Pay the rest at the salon.</p></div></div>
+      <div class="summary" id="summary"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ MY BOOKINGS ============ -->
+<main class="wrap" id="view-mine" hidden>
+  <section class="block">
+    <p class="eyebrow">Saved on this phone</p>
+    <h2 style="font-size:2rem;margin:6px 0 18px">My bookings</h2>
+    <div class="bk-list" id="mineList"></div>
+  </section>
+</main>
+
+<!-- ============ OWNER ============ -->
+<main class="wrap" id="view-owner" hidden>
+  <section class="block">
+    <p class="eyebrow">For the salon owner</p>
+    <h2 style="font-size:2rem;margin:6px 0 6px">The day at a glance</h2>
+    <p class="muted" style="margin-bottom:18px">Every booking lands here with the deposit already paid. In a real setup this page is behind a password. Bookings with a gold edge are samples, so the demo looks busy.</p>
+    <div class="days" id="ownerDays" style="margin-bottom:18px"></div>
+    <div class="stats" id="ownerStats"></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>Booked online from this phone</span><span><i style="background:var(--gold)"></i>Sample booking</span></div>
+    <div class="cols" id="ownerCols"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" id="foot"></div>
+</footer>
+
+<div class="bar" id="bar"><div class="wrap"><div class="info" id="barInfo"></div><button class="btn btn-gold" id="barBtn">Continue</button></div></div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ================= EDIT THESE FOR EACH SALON ================= */
+const SALON = {
+  name: "Mane & Muse",
+  fullName: "Mane & Muse Salon and Spa",
+  tagline: "Healthy hair, soft hands and a calm mind. Book in under a minute and skip the DMs.",
+  area: "Allen, Ikeja · Lagos",
+  address: "12 Sample Street, off Allen Avenue, Ikeja, Lagos",
+  whatsapp: "2348000000000",          // international format, no +
+  phoneShown: "0800 000 0000",
+  depositPercent: 30,
+  // 0 = Sunday ... 6 = Saturday. [open, close] in 24h hours, or null if closed
+  hours: {0:[12,18], 1:[9,19], 2:[9,19], 3:[9,19], 4:[9,19], 5:[9,20], 6:[8,20]},
+  policy: "Your deposit secures your slot. You can cancel or move your appointment free of charge up to 24 hours before. If you are more than 20 minutes late we may need to move you to the next free slot.",
+  bank: {name:"Sample Bank", account:"0123456789", holder:"Mane & Muse Ltd"}
+};
+
+const CATEGORIES = [
+  {id:"hair",    name:"Hair care"},
+  {id:"wigs",    name:"Wigs"},
+  {id:"nails",   name:"Nails"},
+  {id:"massage", name:"Massage"},
+  {id:"wax",     name:"Waxing"}
+];
+
+const SERVICES = [
+  {id:"wash",     cat:"hair", name:"Wash and blow-dry",          price:8000,  min:60,  desc:"Gentle shampoo, conditioner and a smooth blow-dry."},
+  {id:"steam",    cat:"hair", name:"Deep conditioning and steam", price:12000, min:60,  desc:"Moisture treatment under steam for dry or breaking hair."},
+  {id:"scalp",    cat:"hair", name:"Scalp treatment",            price:15000, min:45,  desc:"Exfoliating scalp cleanse and massage for itch, flakes or thinning edges."},
+  {id:"silk",     cat:"hair", name:"Silk press",                 price:20000, min:90,  desc:"Wash, treatment and a sleek press with heat protection."},
+  {id:"retouch",  cat:"hair", name:"Relaxer retouch",            price:15000, min:90,  desc:"New growth only, with a protein treatment."},
+  {id:"knotless", cat:"hair", name:"Knotless braids (medium)",   price:35000, min:300, desc:"Mid-back length. Hair extensions included."},
+  {id:"install",  cat:"wigs", name:"Wig install",                price:15000, min:90,  desc:"Frontal or closure install, bleach knots and style."},
+  {id:"revamp",   cat:"wigs", name:"Wig revamp",                 price:12000, min:120, desc:"Wash, treat and restyle your unit so it looks new."},
+  {id:"custom",   cat:"wigs", name:"Custom wig making",          price:45000, min:60,  desc:"Measurement and consultation. Price is for making; hair is extra."},
+  {id:"gel",      cat:"nails", name:"Gel manicure",              price:10000, min:60,  desc:"Cuticle care, shape and long-lasting gel polish."},
+  {id:"acrylic",  cat:"nails", name:"Acrylic full set",          price:18000, min:90,  desc:"Any length and shape, plain colour. Nail art from ₦3,000."},
+  {id:"pedi",     cat:"nails", name:"Spa pedicure",              price:12000, min:60,  desc:"Soak, scrub, callus care, massage and polish."},
+  {id:"swedish",  cat:"massage", name:"Swedish massage (60 min)",price:25000, min:60,  desc:"Relaxing full-body massage with warm oil."},
+  {id:"deep",     cat:"massage", name:"Deep tissue massage (60 min)", price:30000, min:60, desc:"Firm pressure for tight shoulders, back and legs."},
+  {id:"underarm", cat:"wax", name:"Underarm wax",                price:5000,  min:15,  desc:"Quick and clean, with soothing after-care."},
+  {id:"legs",     cat:"wax", name:"Full leg wax",                price:15000, min:45,  desc:"Ankles to upper thigh."},
+  {id:"brazil",   cat:"wax", name:"Brazilian wax",               price:18000, min:45,  desc:"Done privately with hard wax for less pain."}
+];
+
+const STAFF = [
+  {id:"ada",  name:"Ada",  role:"Hair and wigs",     skills:["hair","wigs"],     color:"#7d5a3c"},
+  {id:"zara", name:"Zara", role:"Hair and nails",    skills:["hair","nails"],    color:"#3f6f63"},
+  {id:"kemi", name:"Kemi", role:"Nails and waxing",  skills:["nails","wax"],     color:"#8a4b5c"},
+  {id:"tobi", name:"Tobi", role:"Massage and waxing",skills:["massage","wax"],   color:"#4b5a8a"}
+];
+/* ============================================================= */
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const naira = n => "₦" + Math.round(n).toLocaleString("en-NG");
+const dkey = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const fromKey = k => { const [y,m,d] = k.split("-").map(Number); return new Date(y,m-1,d); };
+const clock = min => { const h=Math.floor(min/60), m=min%60; return (h%12||12)+(m?":"+pad(m):"")+(h>=12?"pm":"am"); };
+const dur = min => { const h=Math.floor(min/60), m=min%60; return (h?h+"h":"")+(h&&m?" ":"")+(m?m+"m":""); };
+const dayName = k => fromKey(k).toLocaleDateString("en-GB",{weekday:"long", day:"numeric", month:"long"});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const svc = id => SERVICES.find(s => s.id === id);
+const person = id => STAFF.find(s => s.id === id);
+const avatar = p => `<span class="avatar" style="background:${p.color}">${p.name[0]}</span>`;
+
+/* ---------- storage ---------- */
+const STORE = "manemuse_bookings";
+function loadBookings(){ try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch(e){ return []; } }
+function saveBookings(list){ try { localStorage.setItem(STORE, JSON.stringify(list)); } catch(e){} }
+let bookings = loadBookings();
+
+/* ---------- sample bookings so the calendar looks real ---------- */
+function hash(str){ let h=2166136261; for (const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
+function rng(seed){ return () => { seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const NAMES = ["Bisi","Chioma","Ngozi","Halima","Temi","Yetunde","Amaka","Fatima","Ifeoma","Kike","Lola","Nneka","Ronke","Sade","Uche","Zainab","Dami","Ese","Hauwa","Ireti"];
+const sampleCache = {};
+function samples(k, staffId){
+  const ck = k+staffId; if (sampleCache[ck]) return sampleCache[ck];
+  const hrs = SALON.hours[fromKey(k).getDay()]; const out = [];
+  if (hrs){
+    const r = rng(hash(ck)); const p = person(staffId);
+    const pool = SERVICES.filter(s => p.skills.includes(s.cat) && s.min <= 120);
+    const n = 2 + Math.floor(r()*3);
+    for (let i=0; i<n*3 && out.length<n; i++){
+      const s = pool[Math.floor(r()*pool.length)];
+      const slots = (hrs[1]-hrs[0])*2 - Math.ceil(s.min/30);
+      const start = hrs[0]*60 + Math.floor(r()*(slots+1))*30;
+      const end = start + s.min;
+      if (!out.some(b => start < b.end && b.start < end))
+        out.push({sample:true, start, end, staff:staffId, services:[s.id], total:s.price, name:NAMES[Math.floor(r()*NAMES.length)]});
+    }
+  }
+  out.sort((a,b)=>a.start-b.start);
+  return sampleCache[ck] = out;
+}
+function busy(k, staffId){
+  return samples(k, staffId).concat(bookings.filter(b => b.date===k && b.staff===staffId && b.status!=="cancelled"));
+}
+function isFree(k, staffId, start, end){ return !busy(k, staffId).some(b => start < b.end && b.start < end); }
+
+/* ---------- state ---------- */
+const state = { cat:"all", sel:[], staff:"any", date:null, time:null };
+const chosen = () => state.sel.map(svc);
+const totalMin = () => chosen().reduce((a,s)=>a+s.min,0);
+const totalPrice = () => chosen().reduce((a,s)=>a+s.price,0);
+const deposit = () => Math.round(totalPrice()*SALON.depositPercent/100/100)*100;
+function capable(){
+  const cats = [...new Set(chosen().map(s=>s.cat))];
+  return STAFF.filter(p => cats.every(c => p.skills.includes(c)));
+}
+function candidates(){ const c = capable(); return state.staff==="any" ? c : c.filter(p=>p.id===state.staff); }
+
+function nextDays(n){ const out=[]; const d=new Date(); d.setHours(0,0,0,0); for(let i=0;i<n;i++){ out.push(dkey(d)); d.setDate(d.getDate()+1); } return out; }
+function slotsFor(k){
+  const hrs = SALON.hours[fromKey(k).getDay()]; if (!hrs || !state.sel.length) return [];
+  const need = totalMin(), cand = candidates(), out = [];
+  const now = new Date(), isToday = k===dkey(now), nowMin = now.getHours()*60+now.getMinutes()+60;
+  for (let t=hrs[0]*60; t+need<=hrs[1]*60; t+=30){
+    if (isToday && t < nowMin) continue;
+    const p = cand.find(p => isFree(k, p.id, t, t+need));
+    if (p) out.push({t, staff:p.id});
+  }
+  return out;
+}
+
+/* ---------- render: header, hero, footer ---------- */
+function renderStatic(){
+  document.title = SALON.name + " | Book online";
+  $("brand").innerHTML = `<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 24c0-8 3.2-14 7-14s7 6 7 14" stroke="#c9a46a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>${esc(SALON.name)}`;
+  $("heroArea").textContent = SALON.area;
+  $("heroName").textContent = SALON.fullName;
+  $("heroTag").textContent = SALON.tagline;
+  const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const today = SALON.hours[new Date().getDay()];
+  $("heroFacts").innerHTML = `
+    <div><strong>Today</strong>${today ? "Open "+clock(today[0]*60)+" to "+clock(today[1]*60) : "Closed"}</div>
+    <div><strong>Find us</strong>${esc(SALON.address)}</div>
+    <div><strong>Book online, any time</strong>Pay a ${SALON.depositPercent}% deposit to hold your slot. Pay the rest after.</div>`;
+  const rows = [1,2,3,4,5,6,0].map(i => `<tr><td>${days[i]}</td><td>${SALON.hours[i] ? clock(SALON.hours[i][0]*60)+" – "+clock(SALON.hours[i][1]*60) : "Closed"}</td></tr>`).join("");
+  $("foot").innerHTML = `
+    <div><h3>${esc(SALON.fullName)}</h3><p>${esc(SALON.address)}</p><p style="margin-top:8px">Call or WhatsApp: ${esc(SALON.phoneShown)}</p></div>
+    <div><h3>Opening hours</h3><table>${rows}</table></div>
+    <div><h3>Booking policy</h3><p>${esc(SALON.policy)}</p></div>`;
+}
+
+/* ---------- render: booking steps ---------- */
+function renderCats(){
+  const all = [{id:"all",name:"All"}].concat(CATEGORIES);
+  $("cats").innerHTML = all.map(c => `<button type="button" data-cat="${c.id}" aria-pressed="${state.cat===c.id}">${c.name}</button>`).join("");
+}
+function renderServices(){
+  const list = SERVICES.filter(s => state.cat==="all" || s.cat===state.cat);
+  $("svcList").innerHTML = list.map(s => `
+    <button type="button" class="svc" data-svc="${s.id}" aria-pressed="${state.sel.includes(s.id)}">
+      <div class="row"><h3>${esc(s.name)}</h3><span class="price">${naira(s.price)}</span></div>
+      <p>${esc(s.desc)}</p>
+      <div class="meta"><span>${dur(s.min)}</span><span class="tick">✓</span></div>
+    </button>`).join("");
+}
+function renderStaff(){
+  const ok = capable().map(p=>p.id), has = state.sel.length>0;
+  $("stepStaff").classList.toggle("locked", !has);
+  if (state.staff!=="any" && !ok.includes(state.staff)) state.staff = "any";
+  $("staffList").innerHTML =
+    `<button type="button" class="person" data-staff="any" aria-pressed="${state.staff==="any"}"><span class="avatar" style="background:var(--gold)">★</span><div><strong>Anyone free</strong><span>Most times available</span></div></button>` +
+    STAFF.map(p => `<button type="button" class="person" data-staff="${p.id}" aria-pressed="${state.staff===p.id}" ${has && !ok.includes(p.id) ? "disabled" : ""}>${avatar(p)}<div><strong>${p.name}</strong><span>${p.role}</span></div></button>`).join("");
+  $("staffWarn").innerHTML = has && !ok.length ? `<p class="warn">No one does all of these in one sitting. Book them as separate appointments, for example hair now and nails after.</p>` : "";
+}
+function renderDays(){
+  const ready = state.sel.length>0 && capable().length>0;
+  $("stepTime").classList.toggle("locked", !ready);
+  $("durNote").textContent = ready ? "Your appointment takes about "+dur(totalMin())+"." : "Choose a service first.";
+  const days = nextDays(14);
+  if (!state.date || !days.includes(state.date)) state.date = days.find(k => SALON.hours[fromKey(k).getDay()]) || days[0];
+  $("days").innerHTML = days.map(k => {
+    const d = fromKey(k), closed = !SALON.hours[d.getDay()];
+    return `<button type="button" class="day" data-day="${k}" aria-pressed="${state.date===k}" ${closed?"disabled":""} aria-label="${dayName(k)}"><small>${d.toLocaleDateString("en-GB",{weekday:"short"})}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString("en-GB",{month:"short"})}</small></button>`;
+  }).join("");
+  renderTimes();
+}
+function renderTimes(){
+  if (!state.sel.length || !capable().length){ $("times").innerHTML = ""; return; }
+  const s = slotsFor(state.date);
+  if (state.time && !s.some(x=>x.t===state.time.t)) state.time = null;
+  $("times").innerHTML = s.length
+    ? `<div class="times">${s.map(x => `<button type="button" class="time" data-t="${x.t}" data-staff="${x.staff}" aria-pressed="${state.time && state.time.t===x.t}">${clock(x.t)}</button>`).join("")}</div>`
+    : `<p class="empty">Fully booked on ${dayName(state.date)}${state.staff!=="any" ? " for "+person(state.staff).name+". Try another day or choose “Anyone free”." : ". Try another day."}</p>`;
+}
+function renderSummary(){
+  const ready = state.sel.length && state.time;
+  $("stepDetails").classList.toggle("locked", !ready);
+  $("stepPay").classList.toggle("locked", !ready);
+  if (!ready){ $("summary").innerHTML = `<p class="muted">Pick a service and a time to see your total.</p>`; return; }
+  const p = person(state.time.staff);
+  $("summary").innerHTML = `
+    <div>
+      <p class="eyebrow">${esc(dayName(state.date))}</p>
+      <h3 style="font-size:1.4rem;margin-top:4px">${clock(state.time.t)} – ${clock(state.time.t+totalMin())} with ${p.name}</h3>
+    </div>
+    ${chosen().map(s => `<div class="line"><span>${esc(s.name)}</span><span>${naira(s.price)}</span></div>`).join("")}
+    <div class="line total"><span>Total</span><span>${naira(totalPrice())}</span></div>
+    <div class="line dep"><span>Deposit to pay now (${SALON.depositPercent}%)</span><span>${naira(deposit())}</span></div>
+    <div class="line muted"><span>Pay at the salon</span><span>${naira(totalPrice()-deposit())}</span></div>
+    <p class="policy">${esc(SALON.policy)}</p>
+    <button type="button" class="btn btn-gold" id="payBtn">Pay ${naira(deposit())} deposit and book</button>`;
+}
+function renderBar(){
+  const n = state.sel.length;
+  $("bar").classList.toggle("show", n>0 && location.hash.replace("#","")!=="mine" && location.hash.replace("#","")!=="owner");
+  if (!n) return;
+  $("barInfo").innerHTML = `<b>${naira(totalPrice())}</b>${n} service${n>1?"s":""} · ${dur(totalMin())}${state.time ? " · "+clock(state.time.t) : ""}`;
+  $("barBtn").textContent = !state.time ? "Pick a time" : "Continue";
+}
+function renderAll(){ renderCats(); renderServices(); renderStaff(); renderDays(); renderSummary(); renderBar(); }
+
+/* ---------- events ---------- */
+$("cats").addEventListener("click", e => { const b=e.target.closest("[data-cat]"); if(!b) return; state.cat=b.dataset.cat; renderCats(); renderServices(); });
+$("svcList").addEventListener("click", e => {
+  const b=e.target.closest("[data-svc]"); if(!b) return; const id=b.dataset.svc;
+  state.sel = state.sel.includes(id) ? state.sel.filter(x=>x!==id) : state.sel.concat(id);
+  state.time = null; renderServices(); renderStaff(); renderDays(); renderSummary(); renderBar();
+});
+$("staffList").addEventListener("click", e => { const b=e.target.closest("[data-staff]"); if(!b||b.disabled) return; state.staff=b.dataset.staff; state.time=null; renderStaff(); renderTimes(); renderSummary(); renderBar(); });
+$("days").addEventListener("click", e => { const b=e.target.closest("[data-day]"); if(!b||b.disabled) return; state.date=b.dataset.day; state.time=null; renderDays(); renderSummary(); renderBar(); });
+$("times").addEventListener("click", e => {
+  const b=e.target.closest("[data-t]"); if(!b) return;
+  state.time = {t:+b.dataset.t, staff:b.dataset.staff};
+  renderTimes(); renderSummary(); renderBar();
+  setTimeout(()=>$("stepDetails").scrollIntoView({behavior:"smooth", block:"start"}), 150);
+});
+$("barBtn").addEventListener("click", () => {
+  const target = !state.time ? (capable().length ? "stepTime" : "stepStaff") : "stepDetails";
+  $(target).scrollIntoView({behavior:"smooth", block:"start"});
+});
+$("summary").addEventListener("click", e => { if (e.target.id==="payBtn") startPay(); });
+
+/* ---------- details + payment ---------- */
+function validPhone(v){ const d=v.replace(/[\s-]/g,""); return /^0[789][01]\d{8}$/.test(d) || /^\+?234[789][01]\d{8}$/.test(d); }
+function checkDetails(){
+  const name=$("fName").value.trim(), phone=$("fPhone").value.trim(), email=$("fEmail").value.trim();
+  $("eName").textContent = name.length>=2 ? "" : "Please enter your name.";
+  $("ePhone").textContent = validPhone(phone) ? "" : "Enter a Nigerian number, like 0803 123 4567.";
+  $("eEmail").textContent = !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "" : "This email doesn't look right.";
+  const ok = !$("eName").textContent && !$("ePhone").textContent && !$("eEmail").textContent;
+  if (!ok) $("stepDetails").scrollIntoView({behavior:"smooth", block:"start"});
+  return ok;
+}
+let payMethod = "card";
+function startPay(){
+  if (!checkDetails()) return;
+  if (!isFree(state.date, state.time.staff, state.time.t, state.time.t+totalMin())){ toast("Sorry, that time was just taken. Pick another."); state.time=null; renderTimes(); renderSummary(); return; }
+  openModal(paySheet());
+}
+function paySheet(){
+  return `
+    <div><p class="eyebrow">Secure your slot</p><h2>Pay ${naira(deposit())} deposit</h2><p class="muted" style="font-size:.88rem;margin-top:6px">Demo only. No money will be taken.</p></div>
+    <div class="paytabs"><button type="button" data-pay="card" aria-pressed="${payMethod==="card"}">Card</button><button type="button" data-pay="transfer" aria-pressed="${payMethod==="transfer"}">Bank transfer</button></div>
+    ${payMethod==="card" ? `
+      <div class="form" style="grid-template-columns:1fr 1fr">
+        <label class="full">Card number<input inputmode="numeric" value="4084 0840 8408 4081"></label>
+        <label>Expiry<input value="12/29"></label><label>CVV<input value="408"></label>
+      </div>` : `
+      <div class="bank"><span class="muted">Transfer exactly ${naira(deposit())} to</span><b>${esc(SALON.bank.account)} · ${esc(SALON.bank.name)}</b><span>${esc(SALON.bank.holder)}</span></div>`}
+    <button type="button" class="btn btn-gold" id="confirmPay">${payMethod==="card" ? "Pay "+naira(deposit()) : "I've sent the money"}</button>
+    <button type="button" class="btn btn-line" data-close>Go back</button>`;
+}
+$("sheet").addEventListener("click", e => {
+  if (e.target.closest("[data-close]")) return closeModal();
+  const pm = e.target.closest("[data-pay]"); if (pm){ payMethod=pm.dataset.pay; $("sheet").innerHTML=paySheet(); return; }
+  if (e.target.id==="confirmPay"){
+    e.target.disabled = true; e.target.innerHTML = `<span class="spinner"></span> Processing`;
+    setTimeout(confirmBooking, 1300);
+  }
+});
+$("modal").addEventListener("click", e => { if (e.target.id==="modal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key==="Escape" && !$("modal").hidden) closeModal(); });
+
+function makeCode(){ const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s=""; for(let i=0;i<6;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
+function confirmBooking(){
+  const b = {
+    id: Date.now().toString(36), code: makeCode(), date: state.date, start: state.time.t, end: state.time.t+totalMin(),
+    staff: state.time.staff, services: state.sel.slice(), total: totalPrice(), deposit: deposit(), paidBy: payMethod,
+    name: $("fName").value.trim(), phone: $("fPhone").value.trim(), email: $("fEmail").value.trim(), note: $("fNote").value.trim(),
+    status: "booked", created: new Date().toISOString()
+  };
+  bookings.push(b); saveBookings(bookings);
+  $("sheet").innerHTML = doneSheet(b);
+  state.sel = []; state.time = null; state.staff = "any";
+  renderAll();
+}
+function waText(b){
+  return `Hello ${SALON.name}, I just booked online.\n\nBooking code: ${b.code}\nName: ${b.name}\nDate: ${dayName(b.date)}\nTime: ${clock(b.start)} – ${clock(b.end)}\nWith: ${person(b.staff).name}\nServices: ${b.services.map(id=>svc(id).name).join(", ")}\nDeposit paid: ${naira(b.deposit)}\nBalance at salon: ${naira(b.total-b.deposit)}` + (b.note ? `\nNote: ${b.note}` : "");
+}
+function doneSheet(b){
+  return `
+    <div style="text-align:center"><p class="eyebrow">You're booked</p><h2 style="margin-top:6px">See you ${fromKey(b.date).toDateString()===new Date().toDateString() ? "today" : "on "+fromKey(b.date).toLocaleDateString("en-GB",{weekday:"long"})}, ${esc(b.name.split(" ")[0])}</h2></div>
+    <div class="code" aria-label="Booking code">${b.code}</div>
+    <div style="display:grid;gap:8px">
+      <div class="line"><span class="muted">When</span><span>${esc(dayName(b.date))}, ${clock(b.start)}</span></div>
+      <div class="line"><span class="muted">With</span><span>${person(b.staff).name}</span></div>
+      <div class="line"><span class="muted">Deposit paid</span><span>${naira(b.deposit)}</span></div>
+      <div class="line"><span class="muted">Pay at the salon</span><span>${naira(b.total-b.deposit)}</span></div>
+    </div>
+    <p class="muted" style="font-size:.86rem">Show this code when you arrive. We'll send a reminder the day before.</p>
+    <a class="btn btn-dark" target="_blank" rel="noopener" href="https://wa.me/${SALON.whatsapp}?text=${encodeURIComponent(waText(b))}">Send to the salon on WhatsApp</a>
+    <button type="button" class="btn btn-line" data-close>Done</button>`;
+}
+function openModal(html){ $("sheet").innerHTML=html; $("modal").hidden=false; document.body.style.overflow="hidden"; setTimeout(()=>{ const f=$("sheet").querySelector("button,a"); f&&f.focus(); },50); }
+function closeModal(){ $("modal").hidden=true; document.body.style.overflow=""; }
+let toastT; function toast(msg){ $("toast").textContent=msg; $("toast").hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>$("toast").hidden=true, 2600); }
+
+/* ---------- my bookings ---------- */
+const STATUS = {booked:"Booked", cancelled:"Cancelled", arrived:"Arrived", noshow:"No-show"};
+let confirmCancel = null;
+function renderMine(){
+  const list = bookings.slice().sort((a,b)=> (a.date+pad(a.start)).localeCompare(b.date+pad(b.start)));
+  if (!list.length){ $("mineList").innerHTML = `<p class="empty" style="margin-top:0">No bookings yet. <a href="#book">Book an appointment</a> and it will show here.</p>`; return; }
+  const today = dkey(new Date());
+  $("mineList").innerHTML = list.map(b => {
+    const upcoming = b.status==="booked" && b.date>=today;
+    return `<article class="bk">
+      <div class="row"><strong>${esc(dayName(b.date))} · ${clock(b.start)}</strong><span class="pill ${b.status}">${STATUS[b.status]}</span></div>
+      <div class="muted" style="font-size:.9rem">${b.services.map(id=>esc(svc(id).name)).join(", ")} with ${person(b.staff).name}</div>
+      <div class="row" style="font-size:.88rem"><span>Code <b>${b.code}</b></span><span>Deposit ${naira(b.deposit)} · Balance ${naira(b.total-b.deposit)}</span></div>
+      ${upcoming ? (confirmCancel===b.id
+        ? `<div class="acts"><span style="font-size:.88rem;align-self:center">Cancel this appointment?</span><button class="btn btn-dark" data-cancel-yes="${b.id}">Yes, cancel</button><button class="btn btn-line" data-cancel-no>Keep it</button></div>`
+        : `<div class="acts"><a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/${SALON.whatsapp}?text=${encodeURIComponent(waText(b))}">WhatsApp the salon</a><button class="btn btn-line" data-cancel="${b.id}">Cancel</button></div>`) : ""}
+    </article>`;
+  }).join("");
+}
+$("mineList").addEventListener("click", e => {
+  const c=e.target.closest("[data-cancel]"); if(c){ confirmCancel=c.dataset.cancel; renderMine(); return; }
+  if (e.target.closest("[data-cancel-no]")){ confirmCancel=null; renderMine(); return; }
+  const y=e.target.closest("[data-cancel-yes]");
+  if (y){ const b=bookings.find(x=>x.id===y.dataset.cancelYes); b.status="cancelled"; saveBookings(bookings); confirmCancel=null; renderMine(); toast("Appointment cancelled. Your slot is free for someone else."); }
+});
+
+/* ---------- owner view ---------- */
+let ownerDay = dkey(new Date());
+function renderOwner(){
+  const days = nextDays(14);
+  $("ownerDays").innerHTML = days.map(k => { const d=fromKey(k), closed=!SALON.hours[d.getDay()];
+    return `<button type="button" class="day" data-oday="${k}" aria-pressed="${ownerDay===k}" ${closed?"disabled":""}><small>${d.toLocaleDateString("en-GB",{weekday:"short"})}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString("en-GB",{month:"short"})}</small></button>`; }).join("");
+  const all = STAFF.flatMap(p => busy(ownerDay, p.id));
+  const live = all.filter(b => b.status!=="cancelled");
+  const revenue = live.reduce((a,b)=>a+b.total,0);
+  const deposits = live.reduce((a,b)=>a+(b.sample ? Math.round(b.total*SALON.depositPercent/100) : b.deposit),0);
+  const online = live.filter(b=>!b.sample).length;
+  $("ownerStats").innerHTML = `
+    <div class="stat"><b>${live.length}</b><span>appointments on ${esc(fromKey(ownerDay).toLocaleDateString("en-GB",{weekday:"long"}))}</span></div>
+    <div class="stat"><b>${naira(revenue)}</b><span>expected takings</span></div>
+    <div class="stat"><b>${naira(deposits)}</b><span>deposits already paid</span></div>
+    <div class="stat"><b>${online}</b><span>booked from this phone</span></div>`;
+  const hrs = SALON.hours[fromKey(ownerDay).getDay()];
+  $("ownerCols").innerHTML = !hrs ? `<p class="empty">Closed on this day.</p>` : STAFF.map(p => {
+    const list = busy(ownerDay, p.id).filter(b=>b.status!=="cancelled");
+    return `<div class="col"><h3>${avatar(p)} ${p.name} <span class="muted" style="font-weight:500;font-size:.8rem">${list.length} booked</span></h3>
+      ${list.length ? list.map(b => `<div class="appt ${b.sample?"":"online"}">
+        <b>${clock(b.start)} – ${clock(b.end)}</b> · ${esc(b.name)}<br>
+        <span class="muted">${b.services.map(id=>esc(svc(id).name)).join(", ")} · ${naira(b.total)}</span>
+        ${!b.sample ? `<div style="margin-top:6px"><span class="pill ${b.status}">${STATUS[b.status]}</span> <span class="muted" style="font-size:.78rem">${esc(b.phone)}${b.note ? " · "+esc(b.note) : ""}</span></div>
+          ${b.status==="booked" ? `<div class="acts"><button data-mark="arrived" data-id="${b.id}">Arrived</button><button data-mark="noshow" data-id="${b.id}">No-show</button></div>` : ""}` : ""}
+      </div>`).join("") : `<p class="muted" style="font-size:.85rem">Free all day.</p>`}
+    </div>`;
+  }).join("");
+}
+$("ownerDays").addEventListener("click", e => { const b=e.target.closest("[data-oday]"); if(!b||b.disabled) return; ownerDay=b.dataset.oday; renderOwner(); });
+$("ownerCols").addEventListener("click", e => { const b=e.target.closest("[data-mark]"); if(!b) return; const bk=bookings.find(x=>x.id===b.dataset.id); bk.status=b.dataset.mark; saveBookings(bookings); renderOwner(); });
+
+/* ---------- views ---------- */
+function route(){
+  const v = location.hash.replace("#","");
+  const view = v==="mine" ? "mine" : v==="owner" ? "owner" : "book";
+  ["book","mine","owner"].forEach(n => $("view-"+n).hidden = n!==view);
+  document.querySelectorAll("nav.links a").forEach(a => { if (a.dataset.view===view) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if (view==="mine") renderMine();
+  if (view==="owner"){ if (!SALON.hours[fromKey(ownerDay).getDay()]) ownerDay = nextDays(14).find(k=>SALON.hours[fromKey(k).getDay()]); renderOwner(); }
+  if (view!=="book") window.scrollTo(0,0);
+  renderBar();
+}
+window.addEventListener("hashchange", route);
+window.addEventListener("storage", e => { if (e.key===STORE){ bookings=loadBookings(); route(); } });
+
+renderStatic(); renderAll(); route();
+</script>
+</body>
+</html>
