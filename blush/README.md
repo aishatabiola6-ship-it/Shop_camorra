@@ -15,6 +15,10 @@ Plain HTML, no build step. Open `index.html` in a browser to preview.
   - `DELIVERY`: delivery zones, fees, days and states
 - Photos live in `img/` (small copies for emails and order lists in `img/thumb/`).
 
+## Gallery
+
+Below "Blush favourites" is a 3D gallery: a corridor of framed products you walk through. On the home page it strolls slowly and you can drag it; "Enter the gallery" (or the Gallery link, or `#gallery` in the address) opens it full screen, where scrolling, dragging, the arrow buttons and the arrow keys walk. Tap a frame to open the product. Products with a "New" badge come first, then everything else, so new and edited products from the admin page show up on their own. It uses each product's first photo.
+
 ## Accounts, orders and admin (Supabase)
 
 Accounts, orders, saved addresses, prices and sold-out status live in Supabase, so they work on any device and every order reaches the shop. The bag and the on-site inbox stay in the visitor's browser. Shop owners manage orders and products at `admin.html`. See [supabase/README.md](supabase/README.md).

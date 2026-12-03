@@ -549,6 +549,48 @@
     *{animation:none!important;transition:none!important}
     .card,.reveal{opacity:1;transform:none}
   }
+
+  /* ===== Gallery: a 3D walk past the newest products ===== */
+  .gx{padding:40px 0 24px}
+  .gx-stage{--fw:200px;position:relative;height:clamp(460px,74vh,700px);overflow:hidden;perspective:700px;perspective-origin:50% 44%;
+    background:radial-gradient(60% 40% at 50% 44%,#fff 0%,rgba(255,255,255,0) 70%),linear-gradient(#fffafa 0%,#fbf1ef 42%,#f2d9d7 100%);
+    user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:grab;border-block:1px solid var(--line)}
+  .gx-stage.drag{cursor:grabbing}
+  .gx-world{position:absolute;left:50%;top:44%;width:0;height:0;transform-style:preserve-3d}
+  .gx-floor{position:absolute;left:-1600px;top:0;width:3200px;height:6000px;transform-origin:50% 0;pointer-events:none;
+    background:linear-gradient(90deg,transparent 44%,rgba(219,163,173,.28) 48%,rgba(219,163,173,.28) 52%,transparent 56%),
+      repeating-linear-gradient(180deg,rgba(176,105,122,.16) 0 2px,transparent 2px 220px);
+    -webkit-mask-image:linear-gradient(#000 0%,transparent 55%);mask-image:linear-gradient(#000 0%,transparent 55%)}
+  .gx-item{position:absolute;left:calc(var(--fw) / -2);top:calc(var(--fw) * -.65);width:var(--fw);display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;backface-visibility:hidden;will-change:transform,opacity;visibility:hidden}
+  .gx-frame{display:block;width:100%;aspect-ratio:4/5;background:#fff;border:calc(var(--fw) * .03) solid #7a1730;padding:12%;box-shadow:0 18px 30px -18px rgba(60,10,25,.55),inset 0 0 0 1px rgba(0,0,0,.05);transition:transform .25s}
+  .gx-frame img{width:100%;height:100%;object-fit:contain}
+  .gx-item:hover .gx-frame,.gx-item:focus-visible .gx-frame{transform:scale(1.04)}
+  .gx-cap{font-size:calc(var(--fw) * .062);line-height:1.3;color:var(--ink);padding-left:4%}
+  .gx-cap b{display:block;font-weight:500}
+  .gx-cap small{color:var(--wine);font-weight:600;font-size:1em}
+  .gx-tag{position:absolute;top:6%;right:6%;background:var(--wine);color:#fff;font-size:calc(var(--fw) * .05);letter-spacing:.12em;text-transform:uppercase;padding:.35em .7em;border-radius:999px}
+  .gx-hud{position:absolute;inset:0;pointer-events:none}
+  .gx-hud button{pointer-events:auto}
+  .gx-nav{position:absolute;left:clamp(14px,3vw,36px);top:50%;transform:translateY(-50%);display:grid;gap:10px}
+  .gx-nav button,.gx-close{width:46px;height:46px;border-radius:50%;border:1px solid rgba(122,23,48,.35);background:rgba(255,250,250,.8);backdrop-filter:blur(6px);color:#7a1730;display:grid;place-items:center;font-size:1.2rem;transition:.2s}
+  .gx-nav button:hover,.gx-close:hover{background:#7a1730;color:#fff}
+  .gx-close{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;font-size:1.6rem}
+  .gx-title{position:absolute;left:clamp(16px,4vw,48px);bottom:clamp(14px,3vh,30px)}
+  .gx-title small{display:block;font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
+  .gx-title h2{font-family:"Playfair Display",var(--serif);font-style:italic;font-weight:700;font-size:clamp(2.6rem,8vw,5.6rem);line-height:.95;color:#7a1730;letter-spacing:-.02em}
+  .gx-side{position:absolute;right:clamp(16px,4vw,48px);bottom:clamp(18px,3.4vh,34px);text-align:right;display:grid;justify-items:end;gap:10px;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .gx-enter{background:#7a1730;color:#fff;border-radius:999px;padding:.95em 1.5em;font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+  .gx-enter:hover{background:var(--ink)}
+  .gx-count{font-variant-numeric:tabular-nums}
+  .gx.full .gx-stage{position:fixed;inset:0;z-index:58;height:100%;border:0;touch-action:none}
+  .gx-close[hidden]{display:none}
+  .gx.full .gx-enter{display:none}
+  html.gx-lock,html.gx-lock body{overflow:hidden}
+  @media (max-width:560px){
+    .gx-nav{top:auto;bottom:auto;top:18px;transform:none;grid-auto-flow:column}
+    .gx-side p{display:none}
+    .gx-title h2{font-size:2.5rem}
+  }
   /* ===== Blush welcome: light pink, arch photo, floating product stickers ===== */
   #welcome{background:radial-gradient(130% 75% at 50% 0%,#fff3f4 0%,#fbdde2 50%,#f4c3cc 100%);color:var(--ink)}
   #welcome .w-intro{align-items:center;padding:max(22px,env(safe-area-inset-top)) 20px max(26px,env(safe-area-inset-bottom));overflow:hidden}
@@ -719,6 +761,7 @@
     <a href="#top" class="logo">Blush<em>.</em></a>
     <nav class="nav-links" aria-label="Main">
       <a href="#shop">Shop</a>
+      <a href="#gallery">Gallery</a>
       <a href="#looks">Looks</a>
       <a href="#shade">Shade help</a>
       <a href="#faq">Help</a>
@@ -853,6 +896,18 @@
     </div>
   </section>
 
+  <section class="gx" id="gallery" aria-label="New arrivals gallery">
+    <div class="gx-stage" id="gxStage">
+      <div class="gx-world" id="gxWorld"><div class="gx-floor" id="gxFloor"></div></div>
+      <div class="gx-hud">
+        <div class="gx-nav"><button type="button" id="gxBack" aria-label="Walk back">←</button><button type="button" id="gxFwd" aria-label="Walk forward">→</button></div>
+        <button type="button" class="gx-close" id="gxClose" aria-label="Leave the gallery" hidden>×</button>
+        <div class="gx-title"><small>Things you're walking past</small><h2>New arrivals</h2></div>
+        <div class="gx-side"><p id="gxHint">Drag to walk.<br>Tap a product to shop it.</p><button type="button" class="gx-enter" id="gxEnter">Enter the gallery</button><span class="gx-count" id="gxCount"></span></div>
+      </div>
+    </div>
+  </section>
+
   <section class="looks" id="looks">
     <div class="wrap">
       <div class="sec-head center"><div><span class="kicker">Get the look</span><h2>Five looks, every product linked</h2><p>Tap any product to pick your shade and add it to your bag.</p></div></div>
@@ -922,7 +977,7 @@
     <a href="#top" class="logo">Blush<em>.</em></a>
     <p>Authentic makeup, matched to you.</p>
     <div class="links">
-      <a href="#shop">Shop</a><a href="#looks">Looks</a><a href="#shade">Shade help</a><a href="#faq">Help</a>
+      <a href="#shop">Shop</a><a href="#gallery">Gallery</a><a href="#looks">Looks</a><a href="#shade">Shade help</a><a href="#faq">Help</a>
       <a href="#" class="js-ig">Instagram</a><a href="#" class="js-tt">TikTok</a><a href="#" class="js-wa">WhatsApp</a>
     </div>
     <span id="copy"></span>
@@ -1395,6 +1450,123 @@ $("#search").addEventListener("input", () => { clearTimeout(searchT); searchT = 
 $("#search").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); runSearch(true); $("#search").blur(); }});
 $("#searchGo").addEventListener("click", () => runSearch(true));
 
+// Gallery: a 3D corridor of framed products. Drag (or scroll, full screen) to walk; tap a frame to shop it.
+const GX = (() => {
+  const sec = $("#gallery"), stage = $("#gxStage"), world = $("#gxWorld"), floor = $("#gxFloor");
+  const STEP = 230, START = -380, BEND = .00006, NEAR = -260, FAR = 3400;
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let items = [], len = 1, cam = START, target = START, last = NaN, half = 400, fw = 200;
+  let running = false, visible = false, idleAt = 0, drag = null, moved = 0;
+  const mod = (a, n) => ((a % n) + n) % n;
+  const full = () => sec.classList.contains("full");
+
+  function build(){
+    const isNew = p => /new/i.test(p.badge || "");
+    const list = [...PRODUCTS.filter(isNew), ...PRODUCTS.filter(p => !isNew(p))];
+    world.querySelectorAll(".gx-item").forEach(el => el.remove());
+    items = list.map(p => {
+      const el = document.createElement("button");
+      el.type = "button"; el.className = "gx-item"; el.dataset.id = p.id;
+      el.setAttribute("aria-label", `${p.name}, ${money(p.price)}`);
+      const tag = p.soldOut ? "Sold out" : isNew(p) ? "New" : "";
+      el.innerHTML = `<span class="gx-frame"><img alt="" draggable="false" decoding="async"></span>${tag ? `<span class="gx-tag">${tag}</span>` : ""}<span class="gx-cap"><b></b><small>${money(p.price)}</small></span>`;
+      el.querySelector("b").textContent = p.name;
+      world.appendChild(el);
+      return {el, img: el.querySelector("img"), src: pic(p.imgs[0]), loaded: false};
+    });
+    len = Math.max(items.length * STEP, FAR + 600);
+    $("#gxCount").textContent = items.length ? `1 / ${items.length}` : "";
+    last = NaN; size();
+  }
+  function size(){
+    const w = stage.clientWidth;
+    const phone = w < 600;
+    fw = Math.round(Math.min(230, Math.max(118, w * (phone ? .34 : .17))));
+    half = Math.round(Math.min(480, Math.max(150, w * (phone ? .44 : .33))));
+    stage.style.perspective = (phone ? 520 : 700) + "px";
+    stage.style.setProperty("--fw", fw + "px");
+    floor.style.transform = `translate3d(0,${Math.round(fw * .95)}px,600px) rotateX(-90deg)`;
+    last = NaN;
+  }
+  function render(){
+    if (Math.abs(cam - last) < .05) return;
+    last = cam;
+    items.forEach((it, i) => {
+      const d = mod(i * STEP - cam - NEAR, len) + NEAR;
+      if (d > FAR){ if (it.on){ it.el.style.visibility = "hidden"; it.on = false; } return; }
+      if (!it.loaded && d < FAR - 600){ it.img.src = it.src; it.loaded = true; }
+      const side = i % 2 ? 1 : -1, bend = d > 0 ? BEND * d * d : 0, turn = Math.atan(2 * BEND * Math.max(d, 0)) * 180 / Math.PI;
+      const fade = Math.min(1, (d - NEAR) / 220, (FAR - d) / 1300);
+      it.el.style.transform = `translate3d(${(side * half + bend).toFixed(1)}px,0,${(-d).toFixed(1)}px) rotateY(${(-side * 68 - turn).toFixed(2)}deg)`;
+      it.el.style.opacity = Math.max(0, fade).toFixed(3);
+      if (!it.on){ it.el.style.visibility = "visible"; it.on = true; }
+    });
+    floor.style.backgroundPosition = `0 0, 0 ${(-cam).toFixed(1)}px`;
+    if (items.length) $("#gxCount").textContent = `${Math.floor(mod(cam - START, len) / STEP) % items.length + 1} / ${items.length}`;
+  }
+  function tick(){
+    if (!(visible || full())){ running = false; return; }
+    if (!full() && !drag && !still && performance.now() - idleAt > 2500) target += .8;    // slow stroll on the home page
+    cam += (target - cam) * .1;
+    render();
+    requestAnimationFrame(tick);
+  }
+  function wake(){ if (!running){ running = true; requestAnimationFrame(tick); } }
+  const walk = n => { target += n; idleAt = performance.now(); wake(); };
+
+  stage.addEventListener("pointerdown", e => {
+    if (e.button || e.target.closest(".gx-hud button")) return;
+    drag = {x: e.clientX, y: e.clientY, t: target}; moved = 0; stage.classList.add("drag");
+  });
+  addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = drag.x - e.clientX, dy = drag.y - e.clientY;
+    moved = Math.max(moved, Math.abs(dx), Math.abs(dy));
+    target = drag.t + (dx + (full() ? dy : 0)) * 3.2; idleAt = performance.now(); wake();
+  });
+  const endDrag = () => { drag = null; stage.classList.remove("drag"); };
+  addEventListener("pointerup", endDrag); addEventListener("pointercancel", endDrag);
+  stage.addEventListener("wheel", e => { if (!full()) return; e.preventDefault(); walk((e.deltaY + e.deltaX) * (e.deltaMode ? 40 : 1.4)); }, {passive: false});
+  world.addEventListener("click", e => {
+    const it = e.target.closest(".gx-item"); if (!it) return;
+    if (moved > 8){ moved = 0; return; }
+    openModal(it.dataset.id);
+  });
+  $("#gxFwd").addEventListener("click", () => walk(STEP * 2));
+  $("#gxBack").addEventListener("click", () => walk(-STEP * 2));
+  document.addEventListener("keydown", e => {
+    if (!full() || openEl) return;                            // a product is open on top: let Escape close that first
+    const k = e.key;
+    if (k === "Escape"){ e.stopPropagation(); leave(); }
+    else if (/^(ArrowUp|ArrowRight|w|d)$/.test(k)){ e.preventDefault(); walk(STEP * 2); }
+    else if (/^(ArrowDown|ArrowLeft|s|a)$/.test(k)){ e.preventDefault(); walk(-STEP * 2); }
+  }, true);
+
+  function show(on){
+    sec.classList.toggle("full", on); document.documentElement.classList.toggle("gx-lock", on);
+    $("#gxClose").hidden = !on;
+    $("#gxHint").innerHTML = on ? "Scroll or drag to walk.<br>Tap a product to shop it." : "Drag to walk.<br>Tap a product to shop it.";
+    size(); idleAt = performance.now(); wake();
+    if (on) $("#gxClose").focus({preventScroll: true});
+  }
+  function enter(){ if (full()) return; if (location.hash !== "#gallery") history.pushState({gx: 1}, "", "#gallery"); show(true); }
+  function leave(){
+    if (!full()) return;
+    if (history.state && history.state.gx) history.back();
+    else { history.replaceState(null, "", location.pathname + location.search); show(false); }
+  }
+  $("#gxEnter").addEventListener("click", enter);
+  $("#gxClose").addEventListener("click", leave);
+  document.addEventListener("click", e => { const a = e.target.closest('a[href="#gallery"]'); if (a){ e.preventDefault(); enter(); } });
+  addEventListener("popstate", () => show(location.hash === "#gallery"));
+  addEventListener("resize", size);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) wake(); }).observe(stage);
+
+  build();
+  if (location.hash === "#gallery") show(true);
+  return {build};
+})();
+
 // live products from Supabase: prices, sold out and new items (products.js is the fallback)
 async function syncProducts(){
   if (!sb) return;
@@ -1410,7 +1582,7 @@ async function syncProducts(){
   for (let i = PRODUCTS.length - 1; i >= 0; i--) if (!ids.has(PRODUCTS[i].id)) PRODUCTS.splice(i, 1);   // removed in admin
   PRODUCTS.sort((a, b) => order.get(a.id) - order.get(b.id));
   if (typeof bag !== "undefined"){ bag = bag.filter(l => byId(l.id)); save(); }
-  renderGroups(); renderGrid(); renderTrend(); if (typeof renderBag === "function") renderBag();
+  renderGroups(); renderGrid(); renderTrend(); GX.build(); if (typeof renderBag === "function") renderBag();
 }
 syncProducts();
 
