@@ -1,8 +1,8 @@
-import { motion, useScroll, useTransform } from "motion/react";
+import { m, useScroll, useTransform } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Calendar, MapPin, ShoppingBag, Sparkles, Star } from "lucide-react";
 import { useApp } from "@/lib/state";
-import { cn, money } from "@/lib/utils";
+import { cn, money, thumb } from "@/lib/utils";
 import { PLACES } from "@/lib/config";
 import { Button } from "@/components/ui/button";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
@@ -51,7 +51,7 @@ export function Nav() {
           <Button size="sm" variant="clay" onClick={() => setSheet("book")}><Calendar /> <span>Book<span className="hidden sm:inline"> a consultation</span></span></Button>
           <button onClick={() => setSheet("bag")} aria-label={`Open bag, ${bagCount} items`} className="relative grid size-10 place-items-center rounded-full transition hover:bg-ink/5">
             <ShoppingBag className="size-5" />
-            {bagCount > 0 && <motion.span key={bagCount} initial={{ scale: 0.4 }} animate={{ scale: 1 }} className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-clay px-1 text-[0.65rem] font-bold leading-5 text-white">{bagCount}</motion.span>}
+            {bagCount > 0 && <m.span key={bagCount} initial={{ scale: 0.4 }} animate={{ scale: 1 }} className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-clay px-1 text-[0.65rem] font-bold leading-5 text-white">{bagCount}</m.span>}
           </button>
         </div>
       </div>
@@ -68,49 +68,49 @@ export function Hero() {
       <Aurora />
       <div className="wrap relative grid items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
         <div>
-          <motion.span initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-paper/70 py-1.5 pl-1.5 pr-4 text-xs font-semibold backdrop-blur">
+          <m.span initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-paper/70 py-1.5 pl-1.5 pr-4 text-xs font-semibold backdrop-blur">
             <span className="rounded-full bg-moss px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-cream">Lagos</span>
             Skin studio · {PLACES.map((p) => p.name).join(" & ")}
-          </motion.span>
+          </m.span>
           <h1 className="mt-6 text-[clamp(3rem,8.4vw,6.4rem)] leading-[0.98]">
             <WordReveal text="Skincare that starts with *your* skin." em={(w) => <em className="text-clay">{w}</em>} />
           </h1>
-          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }} className="mt-6 max-w-[540px] text-lg leading-relaxed text-muted">
+          <m.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55 }} className="mt-6 max-w-[540px] text-lg leading-relaxed text-muted">
             Talk to a licensed esthetician about acne, dark spots, dryness or anything else. Leave with a routine made for you, and get your products delivered anywhere in Nigeria.
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="mt-9 flex flex-wrap gap-3">
+          </m.p>
+          <m.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }} className="mt-9 flex flex-wrap gap-3">
             <ShimmerButton onClick={() => setSheet("book")}>Book a consultation · {money(settings.fee)}</ShimmerButton>
             <Button variant="outline" size="lg" onClick={() => scrollTo("shop")}>Shop skincare <ArrowRight /></Button>
-          </motion.div>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+          </m.div>
+          <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             <div className="flex items-center gap-3">
               <div className="flex -space-x-2">
-                {["anua-heartleaf-toner", "cosrx-snail", "skin1004-centella"].map((s) => <img key={s} src={`img/p/${s}.jpg`} alt="" className="size-9 rounded-full border-2 border-cream object-cover" />)}
+                {["anua-heartleaf-toner", "cosrx-snail", "skin1004-centella"].map((s) => <img key={s} src={thumb(s)} alt="" className="size-9 rounded-full border-2 border-cream object-cover" />)}
               </div>
               <div className="text-sm leading-tight"><div className="flex text-clay">{[0, 1, 2, 3, 4].map((i) => <Star key={i} className="size-3.5 fill-current" />)}</div><span className="text-muted">Esthetician-picked brands</span></div>
             </div>
             <div className="text-sm leading-tight"><b className="block font-serif text-2xl font-normal">{money(settings.code_value)}</b><span className="text-muted">back on products with every consultation</span></div>
-          </motion.div>
+          </m.div>
         </div>
 
-        <motion.div style={{ y }} className="relative mx-auto w-full max-w-[460px]">
-          <motion.div initial={{ opacity: 0, scale: 0.94, y: 30 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 1, ease: [0.2, 0.8, 0.2, 1] }}
+        <m.div style={{ y }} className="relative mx-auto w-full max-w-[460px]">
+          <m.div initial={{ opacity: 0, scale: 0.94, y: 30 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 1, ease: [0.2, 0.8, 0.2, 1] }}
             className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[40px] shadow-[0_50px_100px_-40px_rgba(31,43,37,.6)]">
             <img src="img/p/lifestyle-foam.jpg" alt="Washing her face with a gentle foam cleanser" className="size-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/30 to-transparent" />
-          </motion.div>
+          </m.div>
           <div aria-hidden className="absolute -right-6 -top-6 size-28 animate-spin-slow rounded-full border border-dashed border-clay/40" />
-          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.9 }}
+          <m.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.9 }}
             className="absolute -left-4 bottom-16 animate-float rounded-3xl bg-paper/90 p-4 shadow-xl ring-1 ring-line backdrop-blur sm:-left-10">
             <div className="flex items-center gap-2 text-xs text-muted"><span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-green-500/60" /><span className="relative inline-flex size-2 rounded-full bg-green-600" /></span>Next free consultation</div>
             <b className="mt-1 block font-serif text-xl font-normal" data-testid="next-slot">{nextSlot ?? "Checking times…"}</b>
-          </motion.div>
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.05 }}
+          </m.div>
+          <m.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.05 }}
             className="absolute -right-3 top-24 rounded-3xl bg-ink p-4 text-cream shadow-xl [animation-delay:1.5s] animate-float sm:-right-8">
             <b className="block font-serif text-lg font-normal">Fade dark spots</b>
             <small className="text-cream/65">Kojic acid · Niacinamide · SPF 50</small>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       </div>
     </section>
   );

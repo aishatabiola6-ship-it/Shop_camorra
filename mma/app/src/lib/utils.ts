@@ -54,6 +54,13 @@ export const hasPhoto = (p: Product) => !!(p.imgs && p.imgs.length);
 export const imgOf = (p: Product, i = 0) =>
   hasPhoto(p) ? (/^https?:/.test(p.imgs![i]) ? p.imgs![i] : "img/" + p.imgs![i]) : artSvg(p);
 
+/** A small copy (480px WebP, made by scripts/thumbs.py) for cards and the gallery; falls back to the full photo. */
+export const thumbOf = (p: Product, i = 0) => {
+  const src = hasPhoto(p) ? p.imgs![i] : "";
+  return /^p\/[\w-]+\.jpg$/.test(src) ? "img/t/" + src.slice(2, -4) + ".webp" : imgOf(p, i);
+};
+export const thumb = (name: string) => `img/t/${name}.webp`;
+
 export const errKey = (e: unknown, keys: string[]) => {
   const m = String((e as { message?: string })?.message ?? e ?? "");
   return keys.find((k) => m.includes(k)) ?? null;

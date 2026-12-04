@@ -58,7 +58,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const byId = useCallback((id: string) => products.find((p) => p.id === id), [products]);
 
   const reloadProducts = useCallback(async () => {
-    const { data, error } = await sb.from("mma_products").select("*").order("sort");
+    const { data, error } = await sb.get<Product[]>("mma_products?select=*&order=sort");
     if (!error && data) {
       setProducts(data as Product[]);
       setBag((b) => b.filter((l) => { const p = (data as Product[]).find((x) => x.id === l.id); return p && (p.options?.length ? p.options.includes(l.option ?? "") : true); }));
@@ -68,7 +68,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const loadSlots = useCallback(async () => {
     const today = ymd(lagos()), end = ymd(new Date(fromYmd(today).getTime() + settings.days_ahead * 864e5));
-    const [t, c] = await Promise.all([sb.rpc("mma_taken_slots", { d1: today, d2: end }), sb.from("mma_closed_days").select("day").gte("day", today)]);
+    const [t, c] = await Promise.all([sb.rpc("mma_taken_slots", { d1: today, d2: end }), sb.get<{ day: string }[]>(`mma_closed_days?select=day&day=gte.${today}`)]);
     if (t.error) return false;
     setSlots({
       taken: new Set(((t.data as { day: string; hour: number }[]) || []).map((r) => r.day + "|" + r.hour)),
@@ -80,8 +80,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      const { data } = await sb.from("mma_settings").select("*").eq("id", 1).maybeSingle();
-      if (data) setSettings({ ...DEFAULT_SETTINGS, ...(data as Partial<Settings>) });
+      const { data } = await sb.get<Partial<Settings>[]>("mma_settings?select=*&id=eq.1");
+      if (data?.[0]) setSettings({ ...DEFAULT_SETTINGS, ...data[0] });
       await reloadProducts();
     })();
   }, [reloadProducts]);

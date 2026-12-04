@@ -1,6 +1,7 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, Droplets, FlaskConical, Mail, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Droplets, FlaskConical, Mail, ShieldCheck, Sparkles, Sun, X } from "lucide-react";
+import { CodeCard, Spinner } from "./CodeCard";
 import { toast } from "sonner";
 import { useApp } from "@/lib/state";
 import { fn } from "@/lib/api";
@@ -15,7 +16,7 @@ import { Logo } from "./icons";
 const STEPS = ["Welcome", "Your skin", "Join", "Code", "Done"];
 const IMAGES = ["img/p/lifestyle-foam.jpg", "img/p/lifestyle-yttp.jpg", "img/p/anua-lineup.jpg", "img/p/kojic-range.jpg", "img/p/skin1004-set.jpg"];
 
-export function Welcome() {
+export default function Welcome() {
   const { welcomeOpen, setWelcomeOpen, settings, welcome, saveWelcome } = useApp();
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
@@ -30,14 +31,6 @@ export function Welcome() {
   const [result, setResult] = useState<{ code: string; value: number; name?: string | null; used?: boolean; returning?: boolean } | null>(null);
   const timer = useRef<number>(0);
   const otpRef = useRef<HTMLInputElement>(null);
-
-  // First visit: open the welcome pages once
-  useEffect(() => {
-    if (!store.get("mmaSeenWelcome", false) && !welcome) {
-      const t = setTimeout(() => setWelcomeOpen(true), 350);
-      return () => clearTimeout(t);
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (welcomeOpen) {
@@ -102,12 +95,12 @@ export function Welcome() {
   return (
     <AnimatePresence>
       {welcomeOpen && (
-        <motion.div key="welcome" role="dialog" aria-modal="true" aria-label="Welcome to Mma Skin Studio" className="fixed inset-0 z-[90] flex bg-cream"
+        <m.div key="welcome" role="dialog" aria-modal="true" aria-label="Welcome to Mma Skin Studio" className="fixed inset-0 z-[90] flex bg-cream"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.35 } }}>
           {/* image side */}
           <div className="relative hidden w-[46%] overflow-hidden bg-ink lg:block">
             <AnimatePresence initial={false}>
-              <motion.img key={step} src={IMAGES[step]} alt="" className="absolute inset-0 size-full object-cover"
+              <m.img key={step} src={IMAGES[step]} alt="" className="absolute inset-0 size-full object-cover"
                 initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }} />
             </AnimatePresence>
             <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-ink/30" />
@@ -135,9 +128,9 @@ export function Welcome() {
 
             <div className="relative flex flex-1 items-center px-5 py-8 sm:px-10 lg:px-16">
               <AnimatePresence mode="wait" custom={dir}>
-                <motion.div key={step} custom={dir} className="mx-auto w-full max-w-[520px]"
-                  initial={{ opacity: 0, x: dir * 40, filter: "blur(6px)" }} animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, x: dir * -40, filter: "blur(6px)" }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
+                <m.div key={step} custom={dir} className="mx-auto w-full max-w-[520px]"
+                  initial={{ opacity: 0, x: dir * 40 }} animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: dir * -40 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
 
                   {step === 0 && (
                     <div>
@@ -166,12 +159,12 @@ export function Welcome() {
                         ].map(([I, t, d], i) => {
                           const Icon = I as typeof Sun;
                           return (
-                            <motion.div key={t as string} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.08 }}
+                            <m.div key={t as string} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.08 }}
                               className="rounded-3xl border border-line bg-paper p-4">
                               <div className="flex items-center gap-2"><span className="grid size-8 place-items-center rounded-full bg-blush text-clay"><Icon className="size-4" /></span><span className="text-[0.65rem] font-bold text-muted">0{i + 1}</span></div>
                               <b className="mt-3 block font-serif text-xl font-normal">{t as string}</b>
                               <p className="mt-1 text-[0.82rem] leading-snug text-muted">{d as string}</p>
-                            </motion.div>
+                            </m.div>
                           );
                         })}
                       </div>
@@ -227,8 +220,8 @@ export function Welcome() {
 
                   {step === 4 && result && (
                     <div className="text-center lg:text-left">
-                      <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.1 }}
-                        className="mx-auto mb-6 grid size-16 place-items-center rounded-full bg-moss text-cream lg:mx-0"><Check className="size-8" /></motion.div>
+                      <m.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.1 }}
+                        className="mx-auto mb-6 grid size-16 place-items-center rounded-full bg-moss text-cream lg:mx-0"><Check className="size-8" /></m.div>
                       <span className="kicker">{result.returning ? "Welcome back" : "You're in"}</span>
                       <h2 className="mt-3 text-[clamp(2.4rem,6vw,4rem)]">{result.returning ? "Good to see you" : "Welcome"}{first ? <>, <em className="text-clay">{first}</em></> : null}.</h2>
                       <p className="mt-4 leading-relaxed text-muted">
@@ -242,41 +235,13 @@ export function Welcome() {
                       </div>
                     </div>
                   )}
-                </motion.div>
+                </m.div>
               </AnimatePresence>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );
 }
 
-export function CodeCard({ code, value, label = "Welcome gift", note = "Your first order · works once" }: { code: string; value: number; label?: string; note?: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <motion.div initial={{ opacity: 0, y: 16, rotate: -1.5 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: 0.25, type: "spring", stiffness: 140, damping: 16 }}
-      className="relative mt-7 overflow-hidden rounded-[26px] bg-ink p-6 text-left text-cream shadow-[0_30px_60px_-30px_rgba(31,43,37,.8)]">
-      <div aria-hidden className="absolute -right-16 -top-16 size-48 rounded-full bg-[radial-gradient(circle,rgba(227,162,124,.55),transparent_65%)]" />
-      <div aria-hidden className="absolute -left-3 top-1/2 size-6 -translate-y-1/2 rounded-full bg-cream" />
-      <div aria-hidden className="absolute -right-3 top-1/2 size-6 -translate-y-1/2 rounded-full bg-cream" />
-      <div className="relative flex items-start justify-between gap-4">
-        <div>
-          <small className="text-[0.65rem] font-bold uppercase tracking-[0.24em] text-clay-2">{label}</small>
-          <div className="mt-1 font-serif text-4xl">{money(value)} off</div>
-          <small className="text-cream/60">{note}</small>
-        </div>
-        <Sparkles className="size-6 text-clay-2" />
-      </div>
-      <div className="relative mt-5 flex items-center justify-between gap-3 rounded-2xl border border-dashed border-cream/30 bg-white/5 px-4 py-3">
-        <b className="whitespace-nowrap font-mono text-[0.95rem] tracking-[0.12em] min-[400px]:text-lg sm:text-xl sm:tracking-[0.18em]" data-testid="welcome-code">{code}</b>
-        <button type="button" onClick={() => navigator.clipboard?.writeText(code).then(() => { setCopied(true); toast.success("Code copied"); setTimeout(() => setCopied(false), 1800); }, () => {})}
-          className="inline-flex items-center gap-1.5 rounded-full bg-cream px-3.5 py-2 text-xs font-bold text-ink transition hover:bg-white">
-          {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />} {copied ? "Copied" : "Copy"}
-        </button>
-      </div>
-    </motion.div>
-  );
-}
-
-export const Spinner = ({ className }: { className?: string }) => <span className={cn("inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent", className)} />;

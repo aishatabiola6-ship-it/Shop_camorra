@@ -1,9 +1,9 @@
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import { useMemo, useState } from "react";
 import { Plus, Search, X } from "lucide-react";
 import { useApp } from "@/lib/state";
 import { CATS, CONCERNS, STUDIO } from "@/lib/config";
-import { cn, hasPhoto, imgOf, money, openWA, type Product } from "@/lib/utils";
+import { cn, hasPhoto, money, openWA, thumbOf, type Product } from "@/lib/utils";
 import { SectionHead } from "./Middle";
 
 export function Shop() {
@@ -31,7 +31,7 @@ export function Shop() {
                 {cats.map((c) => (
                   <button key={c} role="tab" aria-selected={c === tab} onClick={() => { setTab(c); setLimit(16); }}
                     className={cn("relative shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors", c === tab ? "text-cream" : "text-ink/65 hover:text-ink")}>
-                    {c === tab && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: "spring", stiffness: 400, damping: 34 }} />}
+                    {c === tab && <m.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-ink" transition={{ type: "spring", stiffness: 400, damping: 34 }} />}
                     <span className="relative">{c}</span>
                   </button>
                 ))}
@@ -61,11 +61,11 @@ export function Shop() {
           <p className="py-16 text-center text-muted">Nothing here yet. Try another filter, or <button className="font-semibold text-clay underline" onClick={() => openWA(`Hi ${STUDIO.name}! I'm looking for a product.`)}>ask us on WhatsApp</button>.</p>
         ) : (
           <>
-            <motion.div layout className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4" data-testid="grid">
-              <AnimatePresence mode="popLayout">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4" data-testid="grid">
+              <AnimatePresence initial={false}>
                 {list.slice(0, limit).map((p, i) => <Card key={p.id} p={p} i={i} />)}
               </AnimatePresence>
-            </motion.div>
+            </div>
             {list.length > limit && (
               <div className="mt-12 text-center">
                 <button onClick={() => setLimit((l) => l + 16)} className="rounded-full border border-ink/15 px-7 py-3 text-sm font-semibold transition hover:bg-ink hover:text-cream">
@@ -94,12 +94,12 @@ function Card({ p, i }: { p: Product; i: number }) {
   const out = p.stock <= 0;
   const second = (p.imgs?.length ?? 0) > 1;
   return (
-    <motion.article layout initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i, 8) * 0.03 } }} exit={{ opacity: 0, scale: 0.96 }}
+    <m.article initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i, 8) * 0.03 } }} exit={{ opacity: 0, scale: 0.96 }}
       className="group cursor-pointer" tabIndex={0} onClick={() => openProduct(p.id)} onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); openProduct(p.id); } }}
       data-testid="card" data-id={p.id}>
       <div className="relative aspect-[4/5] overflow-hidden rounded-[26px] bg-[#f3ece2] ring-1 ring-line/60">
-        <img src={imgOf(p)} alt="" loading="lazy" className={cn("absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.04]", second && "group-hover:opacity-0", !hasPhoto(p) && "object-contain p-6")} />
-        {second && <img src={imgOf(p, 1)} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-0 transition duration-700 group-hover:opacity-100" />}
+        <img src={thumbOf(p)} alt="" loading="lazy" decoding="async" className={cn("absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.04]", second && "group-hover:opacity-0", !hasPhoto(p) && "object-contain p-6")} />
+        {second && <img src={thumbOf(p, 1)} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover opacity-0 transition duration-700 group-hover:opacity-100" />}
         {(out || p.badge) && <span className={cn("absolute left-3 top-3 rounded-full px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider", out ? "bg-ink/80 text-cream" : "bg-paper/90 text-clay backdrop-blur")}>{out ? "Sold out" : p.badge}</span>}
         <button disabled={out} aria-label={`Add ${p.name} to bag`} data-add={p.id}
           onClick={(e) => { e.stopPropagation(); if (p.options?.length) openProduct(p.id); else add(p.id); }}
@@ -115,6 +115,6 @@ function Card({ p, i }: { p: Product; i: number }) {
           {p.options?.length ? <small className="text-xs text-muted">· {p.options.length} options</small> : p.size ? <small className="text-xs text-muted">· {p.size}</small> : null}
         </div>
       </div>
-    </motion.article>
+    </m.article>
   );
 }

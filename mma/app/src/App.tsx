@@ -1,13 +1,45 @@
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Toaster } from "sonner";
-import { AppProvider } from "@/lib/state";
+import { AppProvider, useApp } from "@/lib/state";
+import { store } from "@/lib/utils";
 import { TopBar, Nav, Hero, Brands } from "@/sections/Top";
 import { Concerns, Consult, Faq, Footer, JoinBand, WhatsAppFloat } from "@/sections/Middle";
 import { Gallery } from "@/sections/Gallery";
 import { Shop } from "@/sections/Shop";
-import { Welcome } from "@/components/Welcome";
-import { BagSheet, ProductModal } from "@/components/Product";
-import { CheckoutSheet } from "@/components/Checkout";
-import { BookSheet } from "@/components/Book";
+
+// Pop-ups load only when they're first opened, so the page itself downloads less.
+const Welcome = lazy(() => import("@/components/Welcome"));
+const ProductModal = lazy(() => import("@/components/Product").then((m) => ({ default: m.ProductModal })));
+const BagSheet = lazy(() => import("@/components/Product").then((m) => ({ default: m.BagSheet })));
+const CheckoutSheet = lazy(() => import("@/components/Checkout").then((m) => ({ default: m.CheckoutSheet })));
+const BookSheet = lazy(() => import("@/components/Book").then((m) => ({ default: m.BookSheet })));
+
+/** Mounts its child the first time `on` becomes true, then keeps it (so closing animations still run). */
+function Once({ on, children }: { on: boolean; children: React.ReactNode }) {
+  const [seen, setSeen] = useState(on);
+  useEffect(() => { if (on) setSeen(true); }, [on]);
+  return seen ? <Suspense fallback={null}>{children}</Suspense> : null;
+}
+
+function Overlays() {
+  const { sheet, product, welcomeOpen, setWelcomeOpen, welcome } = useApp();
+  // first visit: open the welcome pages once
+  useEffect(() => {
+    if (!store.get("mmaSeenWelcome", false) && !welcome) {
+      const t = setTimeout(() => setWelcomeOpen(true), 350);
+      return () => clearTimeout(t);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <>
+      <Once on={!!product}><ProductModal /></Once>
+      <Once on={sheet === "bag"}><BagSheet /></Once>
+      <Once on={sheet === "checkout"}><CheckoutSheet /></Once>
+      <Once on={sheet === "book"}><BookSheet /></Once>
+      <Once on={welcomeOpen}><Welcome /></Once>
+    </>
+  );
+}
 
 export default function App() {
   return (
@@ -26,11 +58,7 @@ export default function App() {
       </main>
       <Footer />
       <WhatsAppFloat />
-      <ProductModal />
-      <BagSheet />
-      <CheckoutSheet />
-      <BookSheet />
-      <Welcome />
+      <Overlays />
       <Toaster position="top-center" toastOptions={{ classNames: { toast: "!rounded-2xl !bg-ink !text-cream !border-0 !font-sans", actionButton: "!bg-clay !text-white !rounded-full" } }} />
     </AppProvider>
   );

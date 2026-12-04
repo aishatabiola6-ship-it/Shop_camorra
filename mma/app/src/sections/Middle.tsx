@@ -1,8 +1,8 @@
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { useState } from "react";
 import { ArrowUpRight, Check, Clock, MessageCircle, Plus, Store, Video } from "lucide-react";
 import { useApp } from "@/lib/state";
-import { cn, money, openWA } from "@/lib/utils";
+import { cn, money, openWA, thumb } from "@/lib/utils";
 import { CONCERNS, STUDIO, PLACES } from "@/lib/config";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { MagicCard } from "@/components/ui/magic-card";
@@ -55,7 +55,7 @@ export function Concerns() {
                     </div>
                   </div>
                   {big && CONCERN_IMG[c.name] && (
-                    <img src={`img/p/${CONCERN_IMG[c.name]}.jpg`} alt="" loading="lazy"
+                    <img src={thumb(CONCERN_IMG[c.name])} alt="" loading="lazy"
                       className={cn("pointer-events-none absolute object-cover opacity-90 transition duration-700 group-hover:scale-105", i === 0 ? "-right-6 bottom-0 top-10 hidden w-[52%] rounded-tl-[28px] sm:block lg:top-1/3 lg:w-[64%]" : "-right-4 bottom-0 top-6 hidden w-[42%] rounded-tl-[28px] sm:block lg:w-[30%]")} />
                   )}
                 </MagicCard>
@@ -150,9 +150,9 @@ export function Faq() {
                   <span className="font-serif text-xl">{q}</span>
                   <span className={cn("grid size-8 shrink-0 place-items-center rounded-full bg-cream transition duration-300", open === i && "rotate-45 bg-ink text-cream")}><Plus className="size-4" /></span>
                 </button>
-                <motion.div initial={false} animate={{ height: open === i ? "auto" : 0, opacity: open === i ? 1 : 0 }} className="overflow-hidden">
+                <m.div initial={false} animate={{ height: open === i ? "auto" : 0, opacity: open === i ? 1 : 0 }} className="overflow-hidden">
                   <p className="px-6 pb-6 leading-relaxed text-muted">{a}</p>
-                </motion.div>
+                </m.div>
               </div>
             </BlurFade>
           ))}

@@ -1,9 +1,9 @@
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { useEffect, useState } from "react";
 import { Minus, Plus, ShoppingBag, Sparkles, Trash2, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { useApp } from "@/lib/state";
-import { cn, hasPhoto, imgOf, money } from "@/lib/utils";
+import { cn, hasPhoto, imgOf, money, thumbOf } from "@/lib/utils";
 import { Modal, Sheet } from "./ui/sheet";
 import { Button } from "./ui/button";
 
@@ -20,14 +20,14 @@ export function ProductModal() {
       {p && (
         <div className="grid md:grid-cols-[1.05fr_1fr]">
           <div className="relative bg-[#f3ece2] md:rounded-l-[28px]">
-            <motion.img key={img} initial={{ opacity: 0 }} animate={{ opacity: 1 }} src={imgOf(p, img)} alt={p.name}
+            <m.img key={img} initial={{ opacity: 0 }} animate={{ opacity: 1 }} src={imgOf(p, img)} alt={p.name}
               className={cn("aspect-[4/5] w-full object-cover md:rounded-l-[28px]", !hasPhoto(p) && "object-contain p-10")} />
             {(p.imgs?.length ?? 0) > 1 && (
               <div className="absolute inset-x-0 bottom-4 flex justify-center gap-2">
                 {p.imgs!.map((_, i) => (
                   <button key={i} aria-label={`Photo ${i + 1}`} aria-pressed={i === img} onClick={() => setImg(i)}
                     className={cn("size-14 overflow-hidden rounded-xl ring-2 transition", i === img ? "ring-ink" : "ring-white/70 opacity-75 hover:opacity-100")}>
-                    <img src={imgOf(p, i)} alt="" className="size-full object-cover" />
+                    <img src={thumbOf(p, i)} alt="" className="size-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -41,7 +41,7 @@ export function ProductModal() {
             {p.description && <p className="mt-5 leading-relaxed text-muted">{p.description}</p>}
             {p.how_to && <div className="mt-5 rounded-2xl bg-cream p-4 text-sm leading-relaxed"><b className="mb-1 flex items-center gap-1.5 font-semibold"><Sparkles className="size-3.5 text-clay" /> How to use</b>{p.how_to}</div>}
             {!!p.options?.length && (
-              <motion.div key={shake} animate={shake ? { x: [0, -6, 6, -3, 0] } : undefined} transition={{ duration: 0.3 }} className="mt-6">
+              <m.div key={shake} animate={shake ? { x: [0, -6, 6, -3, 0] } : undefined} transition={{ duration: 0.3 }} className="mt-6">
                 <b className="text-sm font-semibold">Choose one</b>
                 <div role="radiogroup" className="mt-2 flex flex-wrap gap-2">
                   {p.options.map((o) => (
@@ -49,7 +49,7 @@ export function ProductModal() {
                       className={cn("rounded-full border px-4 py-2 text-sm font-semibold transition", opt === o ? "border-ink bg-ink text-cream" : "border-line bg-paper hover:border-ink/40")}>{o}</button>
                   ))}
                 </div>
-              </motion.div>
+              </m.div>
             )}
             {p.stock > 0 && p.stock <= 3 && <p className="mt-4 text-sm font-semibold text-clay">Only {p.stock} left</p>}
             <div className="mt-auto flex gap-3 pt-7">
@@ -91,8 +91,8 @@ export function BagSheet() {
           {bag.map((l, i) => {
             const p = byId(l.id); if (!p) return null;
             return (
-              <motion.div layout key={l.id + (l.option ?? "")} className="flex gap-3 rounded-3xl bg-paper p-3 ring-1 ring-line">
-                <img src={imgOf(p)} alt="" className="size-20 shrink-0 rounded-2xl object-cover" />
+              <m.div layout key={l.id + (l.option ?? "")} className="flex gap-3 rounded-3xl bg-paper p-3 ring-1 ring-line">
+                <img src={thumbOf(p)} alt="" className="size-20 shrink-0 rounded-2xl object-cover" />
                 <div className="min-w-0 flex-1">
                   <b className="line-clamp-2 text-sm font-semibold leading-snug">{p.name}</b>
                   {l.option && <small className="text-xs font-semibold text-clay">{l.option}</small>}
@@ -106,7 +106,7 @@ export function BagSheet() {
                   </div>
                 </div>
                 <button onClick={() => remove(i)} aria-label={`Remove ${p.name}`} className="self-start p-1 text-muted transition hover:text-red-700"><Trash2 className="size-4" /></button>
-              </motion.div>
+              </m.div>
             );
           })}
           <div className="rounded-3xl border border-dashed border-clay/40 bg-blush/30 p-4 text-sm">

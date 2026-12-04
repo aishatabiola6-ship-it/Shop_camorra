@@ -1,7 +1,23 @@
-import { createClient } from "@supabase/supabase-js";
 import { SUPA, STUDIO } from "./config";
 
-export const sb = createClient(SUPA.url, SUPA.key, { auth: { persistSession: false, autoRefreshToken: false } });
+/* A tiny client for the database's REST API (much lighter than the full Supabase library). */
+type Res<T> = { data: T | null; error: { message: string } | null };
+const H = { apikey: SUPA.key, Authorization: `Bearer ${SUPA.key}`, "Content-Type": "application/json" };
+async function call<T>(path: string, init?: RequestInit): Promise<Res<T>> {
+  try {
+    const r = await fetch(`${SUPA.url}/rest/v1/${path}`, { ...init, headers: H });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) return { data: null, error: { message: String(j?.message ?? "error " + r.status) } };
+    return { data: j as T, error: null };
+  } catch {
+    return { data: null, error: { message: "offline" } };
+  }
+}
+export const sb = {
+  /** e.g. sb.get("mma_products?select=*&order=sort") */
+  get: <T = unknown>(path: string) => call<T>(path),
+  rpc: <T = unknown>(name: string, args: Record<string, unknown>) => call<T>(`rpc/${name}`, { method: "POST", body: JSON.stringify(args) }),
+};
 
 /** Calls one of the site's edge functions. Returns the JSON body; non-2xx answers come back as {error}. */
 export async function fn<T = Record<string, unknown>>(name: string, body: unknown): Promise<T & { error?: string }> {

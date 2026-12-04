@@ -7,7 +7,7 @@ import { cn, dayLong, errKey, fromYmd, hr, money, openWA, store } from "@/lib/ut
 import { Sheet } from "./ui/sheet";
 import { Button } from "./ui/button";
 import { Field, Input, Textarea } from "./ui/input";
-import { CodeCard, Spinner } from "./Welcome";
+import { CodeCard, Spinner } from "./CodeCard";
 import { payMsg } from "./Checkout";
 
 const MODES = [

@@ -3,11 +3,11 @@ import { ArrowLeft, Check, CreditCard, Lock, Tag } from "lucide-react";
 import { useApp } from "@/lib/state";
 import { sb, payWithFlutterwave, type PayResult } from "@/lib/api";
 import { DELIVERY, PLACES, STATE_ZONE } from "@/lib/config";
-import { cn, errKey, imgOf, money, store } from "@/lib/utils";
+import { cn, errKey, money, store, thumbOf } from "@/lib/utils";
 import { Sheet } from "./ui/sheet";
 import { Button } from "./ui/button";
 import { Field, Input, Select } from "./ui/input";
-import { Spinner } from "./Welcome";
+import { Spinner } from "./CodeCard";
 
 type Order = { no: string; sub: number; disc: number; fee: number; total: number; items: { name: string; qty: number; price: number; option?: string | null }[]; tx_ref: string; paid: boolean };
 type Ship = { id: string; name: string; fee: number; eta: string };
@@ -178,7 +178,7 @@ export function CheckoutSheet() {
       <h4 className="mb-3 mt-7 font-sans text-xs font-bold uppercase tracking-[0.18em] text-muted">Order summary</h4>
       <div className="grid gap-2 rounded-3xl bg-paper p-4 ring-1 ring-line">
         {bag.map((l) => { const p = byId(l.id); return p ? (
-          <div key={l.id + (l.option ?? "")} className="flex items-center gap-3 text-sm"><img src={imgOf(p)} alt="" className="size-11 rounded-xl object-cover" /><span className="flex-1">{p.name}{l.option ? ` · ${l.option}` : ""} <span className="text-muted">× {l.qty}</span></span><b>{money(p.price * l.qty)}</b></div>
+          <div key={l.id + (l.option ?? "")} className="flex items-center gap-3 text-sm"><img src={thumbOf(p)} alt="" className="size-11 rounded-xl object-cover" /><span className="flex-1">{p.name}{l.option ? ` · ${l.option}` : ""} <span className="text-muted">× {l.qty}</span></span><b>{money(p.price * l.qty)}</b></div>
         ) : null; })}
         <Totals sub={subtotal} disc={disc} fee={sh ? fee : null} total={total} shipName={sh?.name} />
       </div>
