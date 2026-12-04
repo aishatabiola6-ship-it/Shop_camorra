@@ -51,7 +51,7 @@ const today = todayKey();
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
 function el(tag, props, ...kids) { const e = document.createElement(tag); if (props) for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? "" : v); } for (const c of kids) if (c != null) e.append(c); return e; }
 function showError(id, msg) { const e = $(id); e.textContent = msg || ""; e.hidden = !msg; }
-function show(screen) { for (const s of ["welcome", "auth", "onboard", "hello-screen", "app"]) $(s).hidden = s !== screen; window.scrollTo(0, 0); }
+function show(screen) { for (const s of ["welcome", "auth", "setup", "prep", "app"]) $(s).hidden = s !== screen; window.scrollTo(0, 0); }
 function applyTheme(t) { document.documentElement.dataset.bg = BACKGROUNDS.some(b => b[0] === t) ? t : "auto"; try { localStorage.setItem("bloom-theme", document.documentElement.dataset.bg); } catch {} }
 try { const t = localStorage.getItem("bloom-theme"); if (t) applyTheme(t); } catch {}
 
@@ -156,44 +156,33 @@ const splashDone = new Promise(r => setTimeout(r, reduced ? 300 : 1900));
 function hideSplash() { const s = $("splash"); s.classList.add("gone"); setTimeout(() => s.remove(), 600); }
 
 // =====================================================================
-// 1b. Welcome screens (first visit on this device)
+// 1b. Welcome: get started, or sign in
 // =====================================================================
-let wlIndex = 0;
-const seenWelcome = () => { try { return localStorage.getItem("bloom-welcomed") === "1"; } catch { return false; } };
-function goWelcome(i) {
-  wlIndex = i;
-  document.querySelectorAll("#welcome .slide").forEach(s => { s.hidden = +s.dataset.i !== i; });
-  document.querySelectorAll("#welcome .wdot").forEach(d => d.setAttribute("aria-current", +d.dataset.go === i ? "true" : "false"));
-  $("wlNext").textContent = i === 2 ? "Let's bloom" : "Next";
-  $("wlSkip").style.visibility = i === 2 ? "hidden" : "visible";
-}
-function finishWelcome() { try { localStorage.setItem("bloom-welcomed", "1"); } catch {} show("auth"); $("authName").focus(); }
-$("wlNext").addEventListener("click", () => { if (wlIndex < 2) goWelcome(wlIndex + 1); else finishWelcome(); });
-$("wlSkip").addEventListener("click", finishWelcome);
-document.querySelectorAll("#welcome .wdot").forEach(d => d.addEventListener("click", () => goWelcome(+d.dataset.go)));
-// swipe between screens on phones
-let touchX = null;
-$("welcome").addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
-$("welcome").addEventListener("touchend", e => {
-  if (touchX == null) return; const dx = e.changedTouches[0].clientX - touchX; touchX = null;
-  if (dx < -50 && wlIndex < 2) goWelcome(wlIndex + 1); else if (dx > 50 && wlIndex > 0) goWelcome(wlIndex - 1);
-});
+$("getStarted").addEventListener("click", () => startSetup(false));
+$("haveAccount").addEventListener("click", () => { setAuthMode("signin"); $("authCode").hidden = true; $("authStart").hidden = false; show("auth"); });
 
 // =====================================================================
 // 2. Sign in / create account
 // =====================================================================
-let authMode = "create", pendingEmail = "", pendingName = "", resendAt = 0;
+let authMode = "create", pendingEmail = "", pendingName = "", resendAt = 0, sdraft = null;
 function setAuthMode(m) {
   authMode = m;
   $("tabCreate").setAttribute("aria-selected", m === "create"); $("tabSignin").setAttribute("aria-selected", m === "signin");
-  $("authTitle").textContent = m === "create" ? "Create your account" : "Welcome back";
-  $("authSub").textContent = m === "create" ? "Track your period, ovulation and symptoms. Your data is private to you." : "Sign in to see your cycle.";
-  $("nameField").hidden = m !== "create";
+  $("authTitle").textContent = m === "create" ? "Keep your cycle private" : "Welcome back";
+  $("authSub").textContent = m === "create" ? "Create your account so only you can see your cycle, on any device." : "Sign in to see your cycle.";
+  $("authArt").hidden = m !== "create";
+  const knownName = sdraft && sdraft.name;
+  if (knownName && !$("authName").value) $("authName").value = sdraft.name;
+  $("nameField").hidden = m !== "create" || !!knownName;
   $("passField").hidden = m !== "signin"; $("codeInstead").hidden = m !== "signin";
   $("sendCode").textContent = m === "create" ? "Create account" : "Sign in";
   showError("authError", "");
 }
 $("tabCreate").addEventListener("click", () => setAuthMode("create"));
+$("authBack").addEventListener("click", () => {
+  if (!$("authCode").hidden) { $("authCode").hidden = true; $("authStart").hidden = false; return; }
+  if (authMode === "create" && sdraft && sdraft.goal) { setupStep = SETUP.length - 1; show("setup"); renderSetup(); } else show("welcome");
+});
 $("tabSignin").addEventListener("click", () => setAuthMode("signin"));
 $("previewNote").hidden = !PREVIEW;
 
@@ -304,7 +293,10 @@ async function afterSignIn() {
       days[r.day] = e;
     }
     applyTheme(profile.theme);
-    if (!profile.onboarded) startOnboarding(); else openApp();
+    if (!profile.onboarded) {
+      const d = loadDraft();
+      if (d && d.goal && d.name) { sdraft = d; await finishSetup(); } else startSetup(true);
+    } else { clearDraft(); openApp(); }
   } catch (e) {
     show("auth"); $("authCode").hidden = true; $("authStart").hidden = false;
     showError("authError", "Signed in, but Bloom couldn't load your data. " + authErrorText(e));
@@ -312,15 +304,146 @@ async function afterSignIn() {
 }
 
 // =====================================================================
-// 3. Onboarding
+// 3. Quick setup: four questions, one per screen, before the account
 // =====================================================================
-let step = 0, draft = null;
-const thisYear = new Date().getFullYear();
-
-function optionBtn({ label, desc, pressed, multi, onClick }) {
-  return el("button", { type: "button", class: "option" + (multi ? " multi" : ""), "aria-pressed": pressed ? "true" : "false", onclick: onClick },
-    el("span", { class: "tick" }), el("span", null, el("strong", { text: label }), desc ? el("span", { class: "d", text: desc }) : null));
+let setupStep = 0, setupPostAuth = false, setupMonth = today.slice(0, 7);
+const loadDraft = () => { try { return JSON.parse(localStorage.getItem("bloom-draft")) || null; } catch { return null; } };
+const saveDraft = () => { try { localStorage.setItem("bloom-draft", JSON.stringify(sdraft)); } catch {} };
+const clearDraft = () => { try { localStorage.removeItem("bloom-draft"); } catch {} };
+const newDraft = () => ({ goal: null, last: null, unknown: false, cycle: 28, period: 5, name: "" });
+const GOAL_COLORS = { track: "var(--period)", conceive: "var(--fertile)", avoid: "var(--luteal)", understand: "var(--follic)" };
+const GOAL_ICON = {
+  track: '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/>',
+  conceive: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  avoid: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+  understand: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+};
+function wheel({ label, min, max, value, onChange }) {
+  const H = 44, items = [];
+  for (let v = min; v <= max; v++) items.push(el("div", { class: "wh-item", "data-v": v, text: String(v) }));
+  const list = el("div", { class: "wh-list", tabindex: "0", role: "spinbutton", "aria-label": label, "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": value },
+    el("div", { class: "wh-pad" }), ...items, el("div", { class: "wh-pad" }));
+  const mark = () => { items.forEach(i => i.classList.toggle("on", +i.dataset.v === value)); list.setAttribute("aria-valuenow", value); };
+  const go = v => list.scrollTo({ top: (v - min) * H, behavior: reduced ? "auto" : "smooth" });
+  list.addEventListener("scroll", () => { const v = Math.min(max, Math.max(min, min + Math.round(list.scrollTop / H))); if (v !== value) { value = v; onChange(v); mark(); } });
+  list.addEventListener("keydown", e => { if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); go(Math.min(max, Math.max(min, value + (e.key === "ArrowDown" ? 1 : -1)))); } });
+  items.forEach(i => i.addEventListener("click", () => go(+i.dataset.v)));
+  requestAnimationFrame(() => { list.scrollTop = (value - min) * H; mark(); });
+  return el("div", { class: "wheel" }, el("div", { class: "wh-label", text: label }), el("div", { class: "wh-frame" }, el("div", { class: "wh-sel" }), list));
 }
+function miniCalendar(box) {
+  box.replaceChildren();
+  const [y, m] = setupMonth.split("-").map(Number);
+  const first = toKey(new Date(Date.UTC(y, m - 1, 1))), start = addDays(first, -fromKey(first).getUTCDay());
+  const canNext = setupMonth < today.slice(0, 7), canPrev = setupMonth > addDays(today, -365).slice(0, 7);
+  const shift = n => { setupMonth = toKey(new Date(Date.UTC(y, m - 1 + n, 1))).slice(0, 7); miniCalendar(box); };
+  box.append(el("div", { class: "mc-head" },
+    el("button", { type: "button", class: "icon-btn", "aria-label": "Previous month", disabled: !canPrev, onclick: () => shift(-1) }, "‹"),
+    el("strong", { text: fmt(first, { month: "long", year: "numeric" }) }),
+    el("button", { type: "button", class: "icon-btn", "aria-label": "Next month", disabled: !canNext, onclick: () => shift(1) }, "›")));
+  const g = el("div", { class: "mc-grid" });
+  for (const d of ["S", "M", "T", "W", "T", "F", "S"]) g.append(el("span", { class: "mc-dow", text: d }));
+  for (let i = 0; i < 42; i++) {
+    const k = addDays(start, i);
+    if (i >= 35 && k.slice(0, 7) !== setupMonth) break;
+    const out = k.slice(0, 7) !== setupMonth, future = k > today;
+    g.append(el("button", { type: "button", class: "mc-day" + (out ? " out" : "") + (k === sdraft.last && !sdraft.unknown ? " on" : "") + (k === today ? " today" : ""),
+      disabled: future, "aria-label": fmt(k, { weekday: "long", month: "long", day: "numeric" }), "aria-pressed": k === sdraft.last ? "true" : "false",
+      onclick: () => { sdraft.last = k; sdraft.unknown = false; showError("setupError", ""); renderSetup(); } }, String(+k.slice(8))));
+  }
+  box.append(g);
+}
+const SETUP = [
+  { title: () => "What brings you to Bloom?", sub: "We'll shape your home screen around it. You can change this any time.",
+    render(b) {
+      const o = el("div", { class: "goal-opts" });
+      for (const [k, l, d] of GOALS) {
+        const ic = el("span", { class: "goal-ic" }); ic.style.setProperty("--c", GOAL_COLORS[k]);
+        ic.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GOAL_ICON[k]}</svg>`;
+        o.append(el("button", { type: "button", class: "goal-opt", "aria-pressed": sdraft.goal === k ? "true" : "false", onclick: () => { sdraft.goal = k; showError("setupError", ""); renderSetup(); } },
+          ic, el("span", null, el("strong", { text: l }), el("span", { class: "d", text: d })), el("span", { class: "tick" })));
+      }
+      b.append(o);
+    },
+    valid: () => sdraft.goal ? "" : "Choose one to continue." },
+  { title: () => "When did your last period start?", sub: "Tap the first day. A rough guess is fine.",
+    render(b) {
+      const box = el("div", { class: "mini-cal" }); b.append(box); miniCalendar(box);
+      b.append(el("button", { type: "button", class: "link-btn center-link" + (sdraft.unknown ? " chosen" : ""), onclick: () => { sdraft.unknown = !sdraft.unknown; if (sdraft.unknown) sdraft.last = null; showError("setupError", ""); renderSetup(); } },
+        sdraft.unknown ? "✓ I don't remember. Bloom will learn as you log." : "I don't remember"));
+    },
+    valid: () => sdraft.last || sdraft.unknown ? "" : "Tap the day your last period started, or choose “I don't remember”." },
+  { title: () => "How long is your usual cycle?", sub: "From the first day of one period to the first day of the next. Not sure? Keep the usual.",
+    render(b) {
+      b.append(el("div", { class: "wheels" },
+        wheel({ label: "Cycle length · days", min: 18, max: 50, value: sdraft.cycle, onChange: v => { sdraft.cycle = v; } }),
+        wheel({ label: "Period length · days", min: 1, max: 12, value: sdraft.period, onChange: v => { sdraft.period = v; } })));
+    },
+    valid: () => "" },
+  { title: () => "What should we call you?", sub: "Just your first name, so Bloom can greet you.",
+    render(b) {
+      const inp = el("input", { id: "setupName", maxlength: "60", autocomplete: "given-name", placeholder: "First name", "aria-label": "First name", value: sdraft.name || "" });
+      inp.addEventListener("input", () => { sdraft.name = inp.value.trim(); });
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") $("setupNext").click(); });
+      b.append(el("div", { class: "field" }, inp));
+      setTimeout(() => inp.focus(), 60);
+    },
+    valid: () => sdraft.name ? "" : "Enter your first name." },
+];
+function startSetup(postAuth) {
+  setupPostAuth = !!postAuth;
+  sdraft = loadDraft() || newDraft();
+  if (postAuth && profile && profile.name && !sdraft.name) sdraft.name = profile.name;
+  setupStep = 0; setupMonth = (sdraft.last || today).slice(0, 7);
+  show("setup"); renderSetup();
+}
+function renderSetup() {
+  const s = SETUP[setupStep], b = $("setupBody");
+  b.replaceChildren(el("h1", { text: s.title() }), el("p", { class: "muted", text: s.sub }));
+  s.render(b);
+  $("setupBar").style.width = ((setupStep + 1) / SETUP.length * 100) + "%";
+  $("setupCount").textContent = `${setupStep + 1} of ${SETUP.length}`;
+  $("setupBack").style.visibility = setupStep === 0 && setupPostAuth ? "hidden" : "visible";
+  $("setupNext").textContent = setupStep === SETUP.length - 1 ? "Finish" : "Continue";
+}
+$("setupBack").addEventListener("click", () => { showError("setupError", ""); if (setupStep > 0) { setupStep--; renderSetup(); } else if (!setupPostAuth) show("welcome"); });
+$("setupNext").addEventListener("click", () => {
+  const err = SETUP[setupStep].valid();
+  if (err) { showError("setupError", err); return; }
+  showError("setupError", ""); saveDraft();
+  if (setupStep < SETUP.length - 1) { setupStep++; renderSetup(); window.scrollTo(0, 0); } else runPrep();
+});
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function runPrep() {
+  show("prep");
+  $("prepTitle").textContent = `Setting things up for you, ${sdraft.name}`;
+  const items = [...$("prepList").children];
+  items[1].textContent = sdraft.goal === "track" ? "Predicting your next period" : "Predicting your fertile window";
+  items.forEach(li => li.classList.remove("done"));
+  const arc = $("prepArc"); arc.style.transition = "none"; arc.style.strokeDashoffset = "314.2"; arc.getBoundingClientRect();
+  arc.style.transition = `stroke-dashoffset ${reduced ? .3 : 2.6}s ease-in-out`; arc.style.strokeDashoffset = "0";
+  for (const li of items) { await sleep(reduced ? 100 : 800); li.classList.add("done"); }
+  await sleep(reduced ? 200 : 700);
+  let signedIn = setupPostAuth;
+  if (!signedIn) { try { signedIn = !!(await Backend.session()); } catch {} }
+  if (signedIn) await finishSetup();
+  else { $("authName").value = sdraft.name; setAuthMode("create"); $("authCode").hidden = true; $("authStart").hidden = false; show("auth"); }
+}
+async function finishSetup() {
+  const d = sdraft;
+  const p = {
+    name: d.name, goal: d.goal, last_period_start: d.unknown ? null : d.last, cycle_len: d.cycle, period_len: d.period,
+    regularity: "unsure", birth_control: "none", conditions: [],
+    reminders: Object.assign(remDefaults(), d.goal === "conceive" ? { fertile: true, ovulation: true, lhTest: true } : {}),
+    theme: (profile && profile.theme) || "auto", onboarded: true,
+  };
+  try {
+    await Backend.saveProfile(p);
+    profile = normProfile(Object.assign({}, profile || {}, p)); clearDraft();
+    openApp(); toast(`Welcome to Bloom, ${profile.name}`);
+  } catch (e) { show("setup"); setupStep = SETUP.length - 1; renderSetup(); showError("setupError", "Bloom couldn't save your answers. " + authErrorText(e)); }
+}
+
 function bgPicker(container, current, onPick) {
   container.replaceChildren();
   for (const [key, name, desc, art] of BACKGROUNDS) {
@@ -329,176 +452,6 @@ function bgPicker(container, current, onPick) {
       onclick: () => { onPick(key); bgPicker(container, key, onPick); } }, sw, el("span", { class: "nm" }, name, el("small", { text: desc }))));
   }
 }
-
-const STEPS = [
-  { // name
-    render(b) {
-      b.append(el("h1", { text: "What should we call you?" }), el("p", { class: "muted", text: "Bloom uses your first name to greet you." }),
-        el("div", { class: "field" }, el("label", { for: "obName", text: "First name" }), el("input", { id: "obName", maxlength: "60", autocomplete: "given-name", value: draft.name })));
-      setTimeout(() => $("obName").focus(), 50);
-    },
-    collect() { const v = $("obName").value.trim(); if (!v) return "Enter your first name."; draft.name = v; },
-  },
-  { // password (optional)
-    optional: true, skipLabel: "Skip, I'll use email codes",
-    render(b) {
-      b.append(el("h1", { text: "Create a password" }), el("p", { class: "muted", text: "Next time you can sign in straight away with your email and password, without waiting for a code. You can skip this and keep using codes." }),
-        el("div", { class: "field" }, el("label", { for: "obPass", text: "Password" }), el("input", { id: "obPass", type: "password", autocomplete: "new-password", placeholder: "At least 8 characters", value: draft.password || "" })),
-        el("div", { class: "field" }, el("label", { for: "obPass2", text: "Type it again" }), el("input", { id: "obPass2", type: "password", autocomplete: "new-password", value: draft.password || "" })));
-    },
-    collect() {
-      const p1 = $("obPass").value, p2 = $("obPass2").value;
-      if (!p1 && !p2) { draft.password = ""; return; }
-      if (p1.length < 8) return "Use at least 8 characters for your password.";
-      if (p1 !== p2) return "The two passwords don't match.";
-      draft.password = p1;
-    },
-  },
-  { // goal
-    render(b) {
-      b.append(el("h1", { text: `Hi ${draft.name}. What brings you to Bloom?` }), el("p", { class: "muted", text: "This shapes what Bloom shows you first. You can change it any time." }));
-      const o = el("div", { class: "options" });
-      for (const [k, l, d] of GOALS) o.append(optionBtn({ label: l, desc: d, pressed: draft.goal === k, onClick: () => { draft.goal = k; if (k === "conceive") { draft.reminders.fertile = true; draft.reminders.ovulation = true; draft.reminders.lhTest = true; } rerenderStep(); } }));
-      b.append(o);
-    },
-    collect() { if (!draft.goal) return "Choose what you'd like to use Bloom for."; },
-  },
-  { // cycle basics
-    render(b) {
-      b.append(el("h1", { text: "Tell us about your cycle" }), el("p", { class: "muted", text: "Bloom uses this for its first predictions. They get more accurate as you log." }));
-      const unknown = draft.last_period_start === "unknown";
-      b.append(el("div", { class: "field" }, el("label", { for: "obLast", text: "When did your last period start?" }),
-        el("input", { id: "obLast", type: "date", max: today, min: addDays(today, -365), value: unknown ? "" : (draft.last_period_start || ""), disabled: unknown })),
-        el("label", { class: "check-row", for: "obLastUnknown" }, el("input", { id: "obLastUnknown", type: "checkbox", checked: unknown, onchange: e => { draft.last_period_start = e.target.checked ? "unknown" : null; rerenderStep(); } }), "I don't remember"));
-      b.append(el("div", { class: "two" },
-        el("div", { class: "field" }, el("label", { for: "obCycle", text: "Usual cycle length (days)" }), el("input", { id: "obCycle", type: "number", min: "18", max: "50", value: draft.cycle_len }), el("span", { class: "fine", text: "From the first day of one period to the next. Most are 21–35. Not sure? Leave 28." })),
-        el("div", { class: "field" }, el("label", { for: "obPeriod", text: "Usual period length (days)" }), el("input", { id: "obPeriod", type: "number", min: "1", max: "12", value: draft.period_len }), el("span", { class: "fine", text: "Most last 3–7 days. Not sure? Leave 5." }))));
-    },
-    collect() {
-      if (draft.last_period_start !== "unknown") {
-        const v = $("obLast").value;
-        if (!v) return "Pick the day your last period started, or tick “I don't remember”.";
-        if (v > today) return "That date is in the future. Pick the day your last period started.";
-        draft.last_period_start = v;
-      }
-      const c = Math.round(+$("obCycle").value), p = Math.round(+$("obPeriod").value);
-      if (!(c >= 18 && c <= 50)) return "Enter a cycle length from 18 to 50 days.";
-      if (!(p >= 1 && p <= 12)) return "Enter a period length from 1 to 12 days.";
-      draft.cycle_len = c; draft.period_len = p;
-    },
-  },
-  { // age, regularity, birth control
-    render(b) {
-      b.append(el("h1", { text: "A little about you" }), el("p", { class: "muted", text: "These help Bloom explain your cycle accurately." }));
-      const yr = el("select", { id: "obYear" }, el("option", { value: "", text: "Choose a year" }));
-      for (let y = thisYear - 13; y >= thisYear - 70; y--) yr.append(el("option", { value: String(y), text: String(y), selected: draft.birth_year === y }));
-      b.append(el("div", { class: "field" }, el("label", { for: "obYear", text: "Year you were born" }), yr, el("span", { class: "fine", text: "Bloom is for people aged 13 and over." })));
-      b.append(el("div", { class: "label", text: "Are your cycles regular?" }));
-      const reg = el("div", { class: "seg" });
-      for (const [k, l] of [["regular", "Yes, mostly"], ["irregular", "No, they vary a lot"], ["unsure", "I'm not sure"]])
-        reg.append(el("button", { type: "button", class: "chip", "aria-pressed": draft.regularity === k ? "true" : "false", onclick: () => { saveYear(); draft.regularity = k; rerenderStep(); } }, l));
-      b.append(reg);
-      const bc = el("select", { id: "obBC" }, el("option", { value: "", text: "Choose one" }));
-      for (const [k, l] of BIRTH_CONTROL) bc.append(el("option", { value: k, text: l, selected: draft.birth_control === k }));
-      b.append(el("div", { class: "field" }, el("label", { for: "obBC", text: "Birth control you use now" }), bc));
-    },
-    collect() {
-      saveYear();
-      if (!draft.birth_year) return "Choose the year you were born.";
-      if (!draft.regularity) return "Tell us whether your cycles are regular.";
-      const bc = $("obBC").value; if (!bc) return "Choose your current birth control, or None.";
-      draft.birth_control = bc;
-    },
-  },
-  { // conditions
-    optional: true,
-    render(b) {
-      b.append(el("h1", { text: "Any of these apply to you?" }), el("p", { class: "muted", text: "Optional. Some conditions change how predictable cycles are, so Bloom adjusts its advice. Choose all that apply." }));
-      const o = el("div", { class: "options" });
-      for (const [k, l] of CONDITIONS) o.append(optionBtn({ label: l, multi: true, pressed: draft.conditions.includes(k), onClick: () => { const s = new Set(draft.conditions); s.has(k) ? s.delete(k) : s.add(k); draft.conditions = [...s]; rerenderStep(); } }));
-      o.append(optionBtn({ label: "None of these", multi: true, pressed: draft.conditionsNone, onClick: () => { draft.conditionsNone = !draft.conditionsNone; if (draft.conditionsNone) draft.conditions = []; rerenderStep(); } }));
-      b.append(o);
-    },
-    collect() {},
-  },
-  { // reminders
-    render(b) {
-      b.append(el("h1", { text: "Which reminders would you like?" }), el("p", { class: "muted", text: "You'll see these in Bloom, and you can add them to your phone's calendar." }));
-      b.append(reminderToggles(draft.reminders, () => {}, true));
-    },
-    collect() {},
-  },
-  { // background
-    render(b) {
-      b.append(el("h1", { text: "Choose your look" }), el("p", { class: "muted", text: "Pick a background. You can change it later in Settings." }));
-      const g = el("div", { class: "bg-grid" }); b.append(g);
-      bgPicker(g, draft.theme, k => { draft.theme = k; applyTheme(k); });
-    },
-    collect() {},
-  },
-];
-function saveYear() { const y = $("obYear"); if (y && y.value) draft.birth_year = +y.value; }
-
-function startOnboarding() {
-  draft = JSON.parse(JSON.stringify(profile));
-  draft.conditionsNone = false;
-  step = profile.name ? 1 : 0;
-  show("onboard"); renderStep();
-}
-function rerenderStep() { renderStep(); }
-function renderStep(keepError) {
-  const s = STEPS[step], b = $("onbBody");
-  b.replaceChildren(); s.render(b);
-  $("onbCount").textContent = `Step ${step + 1} of ${STEPS.length}`;
-  $("onbBar").style.width = ((step + 1) / STEPS.length * 100) + "%";
-  $("onbBack").style.visibility = step === 0 ? "hidden" : "visible";
-  $("onbSkip").hidden = !s.optional; $("onbSkip").textContent = s.skipLabel || "Skip";
-  $("onbNext").textContent = step === STEPS.length - 1 ? "Start tracking" : "Continue";
-  if (!keepError) showError("onbError", "");
-}
-$("onbBack").addEventListener("click", () => { if (step > 0) { step--; renderStep(); } });
-$("onbSkip").addEventListener("click", () => { if (STEPS[step].skipLabel) draft.password = ""; step++; renderStep(); });
-$("onbNext").addEventListener("click", async () => {
-  const err = STEPS[step].collect();
-  if (err) { showError("onbError", err); return; }
-  if (step < STEPS.length - 1) { step++; renderStep(); return; }
-  $("onbNext").disabled = true; $("onbNext").textContent = "Saving…";
-  const p = {
-    name: draft.name, goal: draft.goal, birth_year: draft.birth_year, regularity: draft.regularity, birth_control: draft.birth_control,
-    conditions: draft.conditions, last_period_start: draft.last_period_start === "unknown" ? null : draft.last_period_start,
-    cycle_len: draft.cycle_len, period_len: draft.period_len, reminders: draft.reminders, theme: draft.theme, onboarded: true,
-  };
-  try {
-    if (draft.password) { try { await Backend.setPassword(draft.password); } catch (e) { toast("Your password wasn't saved. You can set it later in Settings."); } }
-    await Backend.saveProfile(p); profile = normProfile(p); showHello();
-  }
-  catch (e) { showError("onbError", "Bloom couldn't save your answers. " + authErrorText(e)); }
-  $("onbNext").disabled = false; $("onbNext").textContent = "Start tracking";
-});
-
-// Welcome screen shown once, right after someone finishes setting up
-function showHello() {
-  $("helloTitle").textContent = `Welcome to Bloom, ${profile.name}`;
-  const intro = {
-    track: "You're all set. Bloom will learn your rhythm and let you know before your period arrives.",
-    conceive: "You're all set. Bloom will show your most fertile days so you know the best time to try. We're rooting for you.",
-    avoid: "You're all set. Bloom will show the days pregnancy is most likely, so you can plan with confidence.",
-    understand: "You're all set. Bloom will help you connect your moods, energy and symptoms to your cycle.",
-  }[profile.goal] || "You're all set.";
-  $("helloIntro").textContent = intro;
-  const items = [
-    ["var(--period)", "Log your period", "Tap “Period started today” when it begins, or pick a day on the calendar."],
-    ["var(--luteal)", "Check in daily", "Add symptoms and moods in seconds. Patterns appear after a cycle or two."],
-    ["var(--fertile)", "Get reminders", "Add Bloom's reminders to your phone's calendar so nothing catches you off guard."],
-  ];
-  const list = $("helloList"); list.replaceChildren();
-  for (const [c, t, d] of items) {
-    const dot = el("span", { class: "gdot" }); dot.style.background = c;
-    list.append(el("li", null, dot, el("div", null, el("strong", { text: t }), el("span", { text: d }))));
-  }
-  show("hello-screen");
-}
-$("helloGo").addEventListener("click", () => { openApp(); toast(`Your cycle starts here, ${profile.name}`); });
 
 // =====================================================================
 // 4. Tracker
@@ -653,17 +606,18 @@ function materializeSetupPeriod() {
 function openApp() {
   materializeSetupPeriod();
   show("app");
-  const h = new Date().getHours();
-  const part = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  $("hello").textContent = profile.name ? `${part}, ${profile.name}` : part;
+  $("hello").textContent = profile.name ? `Hi, ${profile.name}` : "Hi there";
+  $("dateLine").textContent = fmt(today, { weekday: "long", day: "numeric", month: "long" });
+  showTab("today");
   render();
 }
 function render() {
   const a = analyse();
   document.body.classList.toggle("no-fertile", !fertileShown());
+  document.body.classList.toggle("has-fertile", fertileShown());
   $("bcHint").hidden = fertileShown();
   renderContext();
-  renderLove(a); renderFertility(a); renderRing(a); renderStats(a); renderCalendar(a); renderPanel(a); renderPhases(a); renderReminders(a);
+  renderLove(a); renderFertility(a); renderRing(a); renderHero(a); renderWeek(a); renderStats(a); renderCalendar(a); renderPanel(a); renderPhases(a); renderReminders(a);
 }
 const seenNotes = () => { try { return JSON.parse(localStorage.getItem("bloom-notes-seen")) || []; } catch { return []; } };
 function renderContext() {
@@ -839,8 +793,59 @@ function renderPanel(a) {
   renderPeriodActions(a, k, future);
   renderSigns(k, d, future);
   const ta = $("note"); if (document.activeElement !== ta) ta.value = d.note || ""; ta.disabled = future;
-  $("startToday").disabled = !!(days[today] && ["light", "medium", "heavy"].includes(days[today].flow));
+
 }
+// ---------- tabs ----------
+function showTab(name) {
+  document.querySelectorAll(".pane").forEach(p => { p.hidden = p.dataset.pane !== name; });
+  document.querySelectorAll(".tabbar [data-tab]").forEach(b => { if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll(".tabbar [data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+$("tabSettings").addEventListener("click", () => openSettings());
+// jump to today's log in the Calendar tab, at the right section
+function goLog(targetId, day) {
+  selected = day || today; viewMonth = selected.slice(0, 7); showTab("calendar"); render();
+  const t = $(targetId); if (!t) return;
+  t.scrollIntoView({ behavior: "auto", block: "center" });
+  const f = t.tagName === "INPUT" || t.tagName === "TEXTAREA" ? t : t.querySelector("button");
+  if (f) f.focus({ preventScroll: true });
+}
+document.querySelectorAll(".quick [data-go]").forEach(b => b.addEventListener("click", () => goLog(b.dataset.go)));
+
+// ---------- week strip and prediction card ----------
+function renderWeek(a) {
+  const box = $("week"); box.replaceChildren();
+  const start = addDays(today, -fromKey(today).getUTCDay()), fert = fertileShown();
+  for (let i = 0; i < 7; i++) {
+    const k = addDays(start, i), d = days[k] || {};
+    const b = el("button", { type: "button", class: "wk" }, el("span", { class: "wk-d", text: fmt(k, { weekday: "narrow" }) }), el("span", { class: "wk-n", text: String(+k.slice(8)) }));
+    if (["light", "medium", "heavy"].includes(d.flow)) b.classList.add("flow");
+    else if (a.pred.has(k) && k > today) b.classList.add("pred");
+    else if (fert && a.fertile.has(k) && k >= (a.lastStart || "")) b.classList.add(a.ovu.has(k) ? "ovu" : "fertile");
+    if (k === today) b.classList.add("today");
+    b.setAttribute("aria-label", fmt(k, { weekday: "long", month: "long", day: "numeric" }));
+    b.addEventListener("click", () => goLog("panelTitle", k));
+    box.append(b);
+  }
+}
+function renderHero(a) {
+  const d = days[today] || {}, onPeriod = ["light", "medium", "heavy"].includes(d.flow);
+  $("startTodayLabel").textContent = onPeriod ? "Period logged" : "Log period";
+  let label = "Prediction", title, sub = "";
+  if (!a.lastStart) { title = "Let's start"; sub = "Log your period to see your predictions."; }
+  else {
+    const po = phaseOf(a, today), f = fertilityOf(a, today), cd = diff(today, a.lastStart) + 1;
+    if (a.late > 0) title = `Period ${a.late} day${a.late > 1 ? "s" : ""} late`;
+    else if (onPeriod || (po && po.phase === "period")) { label = "Today"; title = `Period day ${cd}`; }
+    else if (po && po.phase === "ovulation") title = "Ovulation day";
+    else if (po && po.phase === "fertile") title = "Fertile window";
+    else { const u = diff(a.nextStart, today); title = u === 0 ? "Period due today" : `Period in ${u} day${u > 1 ? "s" : ""}`; }
+    sub = `Cycle day ${cd}` + (f ? ` · ${LEVELS[f.level]} chance of pregnancy` : "");
+  }
+  $("heroLabel").textContent = label; $("heroTitle").textContent = title; $("heroSub").textContent = sub;
+}
+
 // ---------- fertility signs on the day panel ----------
 const toUnit = c => profile.temp_unit === "F" ? Math.round((c * 9 / 5 + 32) * 100) / 100 : c;
 const fromUnit = v => profile.temp_unit === "F" ? Math.round(((v - 32) * 5 / 9) * 100) / 100 : v;
@@ -927,12 +932,7 @@ function renderFertility(a) {
   $("ovStatus").textContent = ovText;
   renderBBT(a);
 }
-document.querySelectorAll("[data-log]").forEach(b => b.addEventListener("click", () => {
-  selected = today; viewMonth = today.slice(0, 7); render();
-  const target = { temp: "bbtInput", lh: "lhSeg", mucus: "mucusSeg" }[b.dataset.log];
-  const t = $(target); t.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
-  (t.tagName === "INPUT" ? t : t.querySelector("button")).focus({ preventScroll: true });
-}));
+document.querySelectorAll("[data-log]").forEach(b => b.addEventListener("click", () => goLog({ temp: "bbtInput", lh: "lhSeg", mucus: "mucusSeg" }[b.dataset.log])));
 
 // ---------- temperature chart for this cycle ----------
 function renderBBT(a) {
@@ -1097,8 +1097,8 @@ $("icsBtn").addEventListener("click", () => {
 });
 
 // ---------- tracker controls ----------
-$("startToday").addEventListener("click", () => { const e = entry(today); e.flow = "medium"; put(today, e); selected = today; viewMonth = today.slice(0, 7); render(); toast("Period logged for today"); });
-$("logToday").addEventListener("click", () => { selected = today; viewMonth = today.slice(0, 7); render(); $("flowSeg").querySelector("button").focus(); });
+$("startToday").addEventListener("click", () => { if (days[today] && ["light", "medium", "heavy"].includes(days[today].flow)) { goLog("flowSeg"); return; } const e = entry(today); e.flow = "medium"; put(today, e); selected = today; viewMonth = today.slice(0, 7); render(); toast("Period logged for today. Tap again to change the flow."); });
+$("logToday").addEventListener("click", () => goLog("panelTitle"));
 const shiftMonth = n => { const [y, m] = viewMonth.split("-").map(Number); viewMonth = toKey(new Date(Date.UTC(y, m - 1 + n, 1))).slice(0, 7); render(); };
 $("prevM").addEventListener("click", () => shiftMonth(-1));
 $("nextM").addEventListener("click", () => shiftMonth(1));
@@ -1195,7 +1195,7 @@ const arrival = (() => {
   }
   await splashDone;
   hideSplash();
-  if (user) await afterSignIn(); else if (!seenWelcome()) { show("welcome"); goWelcome(0); } else show("auth");
-  Backend.onAuth(u => { if (u && $("app").hidden && $("onboard").hidden) afterSignIn(); });
+  if (user) await afterSignIn(); else show("welcome");
+  Backend.onAuth(u => { if (u && $("app").hidden && $("setup").hidden && $("prep").hidden) afterSignIn(); });
 })();
 })();

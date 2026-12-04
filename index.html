@@ -17,62 +17,64 @@
 <!-- 1. Splash -->
 <div id="splash" class="splash" aria-label="Bloom">
   <svg class="splash-mark" viewBox="0 0 120 120" aria-hidden="true">
-    <circle cx="60" cy="60" r="46" fill="none" stroke="var(--line)" stroke-width="14"/>
-    <circle class="s1" cx="60" cy="60" r="46" fill="none" stroke="var(--period)" stroke-width="14" transform="rotate(-90 60 60)"/>
-    <circle class="s2" cx="60" cy="60" r="46" fill="none" stroke="var(--follic)" stroke-width="14" transform="rotate(-90 60 60)"/>
-    <circle class="s3" cx="60" cy="60" r="46" fill="none" stroke="var(--fertile)" stroke-width="14" transform="rotate(-90 60 60)"/>
-    <circle class="s4" cx="60" cy="60" r="46" fill="none" stroke="var(--luteal)" stroke-width="14" transform="rotate(-90 60 60)"/>
+    <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="14"/>
+    <circle class="s1" cx="60" cy="60" r="46" fill="none" stroke="#fff" stroke-width="14" transform="rotate(-90 60 60)"/>
+    <circle class="s2" cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="14" transform="rotate(-90 60 60)"/>
+    <circle class="s3" cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="14" transform="rotate(-90 60 60)"/>
+    <circle class="s4" cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="14" transform="rotate(-90 60 60)"/>
   </svg>
   <div class="splash-word">Bloom</div>
   <div class="splash-tag">Know your cycle</div>
 </div>
 
-<!-- 1b. Welcome (first visit) -->
+<!-- 1b. Welcome -->
 <main id="welcome" class="screen center" hidden>
   <div class="welcome card">
-    <div class="wl-top">
-      <div class="brand-row"><span class="logo" aria-hidden="true"></span><span class="wordmark">Bloom</span></div>
-      <button class="link-btn" id="wlSkip" type="button">Skip</button>
+    <div class="brand-row"><span class="logo" aria-hidden="true"></span><span class="wordmark">Bloom</span></div>
+    <div class="art art-0" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="petal-ring"></span></div>
+    <h1>Hey you, welcome home</h1>
+    <p class="muted">Bloom is your soft, private corner for everything period. Cramps, cravings, moods and all. No judgement, just you and your rhythm.</p>
+    <button class="btn primary wide big" id="getStarted" type="button">Get started</button>
+    <button class="link-btn center-link" id="haveAccount" type="button">I already have an account</button>
+  </div>
+</main>
+
+<!-- 1c. Quick setup: one question per screen -->
+<main id="setup" class="screen setup-screen" hidden>
+  <div class="setup">
+    <div class="setup-top">
+      <button class="icon-btn" id="setupBack" type="button" aria-label="Back">‹</button>
+      <div class="progress" aria-hidden="true"><span id="setupBar"></span></div>
+      <span class="label" id="setupCount"></span>
     </div>
+    <div class="setup-body" id="setupBody"></div>
+    <p class="form-error" id="setupError" role="alert" hidden></p>
+    <div class="setup-foot"><button class="btn primary wide big" id="setupNext" type="button">Continue</button></div>
+  </div>
+</main>
 
-    <section class="slide" data-i="0" aria-labelledby="wl0">
-      <div class="art art-0" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="petal-ring"></span></div>
-      <h1 id="wl0">Hey you, welcome home</h1>
-      <p>Bloom is your soft, private corner for everything period. Cramps, cravings, moods and all. No judgement and no confusing jargon, just you and your rhythm.</p>
-    </section>
-
-    <section class="slide" data-i="1" aria-labelledby="wl1" hidden>
-      <h1 id="wl1">Every phase has its glow</h1>
-      <p>Your energy changes across the month, and that's normal. Bloom helps you know what's coming and how to be kind to yourself.</p>
-      <ul class="glow-list">
-        <li><span class="gdot" style="background:var(--period)"></span><div><strong>Period</strong><span>Rest, warmth and your comfiest hoodie.</span></div></li>
-        <li><span class="gdot" style="background:var(--follic)"></span><div><strong>Follicular</strong><span>Fresh energy. Start that new thing.</span></div></li>
-        <li><span class="gdot" style="background:var(--fertile)"></span><div><strong>Ovulation</strong><span>Your confident, chatty era.</span></div></li>
-        <li><span class="gdot" style="background:var(--luteal)"></span><div><strong>Luteal</strong><span>Slow down. Snacks are self-care.</span></div></li>
-      </ul>
-    </section>
-
-    <section class="slide" data-i="2" aria-labelledby="wl2" hidden>
-      <div class="art art-2" aria-hidden="true"><span class="shield"></span><span class="blob b1"></span><span class="blob b3"></span></div>
-      <h1 id="wl2">Your secrets stay yours</h1>
-      <p>What you log is private to your account. We never sell your data, and you can download or delete everything whenever you like.</p>
-    </section>
-
-    <div class="wl-foot">
-      <div class="dots" role="tablist" aria-label="Welcome screens">
-        <button class="wdot" type="button" aria-label="Screen 1" aria-current="true" data-go="0"></button>
-        <button class="wdot" type="button" aria-label="Screen 2" data-go="1"></button>
-        <button class="wdot" type="button" aria-label="Screen 3" data-go="2"></button>
-      </div>
-      <button class="btn primary" id="wlNext" type="button">Next</button>
-    </div>
+<!-- 1d. Setting things up -->
+<main id="prep" class="screen prep-screen" hidden>
+  <div class="prep">
+    <svg class="prep-ring" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="8"/>
+      <circle id="prepArc" cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="314.2" transform="rotate(-90 60 60)"/>
+      <g transform="translate(60 60)" fill="#fff"><circle r="7"/><ellipse rx="7" ry="15" cy="-17" opacity=".9"/><ellipse rx="7" ry="15" cy="-17" transform="rotate(72)" opacity=".8"/><ellipse rx="7" ry="15" cy="-17" transform="rotate(144)" opacity=".9"/><ellipse rx="7" ry="15" cy="-17" transform="rotate(216)" opacity=".8"/><ellipse rx="7" ry="15" cy="-17" transform="rotate(288)" opacity=".9"/></g>
+    </svg>
+    <h1 id="prepTitle">Setting things up for you</h1>
+    <ul class="prep-list" id="prepList">
+      <li>Mapping your cycle phases</li>
+      <li>Predicting your fertile window</li>
+      <li>Personalising your daily insights</li>
+    </ul>
   </div>
 </main>
 
 <!-- 2. Sign in / create account -->
 <main id="auth" class="screen center" hidden>
   <div class="auth-card card">
-    <div class="brand-row"><span class="logo" aria-hidden="true"></span><span class="wordmark">Bloom</span></div>
+    <div class="auth-top"><button class="icon-btn" id="authBack" type="button" aria-label="Back">‹</button><div class="brand-row"><span class="logo" aria-hidden="true"></span><span class="wordmark">Bloom</span></div></div>
+    <div class="lock-art" id="authArt" aria-hidden="true"><svg viewBox="0 0 64 64" width="64" height="64"><rect x="12" y="28" width="40" height="30" rx="9" fill="currentColor"/><path d="M21 28v-7a11 11 0 0 1 22 0v7" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="42" r="4.5" fill="#fff"/><rect x="30" y="44" width="4" height="7" rx="2" fill="#fff"/></svg></div>
 
     <div id="previewNote" class="note warn" hidden>
       <strong>Preview mode.</strong> Sign-in isn't connected to a server yet, so no email is sent. Enter any 6 digits as the code. Data stays in this browser.
@@ -133,44 +135,14 @@
   </div>
 </main>
 
-<!-- 3. Onboarding -->
-<main id="onboard" class="screen center" hidden>
-  <div class="onb card">
-    <div class="onb-top">
-      <button class="link-btn" id="onbBack" type="button">‹ Back</button>
-      <span class="label" id="onbCount"></span>
-    </div>
-    <div class="progress" aria-hidden="true"><span id="onbBar"></span></div>
-    <div id="onbBody" class="onb-body"></div>
-    <p class="form-error" id="onbError" role="alert" hidden></p>
-    <div class="onb-actions">
-      <button class="btn" id="onbSkip" type="button" hidden>Skip</button>
-      <button class="btn primary" id="onbNext" type="button">Continue</button>
-    </div>
-  </div>
-</main>
-
-<!-- 3b. Welcome after sign-up -->
-<main id="hello-screen" class="screen center" hidden>
-  <div class="hello-card card">
-    <div class="art art-0" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="petal-ring"></span></div>
-    <h1 id="helloTitle">Welcome to Bloom</h1>
-    <p class="muted" id="helloIntro"></p>
-    <ul class="glow-list" id="helloList"></ul>
-    <button class="btn primary wide" id="helloGo" type="button">Take me to my cycle</button>
-  </div>
-</main>
-
 <!-- 4. Tracker -->
-<div id="app" class="screen" hidden>
+<div id="app" class="screen app-screen" hidden>
   <div class="wrap">
     <header class="top">
-      <div class="brand-row"><span class="logo" aria-hidden="true"></span><span class="wordmark">Bloom</span></div>
-      <div class="top-right">
-        <span class="hello" id="hello"></span>
-        <button class="btn" id="openSettings" type="button">Settings</button>
-      </div>
+      <div><h1 class="hi" id="hello"></h1><p class="date-line" id="dateLine"></p></div>
+      <button class="icon-btn gear" id="openSettings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </header>
+    <div class="week" id="week" role="group" aria-label="This week"></div>
 
     <div class="alert" id="alertBanner" role="status" hidden>
       <p id="alertText"></p>
@@ -178,29 +150,34 @@
     </div>
     <div class="notices" id="contextNote" hidden></div>
 
-    <div class="grid">
-      <div class="col">
-        <section class="card ring-card" aria-labelledby="todayTitle">
-          <div class="label" id="todayTitle">Today</div>
-          <svg class="ring" id="ring" viewBox="0 0 240 240" role="img" aria-label="Cycle ring"></svg>
-          <div>
-            <div class="phase-name" id="phaseName"></div>
-            <p class="phase-desc" id="phaseDesc"></p>
-          </div>
-          <div class="actions">
-            <button class="btn primary" id="startToday" type="button">Period started today</button>
-            <button class="btn" id="logToday" type="button">Log today</button>
-          </div>
-          <div class="legend">
-            <span><b style="background:var(--period)"></b>Period</span>
-            <span><b style="background:var(--follic)"></b>Follicular</span>
-            <span class="fert-only"><b style="background:var(--fertile)"></b>Fertile</span>
-            <span><b style="background:var(--luteal)"></b>Luteal</span>
-          </div>
-          <p class="fine" id="bcHint" hidden>Ovulation and fertile days are hidden because you use hormonal birth control. <button class="link-btn" id="bcHintBtn" type="button">Change in Settings</button></p>
-        </section>
+    <div class="pane" data-pane="today">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-ring"><svg class="ring" id="ring" viewBox="0 0 240 240" role="img" aria-label="Cycle ring"></svg></div>
+        <div class="hero-text">
+          <div class="label" id="heroLabel">Prediction</div>
+          <h2 id="heroTitle"></h2>
+          <p id="heroSub"></p>
+          <button class="btn small" id="logToday" type="button">Log today</button>
+        </div>
+        <p class="fine hero-hint" id="bcHint" hidden>Ovulation and fertile days are hidden because you use hormonal birth control. <button class="link-btn" id="bcHintBtn" type="button">Change in Settings</button></p>
+      </section>
 
-        <section class="card fert" id="fertCard" aria-labelledby="fertTitle" hidden>
+      <div class="quick" role="group" aria-label="Quick log">
+        <button class="qa" id="startToday" type="button"><span class="qi" style="--c:var(--period)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg></span><span id="startTodayLabel">Log period</span></button>
+        <button class="qa" type="button" data-go="symSeg"><span class="qi" style="--c:var(--luteal)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg></span><span>Symptoms</span></button>
+        <button class="qa" type="button" data-go="moodSeg"><span class="qi" style="--c:var(--follic)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg></span><span>Mood</span></button>
+        <button class="qa fert-only" type="button" data-go="bbtInput"><span class="qi" style="--c:var(--fertile)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 11v6"/></svg></span><span>Temperature</span></button>
+        <button class="qa nofert-only" type="button" data-go="note"><span class="qi" style="--c:var(--fertile)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/></svg></span><span>Note</span></button>
+      </div>
+
+      <h2 class="sec-title">My daily insights</h2>
+      <div class="insights">
+        <article class="ins card ins-phase"><div class="label">Today</div><h3 id="phaseName"></h3><p id="phaseDesc"></p></article>
+        <article class="ins card love"><div class="label" id="loveTitle">Love note</div><p class="love-text" id="loveText"></p></article>
+        <article class="ins card ins-tip"><div class="label">Be kind to yourself</div><p id="loveTip"></p></article>
+      </div>
+
+      <section class="card fert" id="fertCard" aria-labelledby="fertTitle" hidden>
           <div class="label" id="fertTitle">Chance of pregnancy today</div>
           <div class="fert-head">
             <span class="fert-level" id="fertLevel"></span>
@@ -223,32 +200,25 @@
           </div>
         </section>
 
-        <section class="card love" aria-labelledby="loveTitle">
-          <div class="label" id="loveTitle">Today's love note</div>
-          <p class="love-text" id="loveText"></p>
-          <div class="love-tip"><span class="label">Be kind to yourself</span><p id="loveTip"></p></div>
-        </section>
-
-        <section class="card" aria-labelledby="phasesTitle">
-          <h2 id="phasesTitle">This cycle's phases</h2>
-          <div class="pbar" id="pbar" aria-hidden="true"></div>
-          <div class="phases" id="phases"></div>
-        </section>
-
-        <section class="card" aria-labelledby="statsTitle">
-          <h2 id="statsTitle" style="margin-bottom:14px">Your averages</h2>
-          <div class="stats">
-            <div class="stat"><div class="label">Cycle length</div><div class="num" id="sCycle">–</div></div>
-            <div class="stat"><div class="label">Period length</div><div class="num" id="sPeriod">–</div></div>
-            <div class="stat"><div class="label">Next period</div><div class="num" id="sNext">–</div></div>
-            <div class="stat"><div class="label">Cycles logged</div><div class="num" id="sCount">0</div></div>
+      <section class="card panel" aria-labelledby="remTitle">
+          <h2 id="remTitle">Reminders</h2>
+          <div class="field">
+            <div class="label">Coming up</div>
+            <ul class="rem-list" id="remList"></ul>
           </div>
-          <div class="history" id="history"></div>
+          <div class="cal-export">
+            <div>
+              <h3>Get alerts on your phone</h3>
+              <p class="muted">Download your reminders for the next 3 cycles and open the file. Google Calendar and Apple Calendar add them with an alert at your chosen time.</p>
+            </div>
+            <button class="btn primary" id="icsBtn" type="button">Add reminders to my calendar</button>
+          </div>
+          <p class="fine">Change which reminders you get in Settings.</p>
         </section>
-      </div>
+    </div>
 
-      <div class="col">
-        <section class="card" aria-labelledby="monthTitle">
+    <div class="pane" data-pane="calendar" hidden>
+      <section class="card" aria-labelledby="monthTitle">
           <div class="cal-head">
             <h2 id="monthTitle"></h2>
             <div class="cal-nav">
@@ -270,7 +240,7 @@
           </div>
         </section>
 
-        <section class="card panel" aria-labelledby="panelTitle">
+      <section class="card panel" aria-labelledby="panelTitle">
           <div class="panel-head">
             <h2 id="panelTitle"></h2>
             <span class="label" id="panelCycleDay"></span>
@@ -301,27 +271,43 @@
           </div>
           <p class="fine" id="saveState" aria-live="polite"></p>
         </section>
-
-        <section class="card panel" aria-labelledby="remTitle">
-          <h2 id="remTitle">Reminders</h2>
-          <div class="field">
-            <div class="label">Coming up</div>
-            <ul class="rem-list" id="remList"></ul>
-          </div>
-          <div class="cal-export">
-            <div>
-              <h3>Get alerts on your phone</h3>
-              <p class="muted">Download your reminders for the next 3 cycles and open the file. Google Calendar and Apple Calendar add them with an alert at your chosen time.</p>
-            </div>
-            <button class="btn primary" id="icsBtn" type="button">Add reminders to my calendar</button>
-          </div>
-          <p class="fine">Change which reminders you get in Settings.</p>
-        </section>
-      </div>
     </div>
 
-    <p class="disclaimer">Predictions are estimates based on your past cycles and a typical 14-day luteal phase. They aren't a form of birth control or a medical diagnosis. Talk to a clinician about cycles that are very irregular, painful or heavy.</p>
+    <div class="pane" data-pane="cycle" hidden>
+      <section class="card" aria-labelledby="phasesTitle">
+          <h2 id="phasesTitle">This cycle's phases</h2>
+          <div class="pbar" id="pbar" aria-hidden="true"></div>
+          <div class="phases" id="phases"></div>
+        </section>
+
+      <div class="legend cycle-legend">
+        <span><b style="background:var(--period)"></b>Period</span>
+        <span><b style="background:var(--follic)"></b>Follicular</span>
+        <span class="fert-only"><b style="background:var(--fertile)"></b>Fertile</span>
+        <span><b style="background:var(--luteal)"></b>Luteal</span>
+      </div>
+
+      <section class="card" aria-labelledby="statsTitle">
+          <h2 id="statsTitle" style="margin-bottom:14px">Your averages</h2>
+          <div class="stats">
+            <div class="stat"><div class="label">Cycle length</div><div class="num" id="sCycle">–</div></div>
+            <div class="stat"><div class="label">Period length</div><div class="num" id="sPeriod">–</div></div>
+            <div class="stat"><div class="label">Next period</div><div class="num" id="sNext">–</div></div>
+            <div class="stat"><div class="label">Cycles logged</div><div class="num" id="sCount">0</div></div>
+          </div>
+          <div class="history" id="history"></div>
+        </section>
+
+      <p class="disclaimer">Predictions are estimates based on your past cycles and a typical 14-day luteal phase. They aren't a form of birth control or a medical diagnosis. Talk to a clinician about cycles that are very irregular, painful or heavy.</p>
+    </div>
   </div>
+
+  <nav class="tabbar" aria-label="Sections">
+    <button type="button" data-tab="today" aria-current="page"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg><span>Today</span></button>
+    <button type="button" data-tab="calendar"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Calendar</span></button>
+    <button type="button" data-tab="cycle"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8h-8z" fill="currentColor" stroke="none"/></svg><span>My cycle</span></button>
+    <button type="button" id="tabSettings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+  </nav>
 </div>
 
 <!-- Settings drawer -->
