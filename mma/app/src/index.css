@@ -58,10 +58,7 @@
   user-select:none;-webkit-user-select:none;touch-action:pan-y;cursor:grab}
 .gx-stage.drag{cursor:grabbing}
 .gx-world{position:absolute;left:50%;top:44%;width:0;height:0;transform-style:preserve-3d}
-.gx-floor{position:absolute;left:-1600px;top:0;width:3200px;height:6000px;transform-origin:50% 0;pointer-events:none;
-  background:linear-gradient(90deg,transparent 44%,rgba(184,101,61,.16) 48%,rgba(184,101,61,.16) 52%,transparent 56%),repeating-linear-gradient(180deg,rgba(61,84,70,.14) 0 2px,transparent 2px 220px);
-  -webkit-mask-image:linear-gradient(#000 0%,transparent 55%);mask-image:linear-gradient(#000 0%,transparent 55%)}
-.gx-item{position:absolute;left:calc(var(--fw) / -2);top:calc(var(--fw) * -.65);width:var(--fw);display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;backface-visibility:hidden;will-change:transform,opacity;visibility:hidden}
+.gx-item{position:absolute;left:calc(var(--fw) / -2);top:calc(var(--fw) * -.65);width:var(--fw);display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;backface-visibility:hidden;display:none}
 .gx-frame{display:block;width:100%;aspect-ratio:4/5;background:#fff;border:calc(var(--fw) * .03) solid var(--color-moss);padding:10%;box-shadow:0 18px 30px -18px rgba(31,43,37,.6);transition:transform .25s}
 .gx-frame img{width:100%;height:100%;object-fit:contain}
 .gx-item:hover .gx-frame,.gx-item:focus-visible .gx-frame{transform:scale(1.04)}
@@ -82,3 +79,6 @@ html.gx-lock,html.gx-lock body{overflow:hidden}
 @keyframes sheet-out { to { transform: translateX(100%) } }
 @keyframes pop-in { from { opacity: 0; transform: translate(-50%, -48%) scale(.97) } }
 @keyframes drift { 0%,100% { transform: translate(0,0) scale(1) } 33% { transform: translate(6%,4%) scale(1.08) } 66% { transform: translate(-4%,6%) scale(.95) } }
+/* a flat runner on the floor (2D, so it costs almost no memory) */
+.gx-stage::before{content:"";position:absolute;left:0;right:0;top:44%;bottom:0;pointer-events:none;
+  background:linear-gradient(rgba(184,101,61,0),rgba(184,101,61,.1));clip-path:polygon(49.6% 0,50.4% 0,64% 100%,36% 100%)}

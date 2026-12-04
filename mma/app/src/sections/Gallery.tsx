@@ -4,19 +4,21 @@ import { useApp } from "@/lib/state";
 import { money, thumbOf, type Product } from "@/lib/utils";
 
 /* A 3D corridor of framed products. Drag (or scroll, full screen) to walk; tap a frame to shop it. */
-const STEP = 230, START = -380, BEND = 0.00006, NEAR = -260, FAR = 3400;
+const STEP = 230, START = -380, BEND = 0.00006, NEAR = -260;
 
 export function Gallery() {
   const { products, openProduct } = useApp();
-  const sec = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null), floor = useRef<HTMLDivElement>(null);
+  const sec = useRef<HTMLElement>(null), stage = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   const [count, setCount] = useState("");
-  const api = useRef<{ walk: (n: number) => void; size: () => void; wake: () => void; full: boolean; moved: number; loadAll: () => void }>(null!);
+  const api = useRef<{ walk: (n: number) => void; size: () => void; wake: () => void; full: boolean; moved: number }>(null!);
   const openRef = useRef(openProduct); openRef.current = openProduct;
   const fullRef = useRef(false);
 
   useEffect(() => {
-    const st = stage.current!, wd = world.current!, fl = floor.current!;
+    const st = stage.current!, wd = world.current!;
+    // how far ahead frames exist: shorter on phones, which have little memory for 3D layers
+    let FAR = 3400;
     const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
     const isNew = (p: Product) => /new/i.test(p.badge || "");
     const list = [...products.filter(isNew), ...products.filter((p) => !isNew(p))];
@@ -24,7 +26,7 @@ export function Gallery() {
     let cam = START, target = START, last = NaN, half = 400, running = false, visible = false, idleAt = 0, raf = 0;
     let drag: { x: number; y: number; t: number } | null = null;
     const mod = (a: number, n: number) => ((a % n) + n) % n;
-    const state = { walk: (n: number) => { target += n; idleAt = performance.now(); wake(); }, size, wake, get full() { return fullRef.current; }, set full(v: boolean) { fullRef.current = v; }, moved: 0, loadAll };
+    const state = { walk: (n: number) => { target += n; idleAt = performance.now(); wake(); }, size, wake, get full() { return fullRef.current; }, set full(v: boolean) { fullRef.current = v; }, moved: 0 };
     api.current = state;
 
     wd.querySelectorAll(".gx-item").forEach((el) => el.remove());
@@ -39,27 +41,22 @@ export function Gallery() {
       const img = el.querySelector("img")!;
       return { el, img, src: thumbOf(p), loaded: false };
     });
-    const len = Math.max(items.length * STEP, FAR + 600);
-    // decode each photo before it goes into its frame, then redraw the frame: 3D layers don't always repaint when a photo arrives late
+    const len = Math.max(items.length * STEP, 3400 + 600);
+    // a frame gets its photo only when it comes within view distance
     function load(it: It) {
       if (it.loaded) return; it.loaded = true;
-      const pre = new Image(); pre.src = it.src;
-      pre.decode().catch(() => {}).finally(() => {
-        it.img.src = it.src;
-        it.el.style.willChange = "auto";
-        requestAnimationFrame(() => requestAnimationFrame(() => { it.el.style.willChange = ""; last = NaN; }));
-      });
+      it.img.src = it.src;
+      it.img.decode?.().then(() => { last = NaN; }, () => {});
     }
-    function loadAll() { items.forEach(load); }
     setCount(items.length ? `1 / ${items.length}` : "");
 
     function size() {
       const w = st.clientWidth, phone = w < 600;
       const fw = Math.round(Math.min(230, Math.max(118, w * (phone ? 0.34 : 0.17))));
+      FAR = phone ? 2300 : 3400;
       half = Math.round(Math.min(480, Math.max(150, w * (phone ? 0.44 : 0.33))));
       st.style.perspective = (phone ? 520 : 700) + "px";
       st.style.setProperty("--fw", fw + "px");
-      fl.style.transform = `translate3d(0,${Math.round(fw * 0.95)}px,600px) rotateX(-90deg)`;
       last = NaN;
     }
     let lastCount = "";
@@ -68,16 +65,16 @@ export function Gallery() {
       last = cam;
       items.forEach((it, i) => {
         const d = mod(i * STEP - cam - NEAR, len) + NEAR;
-        if (d > FAR) { if (it.on) { it.el.style.visibility = "hidden"; it.on = false; } return; }
-        if (!it.loaded && d < FAR) load(it);
+        // frames out of range are taken out of the page entirely, so they use no memory
+        if (d > FAR) { if (it.on) { it.el.style.display = "none"; it.on = false; } return; }
+        load(it);
         const side = i % 2 ? 1 : -1, bend = d > 0 ? BEND * d * d : 0, turn = (Math.atan(2 * BEND * Math.max(d, 0)) * 180) / Math.PI;
         const face = 22 + 46 * Math.min(1, Math.max(0, (d - 120) / 1100)); // 68° far away → 22° up close
         const fade = Math.min(1, (d - NEAR) / 220, (FAR - d) / 1300);
         it.el.style.transform = `translate3d(${(side * half + bend).toFixed(1)}px,0,${(-d).toFixed(1)}px) rotateY(${(-side * face - turn).toFixed(2)}deg)`;
         it.el.style.opacity = Math.max(0, fade).toFixed(3);
-        if (!it.on) { it.el.style.visibility = "visible"; it.on = true; }
+        if (!it.on) { it.el.style.display = "flex"; it.on = true; }
       });
-      fl.style.backgroundPosition = `0 0, 0 ${(-cam).toFixed(1)}px`;
       if (items.length) {
         const c = `${(Math.floor(mod(cam - START, len) / STEP) % items.length) + 1} / ${items.length}`;
         if (c !== lastCount) { lastCount = c; setCount(c); }
@@ -110,11 +107,9 @@ export function Gallery() {
     st.addEventListener("wheel", wheel, { passive: false }); wd.addEventListener("click", click); addEventListener("resize", size);
     const io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) wake(); });
     io.observe(st);
-    const near = new IntersectionObserver((es) => { if (es[0].isIntersecting) { loadAll(); near.disconnect(); } }, { rootMargin: "800px 0px" });
-    near.observe(st);
     size(); wake();
     return () => {
-      cancelAnimationFrame(raf); io.disconnect(); near.disconnect();
+      cancelAnimationFrame(raf); io.disconnect();
       st.removeEventListener("pointerdown", down); removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
       st.removeEventListener("wheel", wheel); wd.removeEventListener("click", click); removeEventListener("resize", size);
     };
@@ -130,7 +125,8 @@ export function Gallery() {
     const pop = () => setFull(location.hash === "#gallery");
     const linkClick = (e: MouseEvent) => { const a = (e.target as Element).closest('a[href="#gallery"]'); if (a) { e.preventDefault(); enter(); } };
     addEventListener("popstate", pop); document.addEventListener("click", linkClick);
-    if (location.hash === "#gallery") setFull(true);
+    // a link ending in #gallery scrolls to it; full screen opens only when someone taps "Enter the gallery"
+    if (location.hash === "#gallery") { history.replaceState(null, "", location.pathname + location.search); setTimeout(() => sec.current?.scrollIntoView(), 300); }
     return () => { removeEventListener("popstate", pop); document.removeEventListener("click", linkClick); };
   }, []);
   useEffect(() => {
@@ -151,7 +147,7 @@ export function Gallery() {
   return (
     <section ref={sec} id="gallery" aria-label="New arrivals gallery" className={"gx py-6 " + (full ? "full" : "")}>
       <div ref={stage} className="gx-stage">
-        <div ref={world} className="gx-world"><div ref={floor} className="gx-floor" /></div>
+        <div ref={world} className="gx-world" />
         <div className="gx-hud pointer-events-none absolute inset-0">
           <div className="absolute left-[clamp(14px,3vw,36px)] top-[18px] flex gap-2.5 sm:top-1/2 sm:-translate-y-1/2 sm:flex-col">
             <button type="button" className={btn} onClick={() => api.current.walk(-STEP * 2)} aria-label="Walk back"><ArrowLeft className="size-5" /></button>
