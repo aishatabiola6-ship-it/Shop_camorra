@@ -5,7 +5,8 @@ import { useApp } from "@/lib/state";
 import { money, thumbOf, type Product } from "@/lib/utils";
 
 /* A 3D corridor of framed products. Drag (or scroll, full screen) to walk.
-   In full screen, when you stop walking the gallery settles in front of the nearest product and shows it. */
+   In full screen, when you stop walking the view turns to face the wall: the nearest product and its
+   neighbours swing round to hang flat, side by side, like looking straight at a gallery wall. */
 const STEP = 230, START = -380, BEND = 0.00006, NEAR = -260, FOCUS = 300; // FOCUS: how far ahead the shown product stands
 
 export function Gallery() {
@@ -25,10 +26,10 @@ export function Gallery() {
     const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
     const isNew = (p: Product) => /new/i.test(p.badge || "");
     const list = [...products.filter(isNew), ...products.filter((p) => !isNew(p))];
-    type It = { el: HTMLButtonElement; img: HTMLImageElement; src: string; loaded: boolean; on?: boolean; id: string; f: number };
+    type It = { el: HTMLButtonElement; img: HTMLImageElement; src: string; loaded: boolean; on?: boolean; id: string };
     let cam = START, target = START, last = NaN, half = 400, running = false, visible = false, idleAt = 0, raf = 0;
     let drag: { x: number; y: number; t: number } | null = null;
-    let settled = false, focused: It | null = null, dim = 0;
+    let settled = false, focused: It | null = null, view = 0, row = -1, rowScale = 1.25, gap = 400;
     const mod = (a: number, n: number) => ((a % n) + n) % n;
     const state = { walk: (n: number) => { target += n; idleAt = performance.now(); settled = false; wake(); }, size, wake, get full() { return fullRef.current; }, set full(v: boolean) { fullRef.current = v; }, moved: 0 };
     api.current = state;
@@ -43,7 +44,7 @@ export function Gallery() {
       el.querySelector("b")!.textContent = p.name;
       wd.appendChild(el);
       const img = el.querySelector("img")!;
-      return { el, img, src: thumbOf(p), loaded: false, id: p.id, f: 0 };
+      return { el, img, src: thumbOf(p), loaded: false, id: p.id };
     });
     const len = Math.max(items.length * STEP, 3400 + 600);
     // a frame gets its photo only when it comes within view distance
@@ -58,6 +59,9 @@ export function Gallery() {
       const w = st.clientWidth, phone = w < 600;
       const fw = Math.round(Math.min(230, Math.max(118, w * (phone ? 0.34 : 0.17))));
       FAR = phone ? 2300 : 3400;
+      // the wall view: how big the middle product hangs and how far apart its neighbours are
+      rowScale = phone ? Math.min(1.6, (w * 0.5) / fw) : Math.min(1.35, (st.clientHeight * 0.42) / (fw * 1.25));
+      gap = phone ? w * 0.64 : fw * rowScale * 1.6;
       half = Math.round(Math.min(480, Math.max(150, w * (phone ? 0.44 : 0.33))));
       st.style.perspective = (phone ? 520 : 700) + "px";
       st.style.setProperty("--fw", fw + "px");
@@ -65,16 +69,14 @@ export function Gallery() {
     }
     let lastCount = "";
     function render() {
-      // the shown product eases forward (f: 0 → 1); keep drawing while any frame is still moving
+      // view: 0 = walking the corridor, 1 = facing the wall. Keep drawing while it is turning.
       let easing = false;
-      const dimGoal = focused ? 1 : 0; // frames in front of the shown product fade back while it's shown
-      if (Math.abs(dim - dimGoal) > 0.002) { dim += (dimGoal - dim) * 0.14; easing = true; } else dim = dimGoal;
-      items.forEach((it) => {
-        const goal = it === focused ? 1 : 0;
-        if (Math.abs(it.f - goal) > 0.002) { it.f += (goal - it.f) * 0.14; easing = true; } else it.f = goal;
-      });
+      const goal = focused ? 1 : 0;
+      if (Math.abs(view - goal) > 0.002) { view += (goal - view) * 0.09; easing = true; } else view = goal;
+      if (focused) row = items.indexOf(focused); else if (!view) row = -1;
       if (!easing && Math.abs(cam - last) < 0.05) return;
       last = cam;
+      const e = view * view * (3 - 2 * view), n = items.length;
       items.forEach((it, i) => {
         const d = mod(i * STEP - cam - NEAR, len) + NEAR;
         // frames out of range are taken out of the page entirely, so they use no memory
@@ -82,10 +84,16 @@ export function Gallery() {
         load(it);
         const side = i % 2 ? 1 : -1, bend = d > 0 ? BEND * d * d : 0, turn = (Math.atan(2 * BEND * Math.max(d, 0)) * 180) / Math.PI;
         const face = 22 + 46 * Math.min(1, Math.max(0, (d - 120) / 1100)); // 68° far away → 22° up close
+        let x = side * half + bend, z = -d, ry = -side * face - turn, sc = 1;
         let fade = Math.min(1, (d - NEAR) / 220, (FAR - d) / 1300);
-        if (it !== focused && d < FOCUS - 40) fade *= 1 - 0.8 * dim;
-        const f = it.f; // shown product: slides toward the middle, turns to face you, grows a little
-        it.el.style.transform = `translate3d(${(side * half * (1 - 0.5 * f) + bend).toFixed(1)}px,0,${(-d + 110 * f).toFixed(1)}px) rotateY(${((-side * face - turn) * (1 - 0.85 * f)).toFixed(2)}deg) scale(${(1 + 0.12 * f).toFixed(3)})`;
+        if (row >= 0 && e > 0) {
+          let k = mod(i - row, n); if (k > n / 2) k -= n; // place in the row: 0 = middle, -1 left, +1 right
+          if (Math.abs(k) <= 2) {
+            x += (k * gap - x) * e; z += (0 - z) * e; ry *= 1 - e; sc += (rowScale * (k ? 0.92 : 1) - 1) * e;
+            fade += (1 - fade) * e;
+          } else fade *= 1 - e;
+        }
+        it.el.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
         it.el.style.opacity = Math.max(0, fade).toFixed(3);
         if (!it.on) { it.el.style.display = "flex"; it.on = true; }
       });
@@ -133,6 +141,8 @@ export function Gallery() {
     const click = (e: MouseEvent) => {
       const it = (e.target as Element).closest<HTMLElement>(".gx-item"); if (!it) return;
       if (state.moved > 8) { state.moved = 0; return; }
+      const i = items.findIndex((x) => x.el === it);
+      if (focused && view > 0.5 && i !== row) { let k = mod(i - row, items.length); if (k > items.length / 2) k -= items.length; state.walk(k * STEP); return; }
       openRef.current(it.dataset.id!);
     };
     st.addEventListener("pointerdown", down); addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
@@ -191,7 +201,7 @@ export function Gallery() {
             <h2 className="font-serif text-[clamp(2.6rem,8vw,5.6rem)] italic leading-[.95] text-moss">New arrivals</h2>
           </div>
           <div className={"absolute right-[clamp(16px,4vw,48px)] grid justify-items-end gap-2.5 text-right text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted sm:bottom-[clamp(18px,3.4vh,34px)] sm:top-auto " + (full ? "top-[76px]" : "top-[18px]")}>
-            <p className="hidden sm:block">{full ? <>Scroll down or swipe up to walk in.<br />Stop to see a product.</> : <>Drag to walk.<br />Tap a product to shop it.</>}</p>
+            <p className="hidden sm:block">{full ? <>Scroll down or swipe up to walk in.<br />Stop to face the wall.</> : <>Drag to walk.<br />Tap a product to shop it.</>}</p>
             {!full && <button type="button" onClick={enter} className="pointer-events-auto rounded-full bg-moss px-6 py-3.5 text-[0.74rem] font-bold uppercase tracking-[0.14em] text-white transition hover:bg-ink">Enter the gallery</button>}
             <span>{count}</span>
           </div>
