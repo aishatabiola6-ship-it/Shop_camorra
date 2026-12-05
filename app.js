@@ -310,7 +310,7 @@ let setupStep = 0, setupPostAuth = false, setupMonth = today.slice(0, 7);
 const loadDraft = () => { try { return JSON.parse(localStorage.getItem("bloom-draft")) || null; } catch { return null; } };
 const saveDraft = () => { try { localStorage.setItem("bloom-draft", JSON.stringify(sdraft)); } catch {} };
 const clearDraft = () => { try { localStorage.removeItem("bloom-draft"); } catch {} };
-const newDraft = () => ({ goal: null, last: null, unknown: false, cycle: 28, period: 5, name: "" });
+const newDraft = () => ({ goal: null, last: null, unknown: false, cycle: 28, period: 5, conditions: [], noConditions: false, name: "" });
 const GOAL_COLORS = { track: "var(--period)", conceive: "var(--fertile)", avoid: "var(--luteal)", understand: "var(--follic)" };
 const GOAL_ICON = {
   track: '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/>',
@@ -380,6 +380,19 @@ const SETUP = [
         wheel({ label: "Period length · days", min: 1, max: 12, value: sdraft.period, onChange: v => { sdraft.period = v; } })));
     },
     valid: () => "" },
+  { title: () => "Any of these apply to you?", sub: "Optional. Some conditions make cycles less predictable, so Bloom adjusts its advice. Choose all that apply.",
+    render(b) {
+      const o = el("div", { class: "cond-opts" });
+      const conds = sdraft.conditions || [];
+      for (const [k, l] of CONDITIONS) o.append(el("button", { type: "button", class: "cond-opt", "aria-pressed": conds.includes(k) ? "true" : "false",
+        onclick: () => { const s = new Set(sdraft.conditions || []); s.has(k) ? s.delete(k) : s.add(k); sdraft.conditions = CONDITIONS.map(c => c[0]).filter(c => s.has(c)); if (sdraft.conditions.length) sdraft.noConditions = false; renderSetup(); } },
+        el("span", { text: l }), el("span", { class: "tick" })));
+      o.append(el("button", { type: "button", class: "cond-opt none", "aria-pressed": sdraft.noConditions ? "true" : "false",
+        onclick: () => { sdraft.noConditions = !sdraft.noConditions; if (sdraft.noConditions) sdraft.conditions = []; renderSetup(); } },
+        el("span", { text: "None of these" }), el("span", { class: "tick" })));
+      b.append(o);
+    },
+    valid: () => "" },
   { title: () => "What should we call you?", sub: "Just your first name, so Bloom can greet you.",
     render(b) {
       const inp = el("input", { id: "setupName", maxlength: "60", autocomplete: "given-name", placeholder: "First name", "aria-label": "First name", value: sdraft.name || "" });
@@ -433,7 +446,7 @@ async function finishSetup() {
   const d = sdraft;
   const p = {
     name: d.name, goal: d.goal, last_period_start: d.unknown ? null : d.last, cycle_len: d.cycle, period_len: d.period,
-    regularity: "unsure", birth_control: "none", conditions: [],
+    regularity: "unsure", birth_control: "none", conditions: d.conditions || [],
     reminders: Object.assign(remDefaults(), d.goal === "conceive" ? { fertile: true, ovulation: true, lhTest: true } : {}),
     theme: (profile && profile.theme) || "auto", onboarded: true,
   };

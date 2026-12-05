@@ -432,3 +432,12 @@ body.no-fertile .fert-only { display: none } body.has-fertile .nofert-only { dis
 .app-screen .wrap { grid-template-columns: minmax(0, 1fr) }
 .pane { min-width: 0; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) }
 body:has(#app:not([hidden])) .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)) }
+
+.cond-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px }
+.cond-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 15px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface-solid); font-weight: 600; font-size: .95rem }
+.cond-opt:hover { border-color: var(--period) }
+.cond-opt.none { grid-column: 1 / -1 }
+.cond-opt .tick { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--line); display: grid; place-items: center; flex: none }
+.cond-opt[aria-pressed="true"] { border-color: var(--period); background: var(--period-soft) }
+.cond-opt[aria-pressed="true"] .tick { background: var(--period); border-color: var(--period) }
+.cond-opt[aria-pressed="true"] .tick::after { content: ""; width: 9px; height: 5px; border: 2px solid var(--on-period); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px) }
