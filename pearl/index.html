@@ -11,15 +11,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* twilight palette */
-  --navy:#0e1a55; --mauve:#c38eb4; --blush:#e1cbd7; --sky:#86a8cf; --slate:#26425a; --night:#0f1e2d;
-  --ink:#f4ecf1; --muted:#b4c2d4; --cream:var(--night); --pink:var(--mauve); --pink-d:#a96f9a;
-  --panel:rgba(38,66,90,.55); --line:rgba(225,203,215,.22);
-  --twilight:linear-gradient(180deg,#0e1a55 0%,#26425a 24%,#86a8cf 52%,#e1cbd7 74%,#c38eb4 92%,#5b4a86 100%);
-  --wa:#25d366;
+  /* palette: pick one in SHOP.palette (see the [data-palette] blocks below) */
+  --navy:#0e1a55; --mauve:#c38eb4; --blush:#e1cbd7; --sky:#86a8cf; --slate:#26425a; --night:#0f1e2d; --muted:#b4c2d4;
+  --twilight:linear-gradient(180deg,var(--navy) 0%,var(--slate) 24%,var(--sky) 52%,var(--blush) 74%,var(--mauve) 92%,var(--deep,#5b4a86) 100%);
+  --ink:#f4ecf1; --cream:var(--night); --pink:var(--mauve);
+  --panel:color-mix(in srgb,var(--slate) 55%,transparent); --line:color-mix(in srgb,var(--blush) 22%,transparent);  --wa:#25d366;
   /* flavour colours, set from JS */
   --bg:#dcecff; --letter:#5aa6f2; --letter-d:#2b6cc4; --accent:#3f8ff0;
 }
+/* night = page, navy/slate = deep tones, sky/blush = light tones, mauve = buttons and accents, deep = bottom of the gradient */
+:root[data-palette=matcha]{--night:#10221a;--navy:#173a2a;--slate:#2e5241;--sky:#8fbf9f;--blush:#f1ead6;--mauve:#a9cf7c;--deep:#4f7a3a;--muted:#b7c9bb}
+:root[data-palette=taro]{--night:#1a1230;--navy:#2a1b55;--slate:#45337a;--sky:#9d8ae6;--blush:#f0e4ff;--mauve:#c9a0f2;--deep:#6a3fa8;--muted:#c3b6dc}
+:root[data-palette=caramel]{--night:#1b120c;--navy:#2c1a10;--slate:#4a2f1d;--sky:#c98d58;--blush:#f6e4cd;--mauve:#e8a96b;--deep:#8a4f22;--muted:#d0bba6}
+:root[data-palette=ocean]{--night:#06182a;--navy:#082a4d;--slate:#124370;--sky:#3f97de;--blush:#dcf4fb;--mauve:#62d0ea;--deep:#1d5fae;--muted:#a9c3d6}
+:root[data-palette=sunset]{--night:#1e0e1a;--navy:#3a1431;--slate:#6b2448;--sky:#ff7d6e;--blush:#ffe2c4;--mauve:#ffb54a;--deep:#c4405a;--muted:#dcbcc6}
+:root[data-palette=berry]{--night:#1d0b14;--navy:#3d0f27;--slate:#6e1d43;--sky:#e8668f;--blush:#ffe1ea;--mauve:#ff8fb1;--deep:#a3204f;--muted:#dcb6c4}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden}
@@ -33,7 +39,7 @@ img,svg{display:block}
 .logo small{font-family:Fredoka;font-weight:700;font-size:11px;letter-spacing:.18em;color:var(--ink);margin-left:4px}
 .logo b{font-family:"Titan One";font-weight:400;font-size:34px;letter-spacing:.02em;
   background:linear-gradient(90deg,#e1cbd7,#c38eb4 35%,#86a8cf 70%,#e1cbd7);-webkit-background-clip:text;background-clip:text;color:transparent;
-  -webkit-text-stroke:1px rgba(14,26,85,.35)}
+  -webkit-text-stroke:1px color-mix(in srgb,var(--navy) 35%,transparent)}
 .logo i{font-family:Pacifico;font-style:normal;font-size:16px;color:var(--ink);margin:-2px 0 0 38px}
 .links{display:flex;gap:26px;margin-left:auto;font-weight:500;font-size:15px}
 .links a{position:relative;padding:4px 0}
@@ -46,11 +52,11 @@ img,svg{display:block}
 /* ---------- hero ---------- */
 .hero{position:relative;min-height:min(100vh,860px);display:grid;grid-template-columns:42% 58%;overflow:hidden}
 .hero-left{position:relative;z-index:5;padding:150px clamp(18px,4vw,56px) 80px;display:flex;flex-direction:column;justify-content:center;
-  background:radial-gradient(120% 80% at 0% 0%,#26425a 0%,var(--night) 55%),var(--night)}
+  background:radial-gradient(120% 80% at 0% 0%,var(--slate) 0%,var(--night) 55%),var(--night)}
 .hero-right{position:relative;background:var(--twilight)}
 .hero-right::after{content:"";position:absolute;inset:0;background:radial-gradient(38% 34% at 50% 48%,var(--bg) 0%,transparent 100%);opacity:.75;transition:background .8s}
 .hero-right::before{content:"";position:absolute;inset:0 auto 0 -120px;width:240px;background:linear-gradient(90deg,var(--night),transparent);z-index:1}
-.chip{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:rgba(195,142,180,.18);border:1px solid rgba(195,142,180,.35);color:var(--blush);font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;margin-bottom:22px}
+.chip{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--mauve) 18%,transparent);border:1px solid color-mix(in srgb,var(--mauve) 35%,transparent);color:var(--blush);font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;margin-bottom:22px}
 .chip .h{color:var(--pink)}
 h1{font-weight:700;font-size:clamp(44px,5.6vw,82px);line-height:1;letter-spacing:-.02em}
 h1 .em{position:relative;display:inline-block;color:var(--pink)}
@@ -59,7 +65,7 @@ h1 .em svg{position:absolute;left:-2%;bottom:-.28em;width:104%;height:.35em;over
 .ctas{display:flex;flex-wrap:wrap;gap:14px}
 .btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:14px 26px;font-weight:600;font-size:16px;transition:transform .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-2px)}
-.btn-pink{background:var(--mauve);color:var(--night);box-shadow:0 10px 26px rgba(195,142,180,.35)}
+.btn-pink{background:var(--mauve);color:var(--night);box-shadow:0 10px 26px color-mix(in srgb,var(--mauve) 35%,transparent)}
 .btn-ghost{background:rgba(255,255,255,.04);border:1.5px solid var(--line)}
 .btn-ghost svg{width:18px;height:18px}
 .facts{display:flex;flex-wrap:wrap;gap:22px;margin-top:34px;font-size:13.5px;color:var(--muted)}
@@ -76,7 +82,7 @@ h1 .em svg{position:absolute;left:-2%;bottom:-.28em;width:104%;height:.35em;over
 @keyframes pop{from{transform:translateY(40px) scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 .cupwrap{position:absolute;left:50%;top:21%;height:clamp(300px,31vw,450px);transform:translateX(-50%);z-index:4}
 .cupwrap .bob{height:100%}
-.cupwrap .cup{display:block;height:100%;width:auto;filter:drop-shadow(0 28px 26px rgba(14,26,85,.35));animation:cupin .7s cubic-bezier(.3,1.4,.5,1) both}
+.cupwrap .cup{display:block;height:100%;width:auto;filter:drop-shadow(0 28px 26px color-mix(in srgb,var(--navy) 35%,transparent));animation:cupin .7s cubic-bezier(.3,1.4,.5,1) both}
 .cupwrap .bob{animation:bob 5s ease-in-out infinite}
 @keyframes cupin{from{transform:translateY(60px) scale(.85) rotate(6deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1.5deg)}}
@@ -96,7 +102,7 @@ h1 .em svg{position:absolute;left:-2%;bottom:-.28em;width:104%;height:.35em;over
 
 /* picker */
 .picker{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:6;width:min(94%,640px);
-  background:rgba(15,30,45,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(225,203,215,.3);border-radius:999px;padding:12px 14px 10px;box-shadow:0 18px 40px rgba(14,26,85,.35);
+  background:color-mix(in srgb,var(--night) 55%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--blush) 30%,transparent);border-radius:999px;padding:12px 14px 10px;box-shadow:0 18px 40px color-mix(in srgb,var(--navy) 35%,transparent);
   display:flex;align-items:center;gap:6px}
 .picker .ttl{position:absolute;left:50%;top:-16px;color:var(--night);transform:translateX(-50%);font-family:Pacifico;font-size:15px;white-space:nowrap;display:flex;gap:6px;align-items:center}
 .picker .ttl::before{content:"♥";color:var(--navy);font-family:Fredoka}
@@ -114,7 +120,7 @@ h1 .em svg{position:absolute;left:-2%;bottom:-.28em;width:104%;height:.35em;over
 .thumb:hover .disc{transform:scale(1.06)}
 
 /* marquee */
-.band{background:var(--navy);color:var(--blush);border-block:1px solid rgba(225,203,215,.18);overflow:hidden;white-space:nowrap;padding:13px 0;font-weight:700;font-size:14px;letter-spacing:.08em;position:relative;z-index:6}
+.band{background:var(--navy);color:var(--blush);border-block:1px solid color-mix(in srgb,var(--blush) 18%,transparent);overflow:hidden;white-space:nowrap;padding:13px 0;font-weight:700;font-size:14px;letter-spacing:.08em;position:relative;z-index:6}
 .band .track{display:inline-flex;animation:marq 30s linear infinite}
 .band span{padding:0 22px;display:inline-flex;align-items:center;gap:44px}
 .band span::after{content:"♥";font-size:16px;color:var(--mauve)}
@@ -149,7 +155,7 @@ h2{font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.02em;line-hei
 .step h4{font-size:17px}
 .step p{color:var(--muted);font-size:14px;margin-top:2px;line-height:1.45}
 .collage{position:relative;height:440px;border-radius:36px;background:var(--twilight);overflow:hidden}
-.collage img.c{position:absolute;bottom:4%;width:auto;filter:drop-shadow(0 20px 20px rgba(14,26,85,.35))}
+.collage img.c{position:absolute;bottom:4%;width:auto;filter:drop-shadow(0 20px 20px color-mix(in srgb,var(--navy) 35%,transparent))}
 .photos{padding-top:30px}
 .pgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px;margin-top:30px}
 .ph{position:relative;margin:0;border-radius:28px;overflow:hidden;height:440px;border:1px solid var(--line)}
@@ -157,7 +163,7 @@ h2{font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.02em;line-hei
 .ph:hover img{transform:scale(1.04)}
 .ph.cut{background:var(--twilight)}
 .ph.cut img{object-fit:contain;padding:30px 16px 50px}
-.ph figcaption{position:absolute;left:14px;bottom:14px;background:rgba(15,30,45,.72);backdrop-filter:blur(8px);color:var(--blush);font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px}
+.ph figcaption{position:absolute;left:14px;bottom:14px;background:color-mix(in srgb,var(--night) 72%,transparent);backdrop-filter:blur(8px);color:var(--blush);font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px}
 
 .contact{text-align:center}
 .contact .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;max-width:880px;margin:36px auto 0}
@@ -374,6 +380,7 @@ const SHOP = {
   instagram: "https://www.instagram.com/shop_camorra",
   tiktok: "https://www.tiktok.com/@shop_camorra",
   currency: "₦",
+  palette: "twilight",                  // twilight, matcha, taro, caramel, ocean, sunset or berry
   deliveryNote: "Delivery fee depends on your area; we'll confirm it on WhatsApp.",
 };
 
@@ -610,6 +617,7 @@ function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add
    Wire up
    ====================================================================== */
 function init() {
+  if (SHOP.palette && SHOP.palette !== "twilight") root.dataset.palette = SHOP.palette;
   document.querySelectorAll("[data-wa]").forEach(a => {
     a.href = waLink(`Hi ${SHOP.name}! I'd like to order.`); a.target = "_blank"; a.rel = "noopener";
   });
