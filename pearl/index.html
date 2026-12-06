@@ -74,8 +74,9 @@ h1 .em svg{position:absolute;left:-2%;bottom:-.28em;width:104%;height:.35em;over
   transition:color .6s}
 .word span{display:inline-block;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 40ms)}
 @keyframes pop{from{transform:translateY(40px) scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-.cupwrap{position:absolute;left:50%;top:21%;width:clamp(150px,15vw,215px);transform:translateX(-50%);z-index:4}
-.cupwrap .cup{display:block;width:100%;height:auto;filter:drop-shadow(0 28px 26px rgba(14,26,85,.35));animation:cupin .7s cubic-bezier(.3,1.4,.5,1) both}
+.cupwrap{position:absolute;left:50%;top:21%;height:clamp(300px,31vw,450px);transform:translateX(-50%);z-index:4}
+.cupwrap .bob{height:100%}
+.cupwrap .cup{display:block;height:100%;width:auto;filter:drop-shadow(0 28px 26px rgba(14,26,85,.35));animation:cupin .7s cubic-bezier(.3,1.4,.5,1) both}
 .cupwrap .bob{animation:bob 5s ease-in-out infinite}
 @keyframes cupin{from{transform:translateY(60px) scale(.85) rotate(6deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1.5deg)}}
@@ -107,6 +108,7 @@ h1 .em svg{position:absolute;left:-2%;bottom:-.28em;width:104%;height:.35em;over
 .thumb{flex:0 0 auto;width:76px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
 .thumb .disc{width:58px;height:58px;border-radius:50%;display:grid;place-items:end center;overflow:hidden;border:3px solid transparent;transition:border-color .3s,transform .3s;box-shadow:0 0 0 2px #fff inset}
 .thumb .disc img{height:52px;width:auto;margin-bottom:-6px}
+.thumb .nm{line-height:1.1;text-align:center}
 .thumb.on{color:var(--blush);font-weight:600}
 .thumb.on .disc{border-color:var(--blush);transform:scale(1.06)}
 .thumb:hover .disc{transform:scale(1.06)}
@@ -224,7 +226,7 @@ footer .logo small,footer .logo i{color:#fff}
   .hero-right::before{display:none}
   .stage{top:80px}
   .word{top:10%}
-  .cupwrap{top:21%;width:min(34vw,170px)}
+  .cupwrap{top:21%;height:min(72vw,285px)}
   .pgrid{grid-template-columns:1fr 1fr}
   .ph{height:320px}
   .ph.tall{grid-column:1/-1;height:400px}
@@ -390,8 +392,14 @@ const PEARLS = [
 const FLAVOURS = [
   { id:"classic", img:"classic", name:"Classic milk tea", word:"CLASSIC", tag:"Where it all starts", desc:"Black tea, fresh milk and brown-sugar syrup running down the cup.",
     letter:"#e0ad74", letterD:"#8a5528", bg:"#f3dcc2", splash:"#d39a63", splashD:"#7a4a24", bit:"#6b3d1e" },
+  { id:"brownsugar", img:"brownsugar", name:"Brown sugar boba", short:"Brown sugar", word:"BROWN SUGAR", tag:"Sweet & rich", desc:"Tiger stripes of brown-sugar syrup, fresh milk and warm, chewy pearls.",
+    letter:"#e09d62", letterD:"#7a4318", bg:"#f1d6b8", splash:"#b8742f", splashD:"#5e3210", bit:"#5e3210" },
+  { id:"thai", img:"thai", name:"Thai milk tea", word:"THAI", tag:"Bold & flavourful", desc:"Strong Thai tea with condensed milk. Orange, creamy and very cold.",
+    letter:"#ffa05a", letterD:"#c2561a", bg:"#ffe0c7", splash:"#f58a3c", splashD:"#b34d12", bit:"#d9651f" },
   { id:"matcha", img:"matcha", name:"Matcha latte", word:"MATCHA", tag:"Fresh daily", desc:"Stone-ground matcha whisked into cold milk. Earthy, creamy, calming.",
     letter:"#a6cc72", letterD:"#5b8630", bg:"#dfeccb", splash:"#98c063", splashD:"#4f7a28", bit:"#5f8a32" },
+  { id:"honeydew", img:"honeydew", name:"Honeydew milk", word:"HONEYDEW", tag:"Light & smooth", desc:"Fresh honeydew melon milk, light, smooth and gently sweet.",
+    letter:"#bde095", letterD:"#6a9a3e", bg:"#e6f4d6", splash:"#a8d27a", splashD:"#5f8f35", bit:"#8cc05a" },
   { id:"strawberry", img:"strawberry", name:"Strawberry milk tea", word:"STRAWBERRY", tag:"Pretty in pink", desc:"Strawberry milk with ribbons of strawberry syrup and fresh fruit on top.",
     letter:"#f48aa5", letterD:"#bd3b5f", bg:"#ffd9e2", splash:"#f0708f", splashD:"#b8304f", bit:"#e0405f" },
   { id:"taro", img:"taro", name:"Taro milk tea", word:"TARO", tag:"Dreamy", desc:"Velvety taro, sweet and nutty, topped with taro bits.",
@@ -406,10 +414,14 @@ const FLAVOURS = [
     letter:"#c0a5ee", letterD:"#6d4fae", bg:"#e9e0fb", splash:"#a58ad8", splashD:"#5e43a0", bit:"#7b5cc0" },
   { id:"peach", img:"peach", name:"Peach boba", word:"PEACH", tag:"Juicy", desc:"Peach milk tea with diced peach. Fruity, soothing, summery.",
     letter:"#ffa585", letterD:"#cc5a3a", bg:"#ffe1d4", splash:"#ff9470", splashD:"#c4502c", bit:"#f07a4f" },
+  { id:"peach-oolong", img:"peach-oolong", name:"Peach oolong", short:"Oolong", word:"OOLONG", tag:"Fruity & soothing", desc:"Roasted oolong tea with peach and milk, finished with a peach half.",
+    letter:"#ffb196", letterD:"#c85f44", bg:"#ffe3d8", splash:"#ff9c7f", splashD:"#c4563a", bit:"#f07a5a" },
   { id:"pistachio", img:"pistachio", name:"Pistachio boba", word:"PISTACHIO", tag:"Nutty", desc:"Creamy pistachio milk topped with crushed pistachios.",
     letter:"#b2d17f", letterD:"#5f8a32", bg:"#e5f0d4", splash:"#a3c96e", splashD:"#5b8630", bit:"#7aa547" },
   { id:"cookies", img:"cookies", name:"Cookies & cream", word:"COOKIES", tag:"Indulgent", desc:"Vanilla milk blended with chocolate cookie crumbs, more crumbs on top.",
     letter:"#f1ebe6", letterD:"#4a3b37", bg:"#ece6e2", splash:"#e4dcd6", splashD:"#3b2f2c", bit:"#2b2220" },
+  { id:"sesame", img:"sesame", name:"Black sesame milk", short:"Sesame", word:"SESAME", tag:"Nutty & unique", desc:"Toasted black sesame milk under whipped cream and sesame seeds.",
+    letter:"#d3ced2", letterD:"#3a3438", bg:"#e6e2e4", splash:"#b9b2b6", splashD:"#2e292c", bit:"#1f1b1d" },
   { id:"black", img:"black", name:"Black boba tea", word:"BLACK", tag:"Bold", desc:"Charcoal-black milk tea over ice. Smooth, toasty and striking.",
     letter:"#7a8294", letterD:"#1b1e25", bg:"#c9ccd4", splash:"#4a4f5c", splashD:"#15171c", bit:"#15171c" },
 ];
@@ -504,7 +516,7 @@ function restart() { clearInterval(timer); timer = setInterval(() => show(cur + 
 
 function buildHero() {
   $("#thumbs").innerHTML = FLAVOURS.map((f, k) =>
-    `<button class="thumb" data-k="${k}" aria-label="${f.name}"><span class="disc" style="background:radial-gradient(circle at 50% 30%,#fff,${f.bg})">${cupImg(f, true)}</span>${f.name.split(" ")[0]}</button>`).join("");
+    `<button class="thumb" data-k="${k}" aria-label="${f.name}"><span class="disc" style="background:radial-gradient(circle at 50% 30%,#fff,${f.bg})">${cupImg(f, true)}</span><span class="nm">${f.short || f.name.split(" ")[0]}</span></button>`).join("");
   $("#thumbs").addEventListener("click", e => { const t = e.target.closest(".thumb"); if (t) show(+t.dataset.k, true); });
   $("#prev").onclick = () => show(cur - 1, true);
   $("#next").onclick = () => show(cur + 1, true);
@@ -614,8 +626,8 @@ function init() {
   $("#band").innerHTML = once + once + once + once;
 
   $("#collage").innerHTML = `
-    <img class="c" src="img/${FLAVOURS[5].img}.webp" alt="" style="left:8%;height:62%;transform:rotate(-7deg)" loading="lazy">
-    <img class="c" src="img/${FLAVOURS[6].img}.webp" alt="" style="right:8%;height:62%;transform:rotate(7deg)" loading="lazy">
+    <img class="c" src="img/mango.webp" alt="" style="left:8%;height:62%;transform:rotate(-7deg)" loading="lazy">
+    <img class="c" src="img/blueberry.webp" alt="" style="right:8%;height:62%;transform:rotate(7deg)" loading="lazy">
     <img class="c" src="img/matcha-cup.webp" alt="Matcha boba" style="left:50%;height:86%;transform:translateX(-50%);z-index:2" loading="lazy">`;
 
   buildHero(); buildMenu(); renderCart();
