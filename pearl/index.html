@@ -74,12 +74,12 @@ h1 .em svg{position:absolute;left:-2%;bottom:-.28em;width:104%;height:.35em;over
   transition:color .6s}
 .word span{display:inline-block;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 40ms)}
 @keyframes pop{from{transform:translateY(40px) scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-.cupwrap{position:absolute;left:50%;top:19%;width:clamp(190px,21vw,300px);transform:translateX(-50%);z-index:4}
-.cupwrap .cup{width:100%;height:auto;filter:drop-shadow(0 30px 30px rgba(0,0,0,.22));animation:cupin .7s cubic-bezier(.3,1.4,.5,1) both}
+.cupwrap{position:absolute;left:50%;top:21%;width:clamp(150px,15vw,215px);transform:translateX(-50%);z-index:4}
+.cupwrap .cup{display:block;width:100%;height:auto;filter:drop-shadow(0 28px 26px rgba(14,26,85,.35));animation:cupin .7s cubic-bezier(.3,1.4,.5,1) both}
 .cupwrap .bob{animation:bob 5s ease-in-out infinite}
 @keyframes cupin{from{transform:translateY(60px) scale(.85) rotate(6deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1.5deg)}}
-.splash{position:absolute;left:50%;top:54%;width:clamp(380px,46vw,640px);transform:translateX(-50%);z-index:3;pointer-events:none}
+.splash{position:absolute;left:50%;bottom:-9%;width:290%;transform:translateX(-50%);z-index:-1;pointer-events:none}
 .splash svg{width:100%;height:auto;animation:splash .8s cubic-bezier(.2,1.3,.5,1) both;transform-origin:50% 90%}
 @keyframes splash{from{transform:scale(.2,.1);opacity:0}to{transform:none;opacity:1}}
 
@@ -106,7 +106,7 @@ h1 .em svg{position:absolute;left:-2%;bottom:-.28em;width:104%;height:.35em;over
 .thumbs::-webkit-scrollbar{display:none}
 .thumb{flex:0 0 auto;width:76px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
 .thumb .disc{width:58px;height:58px;border-radius:50%;display:grid;place-items:end center;overflow:hidden;border:3px solid transparent;transition:border-color .3s,transform .3s;box-shadow:0 0 0 2px #fff inset}
-.thumb .disc svg{width:40px;height:auto;margin-bottom:-6px}
+.thumb .disc img{height:52px;width:auto;margin-bottom:-6px}
 .thumb.on{color:var(--blush);font-weight:600}
 .thumb.on .disc{border-color:var(--blush);transform:scale(1.06)}
 .thumb:hover .disc{transform:scale(1.06)}
@@ -127,8 +127,8 @@ h2{font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.02em;line-hei
 .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;transition:transform .25s,box-shadow .25s}
 .card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.3)}
 .card .art{height:200px;border-radius:20px;display:grid;place-items:end center;margin-bottom:18px;position:relative;overflow:hidden}
-.card .art svg{width:120px;height:auto;margin-bottom:-14px;transition:transform .4s}
-.card:hover .art svg{transform:translateY(-8px) rotate(-3deg)}
+.card .art img{height:186px;width:auto;margin-bottom:-6px;transition:transform .4s;filter:drop-shadow(0 12px 12px rgba(0,0,0,.18))}
+.card:hover .art img{transform:translateY(-8px) rotate(-3deg)}
 .card .tag{position:absolute;top:12px;left:12px;background:var(--night);color:var(--blush);border-radius:999px;font-size:11.5px;font-weight:600;padding:5px 10px}
 .card h3{font-size:22px;font-weight:700}
 .card p{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 16px;flex:1}
@@ -147,7 +147,15 @@ h2{font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.02em;line-hei
 .step h4{font-size:17px}
 .step p{color:var(--muted);font-size:14px;margin-top:2px;line-height:1.45}
 .collage{position:relative;height:440px;border-radius:36px;background:var(--twilight);overflow:hidden}
-.collage svg.c{position:absolute;bottom:-20px;height:auto}
+.collage img.c{position:absolute;bottom:4%;width:auto;filter:drop-shadow(0 20px 20px rgba(14,26,85,.35))}
+.photos{padding-top:30px}
+.pgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px;margin-top:30px}
+.ph{position:relative;margin:0;border-radius:28px;overflow:hidden;height:440px;border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.ph:hover img{transform:scale(1.04)}
+.ph.cut{background:var(--twilight)}
+.ph.cut img{object-fit:contain;padding:30px 16px 50px}
+.ph figcaption{position:absolute;left:14px;bottom:14px;background:rgba(15,30,45,.72);backdrop-filter:blur(8px);color:var(--blush);font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px}
 
 .contact{text-align:center}
 .contact .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;max-width:880px;margin:36px auto 0}
@@ -181,7 +189,7 @@ footer .logo small,footer .logo i{color:#fff}
 .items{flex:1;overflow-y:auto;padding:4px 22px}
 .item{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:18px;padding:10px;margin-bottom:10px}
 .item .ic{width:54px;height:54px;border-radius:14px;flex:none;display:grid;place-items:end center;overflow:hidden}
-.item .ic svg{width:34px;height:auto;margin-bottom:-5px}
+.item .ic img{height:50px;width:auto;margin-bottom:-5px}
 .item .t{flex:1;min-width:0}
 .item .t b{display:block;font-size:15px}
 .item .t small{color:var(--muted);font-size:12.5px}
@@ -216,8 +224,10 @@ footer .logo small,footer .logo i{color:#fff}
   .hero-right::before{display:none}
   .stage{top:80px}
   .word{top:10%}
-  .cupwrap{top:18%;width:min(50vw,240px)}
-  .splash{top:52%;width:min(110vw,520px)}
+  .cupwrap{top:21%;width:min(34vw,170px)}
+  .pgrid{grid-template-columns:1fr 1fr}
+  .ph{height:320px}
+  .ph.tall{grid-column:1/-1;height:400px}
   .picker{bottom:18px}
   .about{grid-template-columns:1fr}
   .collage{height:340px}
@@ -256,8 +266,7 @@ footer .logo small,footer .logo i{color:#fff}
   <div class="hero-right">
     <div class="stage" id="stage">
       <div class="word" id="word"></div>
-      <div class="splash" id="splash"></div>
-      <div class="cupwrap"><div class="bob" id="cup"></div></div>
+      <div class="cupwrap"><div class="splash" id="splash"></div><div class="bob" id="cup"></div></div>
     </div>
     <div class="picker">
       <div class="ttl">Pick your flavour</div>
@@ -276,6 +285,17 @@ footer .logo small,footer .logo i{color:#fff}
   <h2>Every flavour, made to order</h2>
   <p class="sub">Choose a size and your pearls, add it to your order, then send it to us on WhatsApp. We'll confirm and get shaking.</p>
   <div class="menu" id="menuGrid"></div>
+</section>
+
+<!-- ============ PHOTOS ============ -->
+<section class="photos">
+  <div class="eyebrow">fresh from the counter</div>
+  <h2>Shaken, poured, sealed</h2>
+  <div class="pgrid">
+    <figure class="ph tall"><img src="img/photo-matcha.jpg" alt="Matcha boba with tapioca pearls" loading="lazy"><figcaption>Matcha latte · fresh daily</figcaption></figure>
+    <figure class="ph"><img src="img/photo-classic.jpg" alt="Two classic milk teas with pearls" loading="lazy"><figcaption>Classic milk tea</figcaption></figure>
+    <figure class="ph cut"><img src="img/taro-pair.webp" alt="Two taro frappés with whipped cream" loading="lazy"><figcaption>Taro frappé · extra cream</figcaption></figure>
+  </div>
 </section>
 
 <!-- ============ ABOUT ============ -->
@@ -364,23 +384,34 @@ const PEARLS = [
   { id: "pop", label: "Popping", extra: 300 },
 ];
 
-/* c1→c3: drink colour top to bottom. letter/letterD: the big title. top: what sits on the cup
-   (berry, cream, cookie, nuts, fruit). drizzle: syrup on the cup walls (or null). */
+/* Each flavour: img = photo file in img/ (a cut-out cup, with a small copy in img/thumb/).
+   word = the giant title. letter/letterD = title colour and its 3D side. bg = glow behind the cup.
+   splash/splashD = splash colours. bit = little floating bits. */
 const FLAVOURS = [
-  { id:"blueberry", name:"Blueberry", word:"BLUEBERRY", tag:"Fan favourite", desc:"Blueberry milk tea, bright and berry-sweet, over ice.",
-    c1:"#b8ddff", c2:"#4b97f2", c3:"#1d5cc2", letter:"#5ea8f4", letterD:"#2a69c2", splash:"#4b97f2", bg:"#d6e8ff", bit:"#3b3f9e", top:"berry", topC:"#3a3d8f", drizzle:null },
-  { id:"caramel", name:"Caramel", word:"CARAMEL", tag:"Silky", desc:"Brown-sugar caramel milk with a slow golden drizzle.",
-    c1:"#fbe9cf", c2:"#e8b67e", c3:"#c4823f", letter:"#dc9d55", letterD:"#96591d", splash:"#d79a55", bg:"#fbe6cc", bit:"#b4691f", top:"cream", topC:"#b46a24", drizzle:"#a65e1c" },
-  { id:"pistachio", name:"Pistachio", word:"PISTACHIO", tag:"Nutty", desc:"Creamy pistachio milk, toasty and just sweet enough.",
-    c1:"#eef6d6", c2:"#bcd98c", c3:"#86b052", letter:"#9fc56b", letterD:"#5b8630", splash:"#a3c96e", bg:"#e5f2d4", bit:"#6f9c3b", top:"nuts", topC:"#7aa547", drizzle:null },
-  { id:"javachip", name:"Java chip", word:"JAVA CHIP", tag:"Best seller", desc:"Iced coffee, cookies and chocolate, shaken with chewy pearls.",
-    c1:"#f2e4d5", c2:"#b98b66", c3:"#6a412a", letter:"#9b6a45", letterD:"#56341d", splash:"#8a5a38", bg:"#efe0d2", bit:"#3a2318", top:"cookie", topC:"#2b1a14", drizzle:"#3a2015" },
-  { id:"strawberry", name:"Strawberry", word:"STRAWBERRY", tag:"Pretty in pink", desc:"Strawberry milk with ribbons of real strawberry syrup.",
-    c1:"#ffe3ea", c2:"#f6a0b5", c3:"#e05a7c", letter:"#f27b99", letterD:"#bd3b5f", splash:"#f0708f", bg:"#ffe0e8", bit:"#e0405f", top:"cream", topC:"#e0405f", drizzle:"#d63b62" },
-  { id:"taro", name:"Taro", word:"TARO", tag:"Dreamy", desc:"Velvety taro milk tea, sweet, nutty and very purple.",
-    c1:"#f1e6ff", c2:"#c6a8ee", c3:"#9670d2", letter:"#b48de8", letterD:"#6f45b0", splash:"#a982e0", bg:"#ece2ff", bit:"#7c55c4", top:"cream", topC:"#9670d2", drizzle:null },
-  { id:"mango", name:"Mango", word:"MANGO", tag:"Sunny", desc:"Mango fruit tea with popping pearls that burst with juice.",
-    c1:"#fff3c9", c2:"#ffd36a", c3:"#f5a12b", letter:"#ffbe3b", letterD:"#cf830a", splash:"#ffb83a", bg:"#fff0c8", bit:"#f59a1c", top:"fruit", topC:"#ffad1f", drizzle:null },
+  { id:"classic", img:"classic", name:"Classic milk tea", word:"CLASSIC", tag:"Where it all starts", desc:"Black tea, fresh milk and brown-sugar syrup running down the cup.",
+    letter:"#e0ad74", letterD:"#8a5528", bg:"#f3dcc2", splash:"#d39a63", splashD:"#7a4a24", bit:"#6b3d1e" },
+  { id:"matcha", img:"matcha", name:"Matcha latte", word:"MATCHA", tag:"Fresh daily", desc:"Stone-ground matcha whisked into cold milk. Earthy, creamy, calming.",
+    letter:"#a6cc72", letterD:"#5b8630", bg:"#dfeccb", splash:"#98c063", splashD:"#4f7a28", bit:"#5f8a32" },
+  { id:"strawberry", img:"strawberry", name:"Strawberry milk tea", word:"STRAWBERRY", tag:"Pretty in pink", desc:"Strawberry milk with ribbons of strawberry syrup and fresh fruit on top.",
+    letter:"#f48aa5", letterD:"#bd3b5f", bg:"#ffd9e2", splash:"#f0708f", splashD:"#b8304f", bit:"#e0405f" },
+  { id:"taro", img:"taro", name:"Taro milk tea", word:"TARO", tag:"Dreamy", desc:"Velvety taro, sweet and nutty, topped with taro bits.",
+    letter:"#bb97ec", letterD:"#6f45b0", bg:"#e6dafc", splash:"#a982e0", splashD:"#6a42a8", bit:"#7c55c4" },
+  { id:"chocolate", img:"chocolate", name:"Chocolate milk tea", word:"CHOCOLATE", tag:"Rich", desc:"Cocoa milk tea with chocolate drizzle and shavings. Dessert in a cup.",
+    letter:"#a8754c", letterD:"#56341d", bg:"#ead7c6", splash:"#8a5a38", splashD:"#4a2a16", bit:"#3a2318" },
+  { id:"mango", img:"mango", name:"Mango milk tea", word:"MANGO", tag:"Sunny", desc:"Mango and milk with a mango swirl and fresh mango cubes on top.",
+    letter:"#ffc24a", letterD:"#cf830a", bg:"#fff0c8", splash:"#ffb83a", splashD:"#c9780a", bit:"#f59a1c" },
+  { id:"blueberry", img:"blueberry", name:"Blueberry boba", word:"BLUEBERRY", tag:"Fan favourite", desc:"Bright blue berry milk crowned with whole blueberries.",
+    letter:"#63abf5", letterD:"#2a69c2", bg:"#d6e8ff", splash:"#4b97f2", splashD:"#1d5cc2", bit:"#3b3f9e" },
+  { id:"lavender", img:"lavender", name:"Lavender boba", word:"LAVENDER", tag:"Floral", desc:"Soft lavender milk, gently floral, finished with lavender buds.",
+    letter:"#c0a5ee", letterD:"#6d4fae", bg:"#e9e0fb", splash:"#a58ad8", splashD:"#5e43a0", bit:"#7b5cc0" },
+  { id:"peach", img:"peach", name:"Peach boba", word:"PEACH", tag:"Juicy", desc:"Peach milk tea with diced peach. Fruity, soothing, summery.",
+    letter:"#ffa585", letterD:"#cc5a3a", bg:"#ffe1d4", splash:"#ff9470", splashD:"#c4502c", bit:"#f07a4f" },
+  { id:"pistachio", img:"pistachio", name:"Pistachio boba", word:"PISTACHIO", tag:"Nutty", desc:"Creamy pistachio milk topped with crushed pistachios.",
+    letter:"#b2d17f", letterD:"#5f8a32", bg:"#e5f0d4", splash:"#a3c96e", splashD:"#5b8630", bit:"#7aa547" },
+  { id:"cookies", img:"cookies", name:"Cookies & cream", word:"COOKIES", tag:"Indulgent", desc:"Vanilla milk blended with chocolate cookie crumbs, more crumbs on top.",
+    letter:"#f1ebe6", letterD:"#4a3b37", bg:"#ece6e2", splash:"#e4dcd6", splashD:"#3b2f2c", bit:"#2b2220" },
+  { id:"black", img:"black", name:"Black boba tea", word:"BLACK", tag:"Bold", desc:"Charcoal-black milk tea over ice. Smooth, toasty and striking.",
+    letter:"#7a8294", letterD:"#1b1e25", bg:"#c9ccd4", splash:"#4a4f5c", splashD:"#15171c", bit:"#15171c" },
 ];
 
 /* ======================================================================
@@ -401,113 +432,8 @@ document.querySelectorAll("[data-icon]").forEach(el => {
   el.firstChild.style.cssText = k === "wa-big" ? "width:30px;height:30px" : "width:20px;height:20px";
 });
 
-/* ======================================================================
-   The cup: one SVG drawing, coloured per flavour
-   ====================================================================== */
-function cupSVG(f, { label = true } = {}) {
-  const id = "c" + (++uid);
-  const T = 70, B = 395, TL = 30, TR = 250, BL = 62, BR = 218;   // cup corners (viewBox 280×420)
-  const cupPath = `M${TL} ${T} L${TR} ${T} L${BR} ${B - 8} Q140 ${B + 6} ${BL} ${B - 8} Z`;
-  const R = rng(f.id.length * 7 + f.id.charCodeAt(0));
-  let s = `<svg class="cup" viewBox="0 0 280 420" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <clipPath id="${id}k"><path d="${cupPath}"/></clipPath>
-    <linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${f.c1}"/><stop offset=".45" stop-color="${f.c2}"/><stop offset="1" stop-color="${f.c3}"/></linearGradient>
-    <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".12" stop-color="#fff" stop-opacity=".15"/>
-      <stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset=".9" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>
-    <radialGradient id="${id}p" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#5a4652"/><stop offset=".45" stop-color="#22141c"/><stop offset="1" stop-color="#0d060a"/></radialGradient>
-  </defs>
-  <g clip-path="url(#${id}k)">
-    <rect x="0" y="${T}" width="280" height="${B}" fill="url(#${id}l)"/>
-    <rect x="0" y="${T}" width="280" height="30" fill="#fff" opacity=".35"/>`;
-  // syrup ribbons down the walls
-  if (f.drizzle) {
-    for (let i = 0; i < 7; i++) {
-      const x = 30 + i * 36 + R() * 10, w = 7 + R() * 9;
-      let d = `M${x} ${T - 5}`;
-      for (let y = T + 40; y <= B; y += 50) d += ` S ${x + (R() - .5) * 46} ${y - 25}, ${x + (R() - .5) * 30} ${y}`;
-      s += `<path d="${d}" stroke="${f.drizzle}" stroke-width="${w}" fill="none" stroke-linecap="round" opacity=".88"/>`;
-    }
-  } else {
-    for (let i = 0; i < 4; i++) {
-      const x = 50 + i * 55 + R() * 12;
-      s += `<path d="M${x} ${T + 40} q ${-20 + R() * 40} 70 ${R() * 20 - 10} 160" stroke="#fff" stroke-opacity=".18" stroke-width="12" fill="none" stroke-linecap="round"/>`;
-    }
-  }
-  // ice inside
-  for (let i = 0; i < 4; i++) {
-    const x = 45 + i * 48 + R() * 10, y = T + 6 + R() * 26, z = 34 + R() * 12;
-    s += `<rect x="${x}" y="${y}" width="${z}" height="${z}" rx="8" fill="#fff" fill-opacity=".38" stroke="#fff" stroke-opacity=".8" stroke-width="2" transform="rotate(${R() * 40 - 20} ${x + z / 2} ${y + z / 2})"/>`;
-  }
-  // pearls
-  const rows = [[B - 22, 6], [B - 50, 7], [B - 78, 7], [B - 104, 5]];
-  rows.forEach(([y, n], r) => {
-    for (let i = 0; i < n; i++) {
-      const span = 150 - r * 8 + r * 14, x = 140 - span / 2 + (span / (n - 1)) * i + (R() - .5) * 10, yy = y + (R() - .5) * 10, rr = 11 + R() * 2;
-      s += `<circle cx="${x}" cy="${yy}" r="${rr}" fill="url(#${id}p)"/><ellipse cx="${x - 4}" cy="${yy - 5}" rx="3.5" ry="2.4" fill="#fff" opacity=".65"/>`;
-    }
-  });
-  s += `</g>`;
-  // plastic + rim
-  s += `<path d="${cupPath}" fill="url(#${id}g)" stroke="#fff" stroke-opacity=".75" stroke-width="2.5"/>
-  <path d="M48 95 L76 360" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>`;
-  // topping
-  s += topping(f, R);
-  s += `<ellipse cx="140" cy="${T}" rx="111" ry="9" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/>`;
-  // label
-  if (label) {
-    s += `<g transform="rotate(-6 140 230)" text-anchor="middle">
-      <text x="140" y="196" font-family="Pacifico" font-size="22" fill="#fff" opacity=".95">Pearl</text>
-      <text x="140" y="246" font-family="Titan One" font-size="52" fill="#fff" stroke="${f.letterD}" stroke-width="2" paint-order="stroke" style="filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))">POP</text>
-      <text x="164" y="276" font-family="Pacifico" font-size="24" fill="#fff" opacity=".95">love</text></g>`;
-  }
-  return s + `</svg>`;
-}
-
-function topping(f, R) {
-  const T = 70, cream = (n = 9) => {
-    let g = "";
-    const pts = [[60, 62, 22], [100, 52, 26], [140, 48, 28], [180, 52, 26], [220, 62, 22], [82, 32, 22], [120, 24, 24], [160, 24, 24], [198, 32, 22], [140, 4, 22]].slice(0, n);
-    pts.forEach(([x, y, r]) => g += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fffaf2"/><circle cx="${x - r * .3}" cy="${y - r * .35}" r="${r * .35}" fill="#fff"/>`);
-    return `<g>${g}</g>`;
-  };
-  if (f.top === "berry") {
-    let g = "";
-    for (let i = 0; i < 4; i++) {
-      const x = 60 + i * 50 + R() * 16, y = T - 10 - R() * 16, z = 36;
-      g += `<rect x="${x}" y="${y}" width="${z}" height="${z}" rx="8" fill="#fff" fill-opacity=".55" stroke="#fff" stroke-width="2" transform="rotate(${R() * 50 - 25} ${x + z / 2} ${y + z / 2})"/>`;
-    }
-    [[95, 52], [128, 40], [160, 50], [190, 58], [112, 64], [146, 62], [75, 64], [210, 66]].forEach(([x, y]) => {
-      g += `<circle cx="${x}" cy="${y}" r="15" fill="${f.topC}"/><circle cx="${x - 5}" cy="${y - 5}" r="4" fill="#fff" opacity=".45"/><path d="M${x - 4} ${y - 13} l4 4 4 -4" stroke="#1f1c55" stroke-width="2" fill="none"/>`;
-    });
-    return g;
-  }
-  if (f.top === "cookie") {
-    return cream(5) + `
-      <g transform="rotate(-22 105 30)"><circle cx="105" cy="30" r="30" fill="${f.topC}"/><circle cx="105" cy="30" r="22" fill="none" stroke="#4a3128" stroke-width="2" stroke-dasharray="4 4"/><rect x="75" y="27" width="60" height="6" fill="#f3ead8"/></g>
-      <g transform="rotate(28 172 26)"><circle cx="172" cy="26" r="28" fill="${f.topC}"/><circle cx="172" cy="26" r="20" fill="none" stroke="#4a3128" stroke-width="2" stroke-dasharray="4 4"/><rect x="144" y="23" width="56" height="6" fill="#f3ead8"/></g>
-      <circle cx="140" cy="44" r="10" fill="#3b2219"/><circle cx="214" cy="56" r="8" fill="#3b2219"/><circle cx="66" cy="54" r="7" fill="#3b2219"/>`;
-  }
-  if (f.top === "fruit") {
-    let g = "";
-    for (let i = 0; i < 7; i++) {
-      const x = 58 + i * 26 + R() * 8, y = T - 22 - R() * 24 + Math.abs(i - 3) * 6, z = 26 + R() * 8;
-      g += `<rect x="${x}" y="${y}" width="${z}" height="${z}" rx="6" fill="${f.topC}" transform="rotate(${R() * 60 - 30} ${x + z / 2} ${y + z / 2})"/><rect x="${x + 4}" y="${y + 4}" width="${z * .35}" height="${z * .25}" rx="3" fill="#fff" opacity=".5" transform="rotate(${R() * 60 - 30} ${x + z / 2} ${y + z / 2})"/>`;
-    }
-    return g;
-  }
-  let g = cream();
-  if (f.top === "nuts") {
-    for (let i = 0; i < 14; i++) { const x = 70 + R() * 140, y = 0 + R() * 60; g += `<path d="M${x} ${y} l7 -3 4 6 -6 5z" fill="${i % 3 ? f.topC : "#c7a46b"}"/>`; }
-  }
-  if (f.drizzle || f.top === "cream") {
-    const c = f.drizzle || f.topC;
-    g += `<path d="M58 58 C 80 30, 100 70, 118 30 S 150 50, 162 18 S 196 60, 220 50" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
-  }
-  return g;
-}
+/* photo of a flavour's cup: big for the hero and menu, small for the picker and order list */
+const cupImg = (f, small, cls = "") => `<img ${cls ? `class="${cls}" ` : ""}src="img/${small ? "thumb/" : ""}${f.img}.webp" alt="${f.name}" loading="${small || cls ? "eager" : "lazy"}" decoding="async">`;
 
 /* splash under the cup */
 function splashSVG(f, seed) {
@@ -525,7 +451,7 @@ function splashSVG(f, seed) {
     if (R() > .5) p += `<circle cx="${tx * 1.25}" cy="${ty * 1.25 - 10}" r="${2 + R() * 3}"/>`;
   }
   return `<svg viewBox="-280 -230 560 280"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${f.splash}"/><stop offset="1" stop-color="${f.c3}"/></linearGradient></defs>
+    <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${f.splash}"/><stop offset="1" stop-color="${f.splashD}"/></linearGradient></defs>
     <g fill="url(#${id})">${p}<ellipse cx="0" cy="12" rx="200" ry="34"/><ellipse cx="0" cy="4" rx="120" ry="26" fill="#fff" opacity=".35"/></g></svg>`;
 }
 
@@ -558,7 +484,7 @@ function show(i, fromUser) {
   const w = $("#word");
   w.innerHTML = [...f.word].map((c, k) => `<span style="--i:${k}">${c === " " ? "&nbsp;" : c}</span>`).join("");
   fitWord();
-  $("#cup").innerHTML = cupSVG(f);
+  $("#cup").innerHTML = cupImg(f, false, "cup");
   $("#splash").innerHTML = splashSVG(f, cur * 13 + 5);
   document.querySelectorAll(".thumb").forEach((t, k) => t.classList.toggle("on", k === cur));
   const on = document.querySelectorAll(".thumb")[cur];
@@ -578,7 +504,7 @@ function restart() { clearInterval(timer); timer = setInterval(() => show(cur + 
 
 function buildHero() {
   $("#thumbs").innerHTML = FLAVOURS.map((f, k) =>
-    `<button class="thumb" data-k="${k}" aria-label="${f.name}"><span class="disc" style="background:radial-gradient(circle at 50% 30%,#fff,${f.bg})">${cupSVG(f, { label: false })}</span>${f.name}</button>`).join("");
+    `<button class="thumb" data-k="${k}" aria-label="${f.name}"><span class="disc" style="background:radial-gradient(circle at 50% 30%,#fff,${f.bg})">${cupImg(f, true)}</span>${f.name.split(" ")[0]}</button>`).join("");
   $("#thumbs").addEventListener("click", e => { const t = e.target.closest(".thumb"); if (t) show(+t.dataset.k, true); });
   $("#prev").onclick = () => show(cur - 1, true);
   $("#next").onclick = () => show(cur + 1, true);
@@ -591,6 +517,7 @@ function buildHero() {
   document.addEventListener("visibilitychange", () => document.hidden ? clearInterval(timer) : restart());
   decorate();
   show(0);
+  addEventListener("load", () => FLAVOURS.forEach(f => { new Image().src = `img/${f.img}.webp`; }));
 }
 
 /* ======================================================================
@@ -605,7 +532,7 @@ const unit = (size, pearl) => SIZES.find(s => s.id === size).price + PEARLS.find
 function buildMenu() {
   $("#menuGrid").innerHTML = FLAVOURS.map((f, k) => `
     <article class="card" data-k="${k}" data-size="${SIZES[0].id}" data-pearl="${PEARLS[0].id}">
-      <div class="art" style="background:radial-gradient(circle at 50% 35%,#fff,${f.bg})"><span class="tag">${f.tag}</span>${cupSVG(f, { label: false })}</div>
+      <div class="art" style="background:radial-gradient(circle at 50% 35%,#fff,${f.bg})"><span class="tag">${f.tag}</span>${cupImg(f)}</div>
       <h3>${f.name}</h3><p>${f.desc}</p>
       <div class="opts" data-o="size">${SIZES.map((s, i) => `<button class="${i ? "" : "on"}" data-v="${s.id}">${s.label}</button>`).join("")}</div>
       <div class="opts" data-o="pearl">${PEARLS.map((p, i) => `<button class="${i ? "" : "on"}" data-v="${p.id}">${p.label}${p.extra ? " +" + money(p.extra) : ""}</button>`).join("")}</div>
@@ -641,7 +568,7 @@ function renderCart() {
   $("#total").textContent = money(total);
   $("#items").innerHTML = cart.length ? cart.map((c, i) => {
     const f = FLAVOURS.find(x => x.id === c.f);
-    return `<div class="item"><span class="ic" style="background:${f.bg}">${cupSVG(f, { label: false })}</span>
+    return `<div class="item"><span class="ic" style="background:${f.bg}">${cupImg(f, true)}</span>
       <div class="t"><b>${f.name}</b><small>${SIZES.find(s => s.id === c.size).label} · ${PEARLS.find(p => p.id === c.pearl).label} pearls · ${money(unit(c.size, c.pearl))}</small></div>
       <div class="qty"><button data-i="${i}" data-d="-1" aria-label="Less">−</button>${c.qty}<button data-i="${i}" data-d="1" aria-label="More">+</button></div></div>`;
   }).join("") : `<div class="empty">Your order is empty.<br>Pick a flavour from the menu to start.</div>`;
@@ -686,10 +613,10 @@ function init() {
   const once = words.map(w => `<span>${w}</span>`).join("");
   $("#band").innerHTML = once + once + once + once;
 
-  $("#collage").innerHTML = [[2, 4, 0], [4, 1, 1], [6, 3, 2]].map(([fi, , n]) => {
-    const pos = [["left:6%;width:30%;transform:rotate(-8deg)"], ["left:35%;width:34%;bottom:10px;z-index:2"], ["right:5%;width:30%;transform:rotate(8deg)"]][n];
-    return cupSVG(FLAVOURS[fi]).replace('class="cup"', `class="c" style="${pos}"`);
-  }).join("");
+  $("#collage").innerHTML = `
+    <img class="c" src="img/${FLAVOURS[5].img}.webp" alt="" style="left:8%;height:62%;transform:rotate(-7deg)" loading="lazy">
+    <img class="c" src="img/${FLAVOURS[6].img}.webp" alt="" style="right:8%;height:62%;transform:rotate(7deg)" loading="lazy">
+    <img class="c" src="img/matcha-cup.webp" alt="Matcha boba" style="left:50%;height:86%;transform:translateX(-50%);z-index:2" loading="lazy">`;
 
   buildHero(); buildMenu(); renderCart();
 

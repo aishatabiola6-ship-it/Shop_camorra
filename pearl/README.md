@@ -2,7 +2,7 @@
 
 A one-page bubble tea shop, separate from Strut and Blush. The hero has a flavour picker: each flavour swaps the giant 3D title, the drink colour, the splash and the background. Customers build an order from the menu (size + tapioca or popping pearls) and send it to the shop as a ready-made WhatsApp message.
 
-Everything lives in `index.html`; no build step and no photos needed (the cups are drawn in SVG, so new flavours are just colours).
+Everything lives in `index.html` (no build step). Drink photos are in `img/`: each flavour has a cut-out cup with a transparent background (`img/<name>.webp`) and a small copy for the picker and order list (`img/thumb/<name>.webp`). The splash, pearls, ice and sparkles are drawn in code and recolour themselves for each flavour.
 
 ## Editing
 
@@ -10,4 +10,6 @@ At the top of the `<script>`:
 
 - `SHOP`: name, WhatsApp number, city, address, hours, Instagram and TikTok
 - `SIZES` / `PEARLS`: prices and the popping-pearl extra
-- `FLAVOURS`: each drink's name, big title word, description, colours (`c1`→`c3` drink, `letter`/`letterD` title, `bg` panel), topping (`berry`, `cream`, `cookie`, `nuts`, `fruit`) and optional `drizzle` syrup colour
+- `FLAVOURS`: each drink's photo (`img`), name, big title word, description, and colours (`letter`/`letterD` title, `bg` glow, `splash`/`splashD` splash, `bit` floating bits)
+
+To add a flavour, add a cut-out cup photo as `img/<name>.webp` (about 760px tall) plus a 180px-tall copy in `img/thumb/`, then add a line to `FLAVOURS`. Photos of the same angle and lighting look best side by side.
