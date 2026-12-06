@@ -103,6 +103,7 @@ section.block{padding:64px 0}
 .pic img,.pic svg{width:100%;height:100%;object-fit:cover}
 .tag{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.95);color:var(--green);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
 .tag.rent{background:var(--gold);color:#fff}
+.tag.shortlet{background:var(--green);color:#fff}
 .ribbon{position:absolute;top:12px;right:56px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
 .ribbon.offer{background:#d08a1e}
 .save{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.95);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
@@ -204,6 +205,39 @@ dialog::backdrop{background:rgba(26,18,13,.6)}
 .icon-btn svg{width:18px;height:18px}
 .share-row{display:flex;gap:8px;flex-wrap:wrap}
 
+.price-list{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.price-list li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.price-list li:last-child{border-bottom:0;padding-bottom:0}
+.price-list span{color:var(--muted)}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-head b{font-family:var(--serif);font-size:17px}
+.cal-nav{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:18px}
+.cal-nav:disabled{opacity:.35;cursor:default}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal-dow{font-size:11px;font-weight:600;color:var(--muted);text-align:center;padding:4px 0}
+.cal-day{border:1px solid transparent;background:#faf6ef;border-radius:8px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font-size:14px;min-height:44px}
+.cal-day small{font-size:10px;color:var(--muted)}
+.cal-day.special small{color:var(--gold);font-weight:700}
+.cal-day:disabled{opacity:.35;cursor:default}
+.cal-day.booked{background:repeating-linear-gradient(135deg,#efe6d8 0 4px,#f7f1e7 4px 8px);color:#8d7d70;text-decoration:line-through}
+.cal-day.in{background:#ecdcc4}
+.cal-day.start,.cal-day.end{background:var(--green);color:#fff}
+.cal-day.start small,.cal-day.end small{color:#eadfcf}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.cal-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.book-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.book-fields label{font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.book-fields input,.book-fields select{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fffdf9;width:100%;box-sizing:border-box}
+.book-fields .full{grid-column:1/-1}
+.book-fields .half{grid-column:span 1}
+@media (max-width:420px){.book-fields{grid-template-columns:1fr 1fr}.book-fields label[style]{grid-column:1/-1!important}}
+.quote{margin-top:12px;font-size:14px}
+.quote .row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.quote .row span:first-child{color:var(--muted)}
+.quote .tot{font-weight:700;font-size:16px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.quote .tot span:first-child{color:var(--ink)}
+.quote .err{color:var(--red);margin:0}
+@media (max-width:420px){.top .logo span{display:none}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:100}
 .toast.on{opacity:1;transform:translateX(-50%)}
 </style>
@@ -219,6 +253,7 @@ dialog::backdrop{background:rgba(26,18,13,.6)}
     <nav class="nav" aria-label="Main">
       <a href="#listings" data-go="sale">Buy</a>
       <a href="#listings" data-go="rent">Rent</a>
+      <a href="#listings" data-go="shortlet">Shortlets</a>
       <a href="#sell" class="hide-sm">Sell or let</a>
       <a href="#agents" class="hide-sm">Agents</a>
       <button id="savedBtn" aria-pressed="false">Saved<span class="saved-count" id="savedCount" hidden>0</span></button>
@@ -234,7 +269,7 @@ dialog::backdrop{background:rgba(26,18,13,.6)}
     <p class="eyebrow">Real estate brokers · Lagos · Abuja · Port Harcourt</p>
     <h1>Find a home that feels right.</h1>
     <span class="glow-line" aria-hidden="true"></span>
-    <p class="lead">Houses, apartments, offices and land for sale and rent. Every title checked and every home inspected before you view it.</p>
+    <p class="lead">Houses, apartments, offices and land for sale and rent, plus shortlets you can book by the night. Every title checked and every home inspected before you view it.</p>
 
     <div class="hero-cta">
       <a class="btn btn-green js-wa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>Talk to an agent</a>
@@ -279,6 +314,7 @@ dialog::backdrop{background:rgba(26,18,13,.6)}
         <button type="button" class="tab" role="tab" data-deal="all" aria-selected="true">All</button>
         <button type="button" class="tab" role="tab" data-deal="sale" aria-selected="false">Buy</button>
         <button type="button" class="tab" role="tab" data-deal="rent" aria-selected="false">Rent</button>
+        <button type="button" class="tab" role="tab" data-deal="shortlet" aria-selected="false">Shortlet</button>
       </div>
       <div class="search-row">
         <label class="fld"><span>Location</span><select id="sLoc"><option value="">Anywhere</option></select></label>
@@ -335,7 +371,7 @@ dialog::backdrop{background:rgba(26,18,13,.6)}
     <form class="panel" id="sellForm">
       <label class="f"><span>Your name</span><input name="name" required autocomplete="name"></label>
       <label class="f"><span>Phone</span><input name="phone" type="tel" required autocomplete="tel" placeholder="080..."></label>
-      <label class="f"><span>I want to</span><select name="goal"><option>Sell</option><option>Let (rent out)</option><option>Get a valuation</option><option>Get it managed</option></select></label>
+      <label class="f"><span>I want to</span><select name="goal"><option>Sell</option><option>Let (rent out)</option><option>List it as a shortlet</option><option>Get a valuation</option><option>Get it managed</option></select></label>
       <label class="f"><span>Property type</span><select name="type" id="sellType"></select></label>
       <label class="f"><span>Area</span><input name="area" required placeholder="e.g. Lekki Phase 1"></label>
       <label class="f"><span>City</span><select name="city"><option>Lagos</option><option>Abuja</option><option>Port Harcourt</option><option>Other</option></select></label>
@@ -362,7 +398,7 @@ dialog::backdrop{background:rgba(26,18,13,.6)}
       <a class="logo" href="#top"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#e9c27a"/><path d="M7 16 16 8l9 8v9h-6v-6h-6v6H7z" fill="#2e211a"/></svg><span class="js-name">Keyhaven</span></a>
       <p style="max-width:340px">Real estate brokers for buyers, tenants, landlords and sellers in Lagos, Abuja and Port Harcourt.</p>
     </div>
-    <div><h4>Find a property</h4><a href="#listings" data-go="sale">For sale</a><a href="#listings" data-go="rent">For rent</a><a href="#listings" data-go-type="Land">Land</a><a href="#listings" data-go-type="Commercial">Offices & shops</a></div>
+    <div><h4>Find a property</h4><a href="#listings" data-go="sale">For sale</a><a href="#listings" data-go="rent">For rent</a><a href="#listings" data-go="shortlet">Shortlets</a><a href="#listings" data-go-type="Land">Land</a><a href="#listings" data-go-type="Commercial">Offices & shops</a></div>
     <div><h4>Contact</h4><a href="#" class="js-wa" target="_blank" rel="noopener">WhatsApp</a><a href="#" id="callLink">Call us</a><a href="#" class="js-ig" target="_blank" rel="noopener">Instagram</a><a href="#sell">List your property</a></div>
     <p class="fine">Prices, availability and fees can change; every detail is confirmed with the owner before a viewing. Listings marked Sold or Let are kept for reference. © <span id="yr"></span> <span class="js-name">Keyhaven</span> Realty.</p>
   </div>
@@ -389,7 +425,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const money = n => SITE.currency + Math.round(n).toLocaleString("en-NG");
 const short = n => n >= 1e9 ? SITE.currency + (n/1e9).toFixed(n%1e9?1:0) + "bn" : n >= 1e6 ? SITE.currency + (n/1e6).toFixed(n%1e6?1:0) + "m" : money(n);
 const wa = (text, num = SITE.whatsapp) => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
-const per = l => l.deal === "rent" ? (l.type === "Commercial" ? " / year" : " / year") : "";
+const per = l => l.deal === "rent" ? " / year" : l.deal === "shortlet" ? " / night" : "";
+const dealLabel = l => ({sale:"For sale", rent:"For rent", shortlet:"Shortlet"})[l.deal] || "";
 const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200); };
 const ico = {
   pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
@@ -400,6 +437,7 @@ const ico = {
   heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>',
   phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
   wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>',
+  guests:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.3 3.1-5 6-5s5.2 1.7 6 5M16 5.5a3 3 0 0 1 0 5.6M18 14.5c1.6.7 2.6 2.2 3 4.5"/></svg>',
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
 };
 
@@ -474,6 +512,7 @@ function updSaved(){ const n = saved.size, c = $("#savedCount"); c.textContent =
 const TYPES = ["Duplex","Apartment","Terrace","Bungalow","Land","Commercial"];
 const PRICE_SALE = [0,25e6,50e6,100e6,200e6,500e6,1e9];
 const PRICE_RENT = [0,2e6,5e6,10e6,20e6,50e6];
+const PRICE_SHORT = [0,50e3,100e3,150e3,250e3,500e3];
 
 /* ===== setup ===== */
 document.querySelectorAll(".js-name").forEach(e => e.textContent = SITE.name);
@@ -488,8 +527,9 @@ $("#sLoc").innerHTML += Object.keys(locs).sort().map(c => `<optgroup label="${es
 $("#sType").innerHTML += TYPES.map(t => `<option>${t}</option>`).join("");
 $("#sellType").innerHTML = TYPES.map(t => `<option>${t}</option>`).join("");
 function fillMax(){
-  const list = S.deal === "rent" ? PRICE_RENT : PRICE_SALE;
-  $("#sMax").innerHTML = list.map(p => `<option value="${p}">${p ? short(p) + (S.deal==="rent"?"/yr":"") : "No limit"}</option>`).join("");
+  const list = S.deal === "rent" ? PRICE_RENT : S.deal === "shortlet" ? PRICE_SHORT : PRICE_SALE;
+  const suf = S.deal === "rent" ? "/yr" : S.deal === "shortlet" ? "/night" : "";
+  $("#sMax").innerHTML = list.map(p => `<option value="${p}">${p ? (p < 1e6 ? SITE.currency + p/1000 + "k" : short(p)) + suf : "No limit"}</option>`).join("");
   $("#sMax").value = list.includes(S.max) ? S.max : 0; S.max = +$("#sMax").value;
 }
 fillMax();
@@ -516,9 +556,9 @@ function results(){
 function card(l){
   const st = l.status ? `<span class="ribbon ${l.status==="Under offer"?"offer":""}">${esc(l.status)}</span>` : "";
   const facts = l.type === "Land" ? `<span>${ico.size}${l.size.toLocaleString()} sqm</span>` :
-    `${l.beds?`<span>${ico.bed}${l.beds} bed</span>`:""}<span>${ico.bath}${l.baths} bath</span><span>${ico.size}${l.size.toLocaleString()} sqm</span>`;
+    `${l.beds?`<span>${ico.bed}${l.beds} bed</span>`:""}<span>${ico.bath}${l.baths} bath</span>${l.shortlet ? `<span>${ico.guests}Sleeps ${l.shortlet.maxGuests}</span>` : `<span>${ico.size}${l.size.toLocaleString()} sqm</span>`}`;
   return `<article class="card" tabindex="0" data-id="${esc(l.id)}" aria-label="${esc(l.title)}, ${esc(l.area)}">
-    <div class="pic">${pics(l)[0]}<span class="tag ${l.deal}">${l.deal==="sale"?"For sale":"For rent"}</span>${st}
+    <div class="pic">${pics(l)[0]}<span class="tag ${l.deal}">${dealLabel(l)}</span>${st}
       <button class="save" data-save="${esc(l.id)}" aria-pressed="${saved.has(l.id)}" aria-label="Save ${esc(l.title)}">${ico.heart}</button></div>
     <div class="body"><div class="price">${money(l.price)}<small>${per(l)}</small></div><div class="ttl">${esc(l.title)}</div>
       <div class="loc">${ico.pin}${esc(l.area)}, ${esc(l.city)}</div><div class="facts">${facts}</div></div></article>`;
@@ -530,7 +570,7 @@ function render(){
      <p>${S.saved ? "Tap the heart on a listing to save it here." : "Try a wider price range or another area, or tell us what you need and we'll look for you."}</p>
      <p><a class="btn btn-wa" target="_blank" rel="noopener" href="${wa(`Hello ${SITE.name}, I'm looking for: ${describe() || "a property"}. Can you help?`)}">${ico.wa}Ask an agent</a></p></div>`;
   $("#count").textContent = `${r.length} ${r.length===1?"property":"properties"}`;
-  $("#listHead").textContent = S.saved ? "Your saved properties" : S.deal === "sale" ? "Properties for sale" : S.deal === "rent" ? "Properties for rent" : "Properties for sale and rent";
+  $("#listHead").textContent = S.saved ? "Your saved properties" : S.deal === "sale" ? "Properties for sale" : S.deal === "rent" ? "Properties for rent" : S.deal === "shortlet" ? "Shortlets: book by the night" : "Properties for sale and rent";
   $("#typeChips").innerHTML = ["", ...TYPES].map(t => `<button class="chip" data-type="${t}" aria-pressed="${S.type===t}">${t || "All types"}</button>`).join("");
   const af = [];
   if (S.loc) af.push(["loc", S.loc.slice(S.loc.indexOf(":")+1)]);
@@ -542,7 +582,7 @@ function render(){
   updSaved();
 }
 function describe(){
-  return [S.beds ? S.beds + "+ bedroom" : "", S.type || "property", S.deal==="rent" ? "to rent" : S.deal==="sale" ? "to buy" : "",
+  return [S.beds ? S.beds + "+ bedroom" : "", S.type || "property", S.deal==="rent" ? "to rent" : S.deal==="sale" ? "to buy" : S.deal==="shortlet" ? "shortlet" : "",
     S.loc ? "in " + S.loc.slice(S.loc.indexOf(":")+1) : "", S.max ? "up to " + money(S.max) : ""].filter(Boolean).join(" ");
 }
 function syncForm(){ $("#sLoc").value = S.loc; $("#sType").value = S.type; $("#sBeds").value = S.beds; fillMax(); }
@@ -579,6 +619,126 @@ $("#sellForm").onsubmit = e => {
   window.open(wa(msg), "_blank", "noopener");
 };
 
+/* ===== shortlets: custom prices, availability and quotes ===== */
+const pad2 = n => String(n).padStart(2, "0");
+const dOf = s => new Date(s + "T00:00:00Z");
+const addDays = (s, n) => { const d = dOf(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const todayStr = () => { const t = new Date(); return `${t.getFullYear()}-${pad2(t.getMonth()+1)}-${pad2(t.getDate())}`; };
+const kNum = n => n >= 1e6 ? (n/1e6).toFixed(1).replace(/\.0$/, "") + "m" : Math.round(n/1000) + "k";
+const niceDate = (s, opt = {day:"numeric", month:"short"}) => dOf(s).toLocaleDateString("en-NG", {...opt, timeZone:"UTC"});
+function nightInfo(l, s){
+  const sl = l.shortlet, season = (sl.seasons || []).find(x => s >= x.from && s <= x.to), dow = dOf(s).getUTCDay();
+  let price = l.price, kind = "base";
+  if (sl.weekend && (dow === 5 || dow === 6)) { price = sl.weekend; kind = "weekend"; }
+  if (season) { price = season.price; kind = "season"; }
+  if (sl.dates && sl.dates[s]) { price = sl.dates[s]; kind = "special"; }
+  return {price, kind, min: (season && season.minNights) || sl.minNights || 1, season};
+}
+const isBooked = (l, s) => (l.shortlet.booked || []).some(([a, b]) => s >= a && s < b);
+function lowestNight(l){
+  const sl = l.shortlet; return Math.min(l.price, sl.weekend || Infinity, ...(sl.seasons || []).map(x => x.price), ...Object.values(sl.dates || {}));
+}
+function quote(l, ci, co, guests){
+  const sl = l.shortlet; if (!ci || !co) return null;
+  if (co <= ci) return {err:"Check-out must be after check-in."};
+  const nights = []; for (let d = ci; d < co; d = addDays(d, 1)) nights.push(d);
+  if (nights.length > 120) return {err:"For stays over 120 nights, message us for a monthly price."};
+  const taken = nights.filter(d => isBooked(l, d));
+  if (taken.length) return {err:`Already booked: ${taken.map(d => niceDate(d)).join(", ")}. Try other dates.`};
+  const info = nights.map(d => nightInfo(l, d)), min = Math.max(...info.map(i => i.min));
+  if (nights.length < min) return {err:`Minimum stay for these dates is ${min} nights.`};
+  const groups = {}; info.forEach(i => groups[i.price] = (groups[i.price] || 0) + 1);
+  const sub = info.reduce((t, i) => t + i.price, 0);
+  const disc = (sl.discounts || []).filter(x => nights.length >= x.nights).sort((a, b) => b.pct - a.pct)[0];
+  const discount = disc ? Math.round(sub * disc.pct / 100) : 0;
+  const extraN = Math.max(0, guests - (sl.includedGuests || sl.maxGuests)), extra = extraN * (sl.extraGuest || 0) * nights.length;
+  const total = sub - discount + extra + (sl.cleaning || 0);
+  return {n: nights.length, groups, sub, disc, discount, extraN, extra, cleaning: sl.cleaning || 0, caution: sl.caution || 0, total};
+}
+function shortletBoxes(l){
+  const sl = l.shortlet, rows = [[`Sunday–Thursday nights`, money(l.price)]];
+  if (sl.weekend) rows.push(["Friday & Saturday nights", money(sl.weekend)]);
+  (sl.seasons || []).forEach(x => rows.push([`${x.name} (${niceDate(x.from)} – ${niceDate(x.to)})${x.minNights ? `, min ${x.minNights} nights` : ""}`, money(x.price)]));
+  Object.entries(sl.dates || {}).sort().forEach(([d, p]) => rows.push([niceDate(d, {weekday:"short", day:"numeric", month:"short"}), money(p)]));
+  (sl.discounts || []).forEach(x => rows.push([`${x.nights}+ nights`, `${x.pct}% off`]));
+  if (sl.minNights > 1) rows.push(["Minimum stay", `${sl.minNights} nights`]);
+  if (sl.cleaning) rows.push(["Cleaning fee (once per stay)", money(sl.cleaning)]);
+  if (sl.extraGuest && sl.includedGuests < sl.maxGuests) rows.push([`Each guest over ${sl.includedGuests}`, `${money(sl.extraGuest)} / night`]);
+  if (sl.caution) rows.push(["Caution deposit (refundable)", money(sl.caution)]);
+  const guests = Array.from({length: sl.maxGuests}, (_, i) => `<option value="${i+1}"${i+1 === Math.min(2, sl.maxGuests) ? " selected" : ""}>${i+1} guest${i ? "s" : ""}</option>`).join("");
+  return `<div class="box"><h3>Prices</h3><ul class="price-list">${rows.map(([a, b]) => `<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join("")}</ul></div>
+    ${(sl.rules || []).length ? `<div class="box"><h3>House rules</h3><ul class="price-list">${sl.rules.map(r => `<li><span>${esc(r)}</span></li>`).join("")}</ul></div>` : ""}
+    <form class="box" id="bookForm"><h3>Choose your dates</h3>
+      <div id="cal"></div>
+      <div class="cal-legend"><span><i style="background:var(--green)"></i>Your stay</span><span><i style="background:repeating-linear-gradient(135deg,#efe6d8 0 3px,#f7f1e7 3px 6px)"></i>Booked</span><span><b style="color:var(--gold)">Gold price</b> = special date</span></div>
+      <div class="book-fields">
+        <label>Check-in<input type="date" name="ci" id="bCi" required></label>
+        <label>Check-out<input type="date" name="co" id="bCo" required></label>
+        <label>Guests<select name="guests" id="bGuests">${guests}</select></label>
+      </div>
+      <div class="quote" id="bQuote"><p class="note">Pick your check-in and check-out days on the calendar to see the total.</p></div>
+      <div class="book-fields">
+        <label class="half" style="grid-column:span 1">Your name<input name="name" required autocomplete="name"></label>
+        <label style="grid-column:span 2">Phone<input name="phone" type="tel" required autocomplete="tel"></label>
+        <button class="btn btn-wa full" type="submit" id="bSend">${ico.wa}Request booking on WhatsApp</button>
+      </div>
+      <p class="note" style="margin-top:8px">Nothing is paid here. We confirm your dates on WhatsApp, then you pay to secure the booking.</p>
+    </form>`;
+}
+function setupBooking(l, a, url){
+  const sl = l.shortlet, today = todayStr();
+  let ci = "", co = "", view = today.slice(0, 7);
+  const ciIn = $("#bCi"), coIn = $("#bCo"), gIn = $("#bGuests");
+  ciIn.min = today; coIn.min = addDays(today, 1);
+  const render = () => {
+    const [y, m] = view.split("-").map(Number), first = `${view}-01`, days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const lead = (dOf(first).getUTCDay() + 6) % 7, title = dOf(first).toLocaleDateString("en-NG", {month:"long", year:"numeric", timeZone:"UTC"});
+    let cells = ["Mo","Tu","We","Th","Fr","Sa","Su"].map(d => `<div class="cal-dow">${d}</div>`).join("") + "<div></div>".repeat(lead);
+    for (let i = 1; i <= days; i++) {
+      const s = `${view}-${pad2(i)}`, inf = nightInfo(l, s), booked = isBooked(l, s), past = s < today;
+      const cls = ["cal-day", booked && "booked", inf.kind === "special" && "special", s === ci && "start", s === co && "end", ci && co && s > ci && s < co && "in"].filter(Boolean).join(" ");
+      const lab = `${niceDate(s, {weekday:"long", day:"numeric", month:"long"})}, ${booked ? "booked" : money(inf.price) + " a night"}`;
+      cells += `<button type="button" class="${cls}" data-d="${s}" ${past ? "disabled" : ""} aria-label="${esc(lab)}" aria-pressed="${s === ci || s === co}">${i}<small>${booked ? "—" : kNum(inf.price)}</small></button>`;
+    }
+    const prevOk = view > today.slice(0, 7);
+    $("#cal").innerHTML = `<div class="cal-head"><button type="button" class="cal-nav" id="calPrev" aria-label="Previous month" ${prevOk ? "" : "disabled"}>‹</button><b>${title}</b><button type="button" class="cal-nav" id="calNext" aria-label="Next month">›</button></div><div class="cal-grid">${cells}</div>`;
+    $("#calPrev").onclick = () => { view = shiftMonth(view, -1); render(); };
+    $("#calNext").onclick = () => { view = shiftMonth(view, 1); render(); };
+    $("#cal").querySelectorAll("[data-d]").forEach(b => b.onclick = () => pick(b.dataset.d));
+    ciIn.value = ci; coIn.value = co; showQuote();
+  };
+  const shiftMonth = (v, n) => { const [y, m] = v.split("-").map(Number), d = new Date(Date.UTC(y, m - 1 + n, 1)); return d.toISOString().slice(0, 7); };
+  const pick = d => {
+    if (!ci || co || d <= ci) { if (isBooked(l, d)) { toast("That night is booked"); return; } ci = d; co = ""; }
+    else co = d;
+    render();
+  };
+  const showQuote = () => {
+    const q = quote(l, ci, co, +gIn.value), el = $("#bQuote");
+    if (!q) { el.innerHTML = `<p class="note">${ci ? "Now pick your check-out day." : "Pick your check-in and check-out days on the calendar to see the total."}</p>`; return; }
+    if (q.err) { el.innerHTML = `<p class="err">${esc(q.err)}</p>`; return; }
+    const rows = Object.entries(q.groups).sort((a, b) => a[0] - b[0]).map(([p, n]) => [`${n} night${n > 1 ? "s" : ""} × ${money(+p)}`, money(p * n)]);
+    if (q.discount) rows.push([`${q.disc.pct}% off for ${q.disc.nights}+ nights`, "−" + money(q.discount)]);
+    if (q.extra) rows.push([`${q.extraN} extra guest${q.extraN > 1 ? "s" : ""}`, money(q.extra)]);
+    if (q.cleaning) rows.push(["Cleaning fee", money(q.cleaning)]);
+    el.innerHTML = `<div style="font-weight:600;margin-bottom:4px">${niceDate(ci, {weekday:"short", day:"numeric", month:"short"})} → ${niceDate(co, {weekday:"short", day:"numeric", month:"short"})} · ${q.n} night${q.n > 1 ? "s" : ""}</div>`
+      + rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("")
+      + `<div class="row tot"><span>Total</span><span>${money(q.total)}</span></div>`
+      + (q.caution ? `<div class="row"><span>Plus refundable caution deposit</span><span>${money(q.caution)}</span></div>` : "");
+  };
+  ciIn.onchange = () => { ci = ciIn.value; if (co && co <= ci) co = ""; if (ci) view = ci.slice(0, 7); render(); };
+  coIn.onchange = () => { co = coIn.value; render(); };
+  gIn.onchange = showQuote;
+  $("#bookForm").onsubmit = e => {
+    e.preventDefault(); const q = quote(l, ci, co, +gIn.value);
+    if (!q || q.err) { toast(q ? q.err : "Pick your dates first"); return; }
+    const f = Object.fromEntries(new FormData(e.target));
+    const lines = Object.entries(q.groups).map(([p, n]) => `${n} × ${money(+p)}`).join(", ");
+    window.open(wa(`Hello ${a.name}, I'd like to book "${l.title}" in ${l.area} (ref ${l.id}).\n\nCheck-in: ${niceDate(ci, {weekday:"long", day:"numeric", month:"long", year:"numeric"})}\nCheck-out: ${niceDate(co, {weekday:"long", day:"numeric", month:"long", year:"numeric"})}\nNights: ${q.n} (${lines})${q.discount ? `\nDiscount: −${money(q.discount)}` : ""}${q.extra ? `\nExtra guests: ${money(q.extra)}` : ""}${q.cleaning ? `\nCleaning: ${money(q.cleaning)}` : ""}\nTotal: ${money(q.total)}${q.caution ? ` + ${money(q.caution)} refundable caution` : ""}\nGuests: ${gIn.value}\n\nName: ${f.name}\nPhone: ${f.phone}\n\n${url}`, a.phone), "_blank", "noopener");
+  };
+  render();
+}
+
 /* ===== listing detail ===== */
 const dlg = $("#dlg");
 function openListing(id, push = true){
@@ -586,6 +746,7 @@ function openListing(id, push = true){
   const a = AGENTS[l.agent] || Object.values(AGENTS)[0];
   const P = pics(l), url = location.href.split("#")[0] + "#p=" + l.id;
   const kv = l.type === "Land" ? [["Plot size", l.size.toLocaleString()+" sqm"],["Type","Land"],["Deal", l.deal==="sale"?"Sale":"Lease"],["City", l.city]]
+    : l.shortlet ? [[l.beds,"Bedrooms"],[l.baths,"Bathrooms"],[l.shortlet.maxGuests,"Guests"],[l.parking,"Parking"]]
     : [[l.beds||"—","Bedrooms"],[l.baths,"Bathrooms"],[l.size.toLocaleString(),"sqm"],[l.parking,"Parking"]];
   const done = l.status && l.status !== "Under offer";
   const today = new Date().toISOString().slice(0,10);
@@ -595,15 +756,16 @@ function openListing(id, push = true){
       ${P.length > 1 ? `<div class="thumbs">${P.map((p,i) => `<button data-g="${i}" aria-current="${i===0}" aria-label="Photo ${i+1}">${p}</button>`).join("")}</div>` : ""}
     </div>
     <div class="info">
-      <div><span class="tag ${l.deal}" style="position:static;display:inline-block">${l.deal==="sale"?"For sale":"For rent"}</span>
+      <div><span class="tag ${l.deal}" style="position:static;display:inline-block">${dealLabel(l)}</span>
         ${l.status ? `<span class="ribbon ${l.status==="Under offer"?"offer":""}" style="position:static;display:inline-block;margin-left:6px">${esc(l.status)}</span>` : ""}</div>
       <h2 id="dTitle">${esc(l.title)}</h2>
       <div class="loc">${ico.pin}${esc(l.area)}, ${esc(l.city)}</div>
-      <div class="price">${money(l.price)}<small>${per(l)}</small></div>
+      <div class="price">${l.shortlet ? `<small>from </small>${money(lowestNight(l))}` : money(l.price)}<small>${per(l)}</small></div>
       <div class="kv">${kv.map(([b,s]) => l.type==="Land" ? `<div><span>${esc(b)}</span><b style="font-size:15px">${esc(s)}</b></div>` : `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("")}</div>
       <p class="desc">${esc(l.desc)}</p>
       <ul class="feat">${l.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
-      <div class="meta">${l.deal==="sale" ? `<div>Title: <b>${esc(l.title_doc)}</b></div>` : ""}<div>Toilets: <b>${l.toilets}</b></div><div>Reference: <b>${esc(l.id)}</b></div></div>
+      <div class="meta">${l.deal==="sale" ? `<div>Title: <b>${esc(l.title_doc)}</b></div>` : ""}${l.shortlet ? `<div>Check-in from <b>${esc(l.shortlet.checkIn)}</b> · Check-out by <b>${esc(l.shortlet.checkOut)}</b></div>` : `<div>Toilets: <b>${l.toilets}</b></div>`}<div>Reference: <b>${esc(l.id)}</b></div></div>
+      ${l.shortlet ? shortletBoxes(l) : ""}
 
       ${l.deal === "sale" && !done ? `<div class="box"><h3>Monthly payment estimate</h3>
         <div class="calc"><label>Deposit %<input type="number" id="cDep" min="0" max="100" value="${SITE.mortgage.depositPct}"></label>
@@ -611,7 +773,7 @@ function openListing(id, push = true){
           <label>Years<input type="number" id="cYrs" min="1" max="30" value="${SITE.mortgage.years}"></label></div>
         <div class="calc-out" id="cOut"></div></div>` : ""}
 
-      ${done ? `<div class="box"><h3>This property is ${esc(l.status.toLowerCase())}</h3><p class="note">Ask ${esc(a.name.split(" ")[0])} about similar homes nearby.</p>
+      ${l.shortlet ? "" : done ? `<div class="box"><h3>This property is ${esc(l.status.toLowerCase())}</h3><p class="note">Ask ${esc(a.name.split(" ")[0])} about similar homes nearby.</p>
         <p style="margin:10px 0 0"><a class="btn btn-wa" target="_blank" rel="noopener" href="${wa(`Hello ${a.name}, I saw "${l.title}" in ${l.area} (ref ${l.id}) is ${l.status.toLowerCase()}. Do you have anything similar?`, a.phone)}">${ico.wa}Find similar</a></p></div>` :
       `<form class="box" id="viewForm"><h3>Book a viewing</h3><div class="view">
         <input name="name" placeholder="Your name" required autocomplete="name" aria-label="Your name">
@@ -647,6 +809,7 @@ function openListing(id, push = true){
     const d = new Date(f.date + "T12:00").toLocaleDateString("en-NG", {weekday:"long", day:"numeric", month:"long"});
     window.open(wa(`Hello ${a.name}, I'd like to view "${l.title}" in ${l.area}, ${l.city} (ref ${l.id}, ${money(l.price)}${per(l)}).\n\nName: ${f.name}\nPhone: ${f.phone}\nPreferred day: ${d}, ${f.time.toLowerCase()}\n\n${url}`, a.phone), "_blank", "noopener");
   };
+  if (l.shortlet) setupBooking(l, a, url);
   if ($("#cOut")) {
     const calc = () => {
       const dep = Math.min(100, Math.max(0, +$("#cDep").value || 0)) / 100, r = (+$("#cRate").value || 0) / 1200, n = Math.max(1, +$("#cYrs").value || 1) * 12;

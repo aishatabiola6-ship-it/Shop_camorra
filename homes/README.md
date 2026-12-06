@@ -13,6 +13,7 @@ Plain HTML, no build step. Open `index.html` in a browser to preview.
 - Book a viewing: the form opens WhatsApp to the listing's agent with the property, date and time filled in
 - Save listings with the heart (kept in their browser) and share a direct link to any listing (`#p=listing-id`)
 - Owners can ask to sell, let, value or manage their property through the "Sell or let" form (also via WhatsApp)
+- Shortlets: guests pick dates on a calendar that shows each night's price, see the full total, and send a booking request on WhatsApp
 
 ## Editing
 
@@ -20,6 +21,20 @@ Plain HTML, no build step. Open `index.html` in a browser to preview.
   Rent prices are per year. Add `status:"Under offer"`, `"Sold"` or `"Let"` to show a ribbon.
 - Top of the `<script>` in `index.html`: `SITE` holds the agency name, WhatsApp number, phone, Instagram and the payment calculator's default deposit, interest rate and years.
 - Photos go in `img/`. A listing with no photos shows a drawn illustration of its property type instead.
+
+## Shortlets and custom prices
+
+A shortlet is a listing with `deal:"shortlet"`. `price` is the usual price per night, and its `shortlet:{...}` block sets the rest (see the two examples at the end of `LISTINGS` in `listings.js`):
+
+- `weekend`: price for Friday and Saturday nights
+- `seasons`: price for a date range, e.g. `{name:"Detty December", from:"2026-12-15", to:"2027-01-05", price:140000, minNights:3}` (`to` is the last night)
+- `dates`: a price for one night, e.g. `{"2026-12-31":250000}`
+- `minNights`, `discounts` (e.g. `{nights:7, pct:10}`), `cleaning`, `caution` (refundable deposit)
+- `maxGuests`, `includedGuests`, `extraGuest` (price per extra guest per night)
+- `checkIn`, `checkOut`, `rules`
+- `booked`: blocked dates as `[first night, checkout day]`, e.g. `["2026-12-20","2026-12-23"]` blocks the 20th, 21st and 22nd
+
+For each night the page uses a date price first, then a season, then the weekend price, then `price`. Booking requests go to the listing's agent on WhatsApp; nothing is paid on the site. Update `booked` when a booking is confirmed.
 
 ## Look
 

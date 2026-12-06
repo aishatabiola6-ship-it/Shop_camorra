@@ -1,5 +1,6 @@
 /* Property listings: edit, add or remove homes here.
-   deal:   "sale" (price is the asking price) or "rent" (price is per year).
+   deal:   "sale" (price is the asking price), "rent" (price is per year) or "shortlet" (price is the usual price per night;
+           the shortlet:{...} block below sets weekend, seasonal and date prices, fees and booked dates).
    type:   Duplex, Apartment, Terrace, Bungalow, Land or Commercial.
    imgs:   photo file names in img/ (e.g. ["lekki-duplex-1.jpg","lekki-duplex-2.jpg"]).
            Leave the list empty and the page draws an illustration instead.
@@ -66,6 +67,45 @@ const LISTINGS = [
    title_doc:"—", imgs:[], agent:"zainab",
    features:["Gated estate","Prepaid meter","Borehole","Close to the airport road"],
    desc:"Neat terrace in a quiet estate off the airport road, with a small front yard and parking."},
+
+  /* ===== Shortlets: custom prices =====
+     The price for a night is chosen in this order: a price in dates, then a season that covers that night,
+     then the weekend price (Friday and Saturday nights), then price.
+     Dates are "YYYY-MM-DD". A booked range is [first night, checkout day]: ["2026-12-20","2026-12-23"] blocks the nights of the 20th, 21st and 22nd. */
+  {id:"vi-1bed-shortlet-luxury", deal:"shortlet", type:"Apartment", title:"Luxury 1-bedroom shortlet with pool",
+   area:"Victoria Island", city:"Lagos", price:85000, beds:1, baths:1, toilets:2, size:80, parking:1,
+   title_doc:"—", featured:true, imgs:[], agent:"tola",
+   features:["24/7 power","Fast Wi-Fi","Swimming pool","Gym","Netflix & smart TV","Fully equipped kitchen","Security"],
+   desc:"A calm, fully serviced apartment off Adeola Odeku, minutes from the restaurants and beach clubs of VI. Fresh linen, toiletries and daily housekeeping on request.",
+   shortlet:{
+     weekend:100000,
+     seasons:[{name:"Detty December", from:"2026-12-15", to:"2027-01-05", price:140000, minNights:3}],
+     dates:{"2026-12-24":180000, "2026-12-25":180000, "2026-12-31":250000},
+     minNights:2,
+     discounts:[{nights:7, pct:10}, {nights:28, pct:25}],
+     cleaning:15000, caution:100000,
+     maxGuests:2, includedGuests:2, extraGuest:0,
+     checkIn:"2:00 pm", checkOut:"12:00 noon",
+     rules:["No parties or events","No smoking indoors","Valid ID required at check-in","Caution deposit refunded within 48 hours of checkout"],
+     booked:[["2026-12-19","2026-12-22"],["2027-01-02","2027-01-04"]]
+   }},
+  {id:"lekki-3bed-shortlet", deal:"shortlet", type:"Apartment", title:"3-bedroom shortlet for families and groups",
+   area:"Lekki Phase 1", city:"Lagos", price:180000, beds:3, baths:3, toilets:4, size:210, parking:2,
+   title_doc:"—", imgs:[], agent:"tola",
+   features:["24/7 power","Fast Wi-Fi","PS5","Swimming pool","Rooftop lounge","Washing machine","Security"],
+   desc:"Spacious apartment in a quiet gated estate, close to Admiralty Way and the Lekki–Ikoyi Link Bridge. Three ensuite bedrooms, a big lounge and a kitchen for long stays.",
+   shortlet:{
+     weekend:210000,
+     seasons:[{name:"Detty December", from:"2026-12-15", to:"2027-01-05", price:300000, minNights:4}],
+     dates:{"2026-12-31":450000},
+     minNights:2,
+     discounts:[{nights:7, pct:10}, {nights:30, pct:20}],
+     cleaning:25000, caution:200000,
+     maxGuests:8, includedGuests:6, extraGuest:15000,
+     checkIn:"2:00 pm", checkOut:"12:00 noon",
+     rules:["No parties without approval","No smoking indoors","Valid ID required at check-in","Up to 8 guests; 6 included in the price"],
+     booked:[["2026-12-26","2026-12-30"]]
+   }},
 ];
 
 /* Agents shown on listings and in "Our agents". Replace with your real team (photo: a file in img/, or leave blank for initials). */
