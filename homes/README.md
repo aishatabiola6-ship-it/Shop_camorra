@@ -21,7 +21,16 @@ Plain HTML, no build step. Open `index.html` in a browser to preview.
 - Top of the `<script>` in `index.html`: `SITE` holds the agency name, WhatsApp number, phone, Instagram and the payment calculator's default deposit, interest rate and years.
 - Photos go in `img/`. A listing with no photos shows a drawn illustration of its property type instead.
 
+## Look
+
+Colours are the Ivory & Espresso palette (warm ivory, espresso brown, a soft gold glow), set as CSS variables at the top of the `<style>` in `index.html`.
+
 ## Welcome video
 
-The welcome section plays `video/tour.mp4` muted on a loop, with `video/tour-poster.jpg` shown while it loads (and instead of playing for visitors who turn off motion). Visitors can pause it.
-To use another video: export it as MP4 (H.264), upright, 15–30 seconds, ideally under 5 MB, and replace those two files. Keep the names, or change `src` and `poster` on the `<video>` in `index.html`.
+Until a video is added, the welcome section shows a drawing of a warmly lit living room. To use a video instead:
+
+1. Use a video you own (a walkthrough of one of your listings) or a free stock video whose licence allows business use (for example from Pexels or Pixabay). Don't use clips saved from other people's Instagram, TikTok or Pinterest.
+2. Export it as MP4 (H.264), ideally 10–30 seconds and under 5 MB. Upright or sideways both work.
+3. Save it as `video/welcome.mp4`, and optionally a still frame as `video/welcome.jpg`.
+
+It plays muted on a loop with a pause button, and stays still for visitors who turn off motion. To change the file names or the "Video tour" label, edit `WELCOME_VIDEO` in the script of `index.html`.
