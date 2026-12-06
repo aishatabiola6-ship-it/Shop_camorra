@@ -110,6 +110,10 @@ h1 .em svg{position:absolute;left:-2%;bottom:-.28em;width:104%;height:.35em;over
 @keyframes pop{from{transform:translateY(40px) scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
 .cupwrap{position:absolute;left:50%;top:21%;height:clamp(300px,31vw,450px);transform:translateX(-50%);z-index:4}
 .cupwrap .bob{height:100%}
+.cupwrap{translate:var(--px,0px) var(--py,0px);rotate:var(--rz,0deg);transition:translate .5s cubic-bezier(.2,.8,.3,1),rotate .5s cubic-bezier(.2,.8,.3,1);cursor:pointer}
+.cupwrap .cup.shake{animation:shake .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes shake{15%{rotate:-9deg;translate:0 -14px}30%{rotate:8deg}45%{rotate:-6deg;translate:0 -6px}60%{rotate:4deg}75%{rotate:-2deg}}
+.tap-hint{position:absolute;left:50%;top:62%;transform:translateX(-50%);z-index:5;white-space:nowrap;animation:rise .6s 1.2s both;font-size:13px;font-weight:600;color:#fff;background:rgba(0,0,0,.28);padding:6px 12px;border-radius:99px;pointer-events:none;transition:opacity .5s;backdrop-filter:blur(6px)}
 .cupwrap .cup{display:block;height:100%;width:auto;filter:drop-shadow(0 28px 26px color-mix(in srgb,var(--navy) 35%,transparent));animation:cupin .7s cubic-bezier(.3,1.4,.5,1) both}
 .cupwrap .bob{animation:bob 5s ease-in-out infinite}
 @keyframes cupin{from{transform:translateY(60px) scale(.85) rotate(6deg);opacity:0}to{transform:none;opacity:1}}
@@ -141,7 +145,8 @@ h1 .em svg{position:absolute;left:-2%;bottom:-.28em;width:104%;height:.35em;over
 .thumbs::-webkit-scrollbar{display:none}
 .thumb{flex:0 0 auto;width:76px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
 .thumb .disc{width:58px;height:58px;border-radius:50%;display:grid;place-items:end center;overflow:hidden;border:3px solid transparent;transition:border-color .3s,transform .3s;box-shadow:0 0 0 2px #fff inset}
-.thumb .disc img{height:52px;width:auto;margin-bottom:-6px}
+.thumb .disc img{height:52px;width:auto;margin-bottom:-6px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.thumb:hover .disc img{transform:translateY(-5px) rotate(-8deg)}
 .thumb .nm{line-height:1.1;text-align:center}
 .thumb.on{color:var(--blush);font-weight:600}
 .thumb.on .disc{border-color:var(--blush);transform:scale(1.06)}
@@ -165,6 +170,10 @@ h2{font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.02em;line-hei
 .card .art{height:200px;border-radius:20px;display:grid;place-items:end center;margin-bottom:18px;position:relative;overflow:hidden}
 .card .art img{height:186px;width:auto;margin-bottom:-6px;transition:transform .4s;filter:drop-shadow(0 12px 12px rgba(0,0,0,.18))}
 .card:hover .art img{transform:translateY(-8px) rotate(-3deg)}
+.card .art img{animation:sway 4.5s ease-in-out infinite;animation-delay:calc(var(--k,0) * -.9s)}
+@keyframes sway{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -7px;rotate:2deg}}
+.card .art img.hop{animation:hop .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{30%{translate:0 -34px;rotate:-10deg;scale:1.06}60%{translate:0 0;rotate:6deg;scale:.97}80%{rotate:-2deg}}
 .card .tag{position:absolute;top:12px;left:12px;background:var(--night);color:var(--blush);border-radius:999px;font-size:11.5px;font-weight:600;padding:5px 10px}
 .card h3{font-size:22px;font-weight:700}
 .card p{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 16px;flex:1}
@@ -184,7 +193,7 @@ h2{font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.02em;line-hei
 .step h4{font-size:17px}
 .step p{color:var(--muted);font-size:14px;margin-top:2px;line-height:1.45}
 .collage{position:relative;height:440px;border-radius:36px;background:var(--twilight);overflow:hidden}
-.collage img.c{position:absolute;bottom:4%;width:auto;filter:drop-shadow(0 20px 20px color-mix(in srgb,var(--navy) 35%,transparent))}
+.collage img.c{position:absolute;bottom:4%;width:auto;animation:sway 5s ease-in-out infinite;filter:drop-shadow(0 20px 20px color-mix(in srgb,var(--navy) 35%,transparent))}
 .photos{padding-top:30px}
 .pgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px;margin-top:30px}
 .ph{position:relative;margin:0;border-radius:28px;overflow:hidden;height:440px;border:1px solid var(--line)}
@@ -644,7 +653,7 @@ const unit = (size, pearl) => SIZES.find(s => s.id === size).price + PEARLS.find
 function buildMenu() {
   $("#menuGrid").innerHTML = FLAVOURS.map((f, k) => `
     <article class="card" style="--c:${f.letter}" data-k="${k}" data-size="${SIZES[0].id}" data-pearl="${PEARLS[0].id}">
-      <div class="art" style="background:radial-gradient(circle at 50% 35%,#fff,${f.bg})"><span class="tag">${f.tag}</span>${cupImg(f)}</div>
+      <div class="art" style="--k:${k % 5};background:radial-gradient(circle at 50% 35%,#fff,${f.bg})"><span class="tag">${f.tag}</span>${cupImg(f)}</div>
       <h3>${f.name}</h3><p>${f.desc}</p>
       <div class="opts" data-o="size">${SIZES.map((s, i) => `<button class="${i ? "" : "on"}" data-v="${s.id}">${s.label}</button>`).join("")}</div>
       <div class="opts" data-o="pearl">${PEARLS.map((p, i) => `<button class="${i ? "" : "on"}" data-v="${p.id}">${p.label}${p.extra ? " +" + money(p.extra) : ""}</button>`).join("")}</div>
@@ -659,7 +668,11 @@ function buildMenu() {
       card.dataset[grp.dataset.o] = opt.dataset.v;
       card.querySelector(".price").textContent = money(unit(card.dataset.size, card.dataset.pearl));
     }
-    if (e.target.closest(".add")) addItem(+card.dataset.k, card.dataset.size, card.dataset.pearl);
+    if (e.target.closest(".add")) {
+      addItem(+card.dataset.k, card.dataset.size, card.dataset.pearl);
+      const im = card.querySelector(".art img"); im.classList.remove("hop"); void im.offsetWidth; im.classList.add("hop");
+      im.addEventListener("animationend", () => im.classList.remove("hop"), { once: true });
+    }
   });
 }
 
@@ -747,6 +760,25 @@ function welcome() {
   $("#wlOrder").focus({ preventScroll: true });
 }
 
+/* the big cup leans toward the mouse or finger, and shakes when tapped */
+function moveCup() {
+  const area = $(".hero-right"), wrap = $(".cupwrap"), root = document.documentElement.style;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const hint = document.createElement("div"); hint.className = "tap-hint"; hint.textContent = "Tap the cup ✨"; wrap.appendChild(hint);
+  setTimeout(() => hint.style.opacity = 0, 6000);
+  area.addEventListener("pointermove", e => {
+    const r = area.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    wrap.style.setProperty("--px", x * 36 + "px"); wrap.style.setProperty("--py", y * 22 + "px"); wrap.style.setProperty("--rz", x * 9 + "deg");
+  });
+  area.addEventListener("pointerleave", () => ["--px", "--py", "--rz"].forEach(v => wrap.style.removeProperty(v)));
+  wrap.addEventListener("click", () => {
+    hint.style.opacity = 0;
+    const c = $("#cup .cup"); if (!c) return;
+    c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake");
+    const sp = $("#splash svg"); if (sp) { sp.style.animation = "none"; void sp.offsetWidth; sp.style.animation = ""; }
+  });
+}
+
 function init() {
   // try an option from the link: #match-hero, #match-page, #match-off or #palette-taro (any palette name)
   const tryIt = location.hash.slice(1);
@@ -771,10 +803,11 @@ function init() {
 
   $("#collage").innerHTML = `
     <img class="c" src="img/mango.webp" alt="" style="left:8%;height:62%;transform:rotate(-7deg)" loading="lazy">
-    <img class="c" src="img/blueberry.webp" alt="" style="right:8%;height:62%;transform:rotate(7deg)" loading="lazy">
-    <img class="c" src="img/matcha-cup.webp" alt="Matcha boba" style="left:50%;height:86%;transform:translateX(-50%);z-index:2" loading="lazy">`;
+    <img class="c" src="img/blueberry.webp" alt="" style="right:8%;height:62%;transform:rotate(7deg);animation-delay:-1.7s" loading="lazy">
+    <img class="c" src="img/matcha-cup.webp" alt="Matcha boba" style="left:50%;height:86%;transform:translateX(-50%);z-index:2;animation-delay:-3.1s" loading="lazy">`;
 
   buildHero(); buildMenu(); renderCart(); welcome();
+  moveCup();
 
   $("#cartBtn").onclick = () => openDrawer(true);
   $("#close").onclick = $("#scrim").onclick = () => openDrawer(false);
