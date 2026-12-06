@@ -20,3 +20,8 @@ Plain HTML, no build step. Open `index.html` in a browser to preview.
   Rent prices are per year. Add `status:"Under offer"`, `"Sold"` or `"Let"` to show a ribbon.
 - Top of the `<script>` in `index.html`: `SITE` holds the agency name, WhatsApp number, phone, Instagram and the payment calculator's default deposit, interest rate and years.
 - Photos go in `img/`. A listing with no photos shows a drawn illustration of its property type instead.
+
+## Welcome video
+
+The welcome section plays `video/tour.mp4` muted on a loop, with `video/tour-poster.jpg` shown while it loads (and instead of playing for visitors who turn off motion). Visitors can pause it.
+To use another video: export it as MP4 (H.264), upright, 15–30 seconds, ideally under 5 MB, and replace those two files. Keep the names, or change `src` and `poster` on the `<video>` in `index.html`.
