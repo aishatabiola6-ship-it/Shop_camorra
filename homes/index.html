@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/double-height.jpg">
+<link rel="preload" as="image" href="img/apt6/01.jpg">
 <style>
 :root{
   --bg:#0f0e0d; --surface:#181614; --surface2:#221f1c; --line:#332e29;
@@ -355,11 +355,11 @@ body.locked{overflow:hidden}
 
 <div id="welcome" role="dialog" aria-modal="true" aria-label="Welcome to Keyhaven Stays">
   <div class="w-strip" aria-hidden="true">
-    <figure><img src="img/curved-sofa.jpg" alt=""></figure>
-    <figure><img src="img/gold-stairs.jpg" alt=""></figure>
-    <figure><img src="img/double-height.jpg" alt=""></figure>
-    <figure><img src="img/marble-living.jpg" alt=""></figure>
-    <figure><img src="img/black-wall.jpg" alt=""></figure>
+    <figure><img src="img/apt1/01.jpg" alt=""></figure>
+    <figure><img src="img/apt3/04.jpg" alt=""></figure>
+    <figure><img src="img/apt6/01.jpg" alt=""></figure>
+    <figure><img src="img/apt3/01.jpg" alt=""></figure>
+    <figure><img src="img/apt6/08.jpg" alt=""></figure>
   </div>
   <div class="w-copy">
     <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#c8a97e"/><path d="M7 16 16 8l9 8v9h-6v-6h-6v6H7z" fill="#0f0e0d"/></svg>
@@ -409,14 +409,14 @@ body.locked{overflow:hidden}
   </div>
   <figure class="hero-media" id="heroMedia">
     <!-- the slideshow: each slide links to its apartment -->
-    <img class="slide on" src="img/double-height.jpg" alt="Double-height living room with a glass staircase" data-id="lekki-3bed-family">
-    <img class="slide" src="img/black-wall.jpg" alt="Dark lounge with a fireplace wall" data-id="lekki-studio" loading="lazy">
-    <img class="slide" src="img/exterior.jpg" alt="Modern villa at dusk" data-id="banana-island-5bed-villa" loading="lazy">
-    <img class="slide" src="img/white-living.jpg" alt="Bright living room with tall windows" data-id="wuse2-2bed" loading="lazy">
+    <img class="slide on" src="img/apt6/01.jpg" alt="Lounge with a sculpted staircase and chandelier" data-id="lekki-pool-duplex">
+    <img class="slide" src="img/apt3/01.jpg" alt="Green velvet sofa and lit wood-slat TV wall" data-id="ikoyi-velvet-1bed" loading="lazy">
+    <img class="slide" src="img/apt1/01.jpg" alt="Living room with a crystal chandelier and curved sofa" data-id="lekki-chandelier-1bed" loading="lazy">
+    <img class="slide" src="img/apt4/01.jpg" alt="Modern living room with a grey sofa and teal armchair" data-id="wuse2-2bed-workspace" loading="lazy">
     <video id="heroVideo" muted loop playsinline preload="metadata" hidden aria-label="Video tour of an apartment"></video>
     <figcaption id="heroCap" hidden><span class="vt">Video tour</span>
       <button class="vp" id="heroVideoBtn" type="button" aria-label="Pause video"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button></figcaption>
-    <a class="slide-cap" id="slideCap" href="#"><span><b id="capTitle">3-bedroom for families</b><span class="ca"> · <span id="capArea">Lekki</span></span></span><i id="capPrice">₦180k</i></a>
+    <a class="slide-cap" id="slideCap" href="#"><span><b id="capTitle">Luxury duplex with pool and game room</b><span class="ca"> · <span id="capArea">Lekki</span></span></span><i id="capPrice">₦450k / night</i></a>
     <div class="dots" id="dots" aria-label="Choose a photo"></div>
   </figure>
   <form class="search" id="searchForm" role="search" aria-label="Find a stay">
@@ -431,15 +431,15 @@ body.locked{overflow:hidden}
 </section>
 
 <div class="ticker" aria-hidden="true"><div>
-  <span>24/7 power</span><span>Fast Wi-Fi</span><span>Checked in person</span><span>Victoria Island</span><span>Ikoyi</span><span>Lekki</span><span>Banana Island</span><span>Maitama</span><span>Wuse 2</span><span>Book on WhatsApp</span>
-  <span>24/7 power</span><span>Fast Wi-Fi</span><span>Checked in person</span><span>Victoria Island</span><span>Ikoyi</span><span>Lekki</span><span>Banana Island</span><span>Maitama</span><span>Wuse 2</span><span>Book on WhatsApp</span>
+  <span>24/7 power</span><span>Fast Wi-Fi</span><span>Checked in person</span><span>Lekki</span><span>Ikoyi</span><span>Yaba</span><span>Wuse 2</span><span>Gwarinpa</span><span>Pools &amp; PS5</span><span>Book on WhatsApp</span>
+  <span>24/7 power</span><span>Fast Wi-Fi</span><span>Checked in person</span><span>Lekki</span><span>Ikoyi</span><span>Yaba</span><span>Wuse 2</span><span>Gwarinpa</span><span>Pools &amp; PS5</span><span>Book on WhatsApp</span>
 </div></div>
 
 <section class="block" id="listings">
   <div class="wrap">
     <div class="head rv">
       <div><p class="eyebrow">The collection</p><h2 id="listHead">Shortlet apartments</h2></div>
-      <p>From cosy studios for work trips to whole villas for the family. Tap any home to see its calendar and the price of every night.</p>
+      <p>From cosy 1-bedrooms for work trips to a whole duplex with a pool for the family. Tap any home to see its calendar and the price of every night.</p>
     </div>
     <div class="toolbar">
       <div class="chips" id="typeChips" aria-label="City"></div>
@@ -457,12 +457,12 @@ body.locked{overflow:hidden}
     <div class="head rv"><div><p class="eyebrow">Inside our homes</p><h2>Rooms you'll want <em>to photograph</em></h2></div>
       <p>Warm light, soft sofas and kitchens you'll actually cook in. Tap a photo to see that apartment.</p></div>
     <div class="gallery rv">
-      <a href="#" data-open="maitama-4bed-penthouse"><img src="img/gold-stairs.jpg" alt="Glowing floating staircase" loading="lazy"><span><small>Maitama, Abuja</small>The penthouse</span></a>
-      <a href="#" data-open="vi-1bed-pool"><img src="img/curved-sofa.jpg" alt="Curved sofa by a fireplace" loading="lazy"><span><small>Victoria Island</small>Fireside evenings</span></a>
-      <a href="#" data-open="ikoyi-2bed-marble"><img src="img/marble-living.jpg" alt="Marble living room" loading="lazy"><span><small>Old Ikoyi</small>Marble &amp; light</span></a>
-      <a href="#" data-open="maitama-4bed-penthouse"><img src="img/warm-kitchen.jpg" alt="Warm wood kitchen" loading="lazy"><span><small>Kitchens</small>Cook like home</span></a>
-      <a href="#" data-open="banana-island-5bed-villa"><img src="img/grey-kitchen.jpg" alt="Large grey kitchen" loading="lazy"><span><small>Banana Island</small>Room for a chef</span></a>
-      <a href="#" data-open="lekki-studio"><img src="img/black-wall.jpg" alt="Dark lounge wall with shelves" loading="lazy"><span><small>Lekki</small>The studio</span></a>
+      <a href="#" data-open="lekki-pool-duplex"><img src="img/apt6/03.jpg" alt="Garden lounge with a pool table beside the pool" loading="lazy"><span><small>Lekki</small>Pool &amp; game room</span></a>
+      <a href="#" data-open="ikoyi-velvet-1bed"><img src="img/apt3/04.jpg" alt="Burgundy velvet bed against arched wall panels" loading="lazy"><span><small>Ikoyi</small>Velvet &amp; arches</span></a>
+      <a href="#" data-open="lekki-pool-duplex"><img src="img/apt6/05.jpg" alt="Dining table in front of a glass wine wall" loading="lazy"><span><small>Lekki</small>Wine-wall dining</span></a>
+      <a href="#" data-open="ikoyi-velvet-1bed"><img src="img/apt3/02.jpg" alt="Marble kitchen with a lit breakfast bar" loading="lazy"><span><small>Ikoyi</small>Breakfast bar</span></a>
+      <a href="#" data-open="gwarinpa-duplex-ps5"><img src="img/apt5/01.jpg" alt="Black bubble sofa and smart TV" loading="lazy"><span><small>Gwarinpa, Abuja</small>Game night, PS5 ready</span></a>
+      <a href="#" data-open="lekki-chandelier-1bed"><img src="img/apt1/06.jpg" alt="Bedroom with a velvet bed and warm ceiling light" loading="lazy"><span><small>Lekki Phase 1</small>Soft-lit bedrooms</span></a>
     </div>
   </div>
 </section>
@@ -492,7 +492,7 @@ body.locked{overflow:hidden}
 
 <section class="block" id="sell">
   <div class="wrap sell">
-    <div class="sell-photo rv"><img src="img/open-living.jpg" alt="Open living room with warm lighting" loading="lazy"></div>
+    <div class="sell-photo rv"><img src="img/apt4/02.jpg" alt="Modern living room with a TV wall and dining area" loading="lazy"></div>
     <div class="rv">
       <p class="eyebrow">Apartment owners</p>
       <h2 class="h2">Host your apartment <em>with us</em></h2>
@@ -521,7 +521,7 @@ body.locked{overflow:hidden}
 <section class="block" style="padding-top:0">
   <div class="wrap">
     <div class="closing rv">
-      <img src="img/curved-sofa.jpg" alt="" loading="lazy">
+      <img src="img/apt6/02.jpg" alt="" loading="lazy">
       <p class="eyebrow" style="justify-content:center">Your next trip</p>
       <h2 class="h2">Ready when <em>you are.</em></h2>
       <p>Tell us your dates and how many of you are coming. We'll send the best apartments that are free.</p>

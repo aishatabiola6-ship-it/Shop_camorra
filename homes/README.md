@@ -17,7 +17,7 @@ Live demo: https://keyhaven-concept.aishatabiola6.workers.dev
 
 - `listings.js`: every apartment and its custom prices, plus the hosts (`AGENTS`) whose WhatsApp receives booking requests.
 - Top of the `<script>` in `index.html`: `SITE` holds the name, WhatsApp number, phone and Instagram.
-- Photos go in `img/`. An apartment with no photos shows a drawn illustration instead.
+- Each apartment has its own photo folder, such as `img/apt1/` with `01.jpg`, `02.jpg` and so on (cover first). In `listings.js`, `imgs: photos("apt1", 8)` loads 8 of them. An apartment with no photos shows a drawn illustration instead.
 - The footer says the site is a design concept with sample apartments and prices. Remove that line once the apartments are real.
 
 ## Shortlets and custom prices
