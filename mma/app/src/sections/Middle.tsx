@@ -42,7 +42,7 @@ export function Concerns() {
             return (
               <BlurFade key={c.name} delay={i * 0.05} className={cn(big && "col-span-2 row-span-1 lg:row-span-2", i === 5 && "lg:col-span-4 lg:row-span-1")}>
                 <MagicCard onClick={() => pick(c.name)} role="button" tabIndex={0} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pick(c.name))}
-                  className="h-full cursor-pointer rounded-[28px] bg-paper p-5 ring-1 ring-line transition-shadow duration-300 hover:shadow-[0_30px_60px_-30px_rgba(31,43,37,.35)] sm:p-6"
+                  className="h-full cursor-pointer rounded-[28px] bg-paper p-5 ring-1 ring-line transition-shadow duration-300 hover:shadow-[0_30px_60px_-30px_rgba(58,38,34,.35)] sm:p-6"
                   glow={c.color + "33"}>
                   <div className="relative z-10 flex h-full flex-col">
                     <div className="flex items-start justify-between">
@@ -73,7 +73,7 @@ export function Consult() {
   const modes = [[Store, "In the studio", PLACES.map((p) => p.name).join(" or ")], [Video, "Video call", "WhatsApp or Google Meet"], [MessageCircle, "WhatsApp chat", "Send photos of your skin"]] as const;
   return (
     <section id="consult" className="relative overflow-hidden bg-ink py-20 text-cream sm:py-28">
-      <div aria-hidden className="absolute -right-40 -top-40 size-[640px] rounded-full bg-[radial-gradient(circle,rgba(184,101,61,.35),transparent_65%)]" />
+      <div aria-hidden className="absolute -right-40 -top-40 size-[640px] rounded-full bg-[radial-gradient(circle,rgba(192,98,106,.35),transparent_65%)]" />
       <div aria-hidden className="absolute -bottom-60 -left-40 size-[560px] rounded-full bg-[radial-gradient(circle,rgba(143,165,138,.18),transparent_65%)]" />
       <div className="wrap relative grid gap-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-16">
         <div>
@@ -145,7 +145,7 @@ export function Faq() {
         <div className="grid gap-3">
           {qs.map(([q, a], i) => (
             <BlurFade key={q} delay={i * 0.04}>
-              <div className={cn("rounded-3xl bg-paper ring-1 ring-line transition", open === i && "ring-clay/30 shadow-[0_20px_40px_-30px_rgba(31,43,37,.4)]")}>
+              <div className={cn("rounded-3xl bg-paper ring-1 ring-line transition", open === i && "ring-clay/30 shadow-[0_20px_40px_-30px_rgba(58,38,34,.4)]")}>
                 <button className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}>
                   <span className="font-serif text-xl">{q}</span>
                   <span className={cn("grid size-8 shrink-0 place-items-center rounded-full bg-cream transition duration-300", open === i && "rotate-45 bg-ink text-cream")}><Plus className="size-4" /></span>

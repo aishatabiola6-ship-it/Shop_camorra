@@ -2,7 +2,7 @@ import { useRef, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 // Magic UI "magic card": a soft spotlight follows the pointer
-export function MagicCard({ className, children, glow = "rgba(184,101,61,.16)", ...props }: ComponentProps<"div"> & { glow?: string }) {
+export function MagicCard({ className, children, glow = "rgba(192,98,106,.16)", ...props }: ComponentProps<"div"> & { glow?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   return (
     <div

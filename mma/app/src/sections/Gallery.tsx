@@ -220,7 +220,7 @@ function Placard({ p, onDetails, onAdd }: { p?: Product; onDetails: (id: string)
   const out = p.stock <= 0, opts = !!p.options?.length;
   return (
     <m.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16, transition: { duration: 0.15 } }} transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
-      className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-[460px] items-center gap-3 rounded-[24px] bg-paper/95 p-3 shadow-[0_24px_60px_-20px_rgba(31,43,37,.55)] ring-1 ring-line backdrop-blur sm:bottom-6 sm:gap-4 sm:p-4"
+      className="absolute inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-[460px] items-center gap-3 rounded-[24px] bg-paper/95 p-3 shadow-[0_24px_60px_-20px_rgba(58,38,34,.55)] ring-1 ring-line backdrop-blur sm:bottom-6 sm:gap-4 sm:p-4"
       data-testid="gx-placard" role="status" aria-live="polite">
       <button type="button" onClick={() => onDetails(p.id)} className="shrink-0 overflow-hidden rounded-2xl bg-[#f3ece2]" aria-label={`See ${p.name}`}>
         <img src={thumbOf(p)} alt="" className="size-20 object-cover sm:size-24" />

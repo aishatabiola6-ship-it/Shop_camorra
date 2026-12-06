@@ -9,8 +9,8 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-ink text-cream hover:bg-ink-2 shadow-[0_10px_30px_-12px_rgba(31,43,37,.6)]",
-        clay: "bg-clay text-white hover:bg-[#a5562f] shadow-[0_12px_30px_-12px_rgba(184,101,61,.8)]",
+        default: "bg-ink text-cream hover:bg-ink-2 shadow-[0_10px_30px_-12px_rgba(58,38,34,.6)]",
+        clay: "bg-clay text-white hover:bg-[#a5562f] shadow-[0_12px_30px_-12px_rgba(192,98,106,.8)]",
         outline: "border border-ink/20 bg-transparent hover:bg-ink hover:text-cream",
         ghost: "hover:bg-ink/5",
         light: "bg-paper text-ink hover:bg-white shadow-sm",

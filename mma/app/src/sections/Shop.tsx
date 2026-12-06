@@ -24,7 +24,7 @@ export function Shop() {
         <SectionHead kicker="The shop" title={<>Skincare, chosen by an <em className="text-clay">esthetician</em></>}
           text={`Joined Mma or booked a consultation? Your ${money(settings.welcome_value)} or ${money(settings.code_value)} code goes on at checkout.`} />
 
-        <div className="sticky top-[84px] z-20 -mx-4 mb-8 bg-gradient-to-b from-[#faf6ef] via-[#faf6ef]/95 to-transparent px-4 pb-4 pt-2">
+        <div className="sticky top-[84px] z-20 -mx-4 mb-8 bg-gradient-to-b from-[#fdf5f2] via-[#fdf5f2]/95 to-transparent px-4 pb-4 pt-2">
           <div className="flex flex-wrap items-center gap-3">
             <LayoutGroup id="tabs">
               <div role="tablist" aria-label="Category" className="no-scrollbar flex flex-1 gap-1 overflow-x-auto rounded-full bg-sand/70 p-1">

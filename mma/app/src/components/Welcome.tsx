@@ -132,18 +132,7 @@ export default function Welcome() {
                   initial={{ opacity: 0, x: dir * 40 }} animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: dir * -40 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}>
 
-                  {step === 0 && (
-                    <div>
-                      <div className="mb-7 overflow-hidden rounded-[28px] lg:hidden"><img src={IMAGES[0]} alt="" className="aspect-[5/4] w-full object-cover object-top" /></div>
-                      <span className="kicker">Welcome</span>
-                      <h1 className="mt-3 text-[clamp(2.7rem,7vw,4.6rem)]">Hello, and welcome to <em className="text-clay">Mma.</em></h1>
-                      <p className="mt-5 text-lg leading-relaxed text-muted">We're a skin studio in Lagos Island and Ikeja. We help you understand your skin, build a routine that works, and shop products chosen by a licensed esthetician.</p>
-                      <div className="mt-8 flex flex-wrap items-center gap-3">
-                        <ShimmerButton onClick={() => go(1)}>Let's begin <ArrowRight /></ShimmerButton>
-                        <span className="text-sm text-muted">Takes under a minute</span>
-                      </div>
-                    </div>
-                  )}
+                  {step === 0 && <div className="min-h-[40vh]" />}
 
                   {step === 1 && (
                     <div>
@@ -239,6 +228,36 @@ export default function Welcome() {
               </AnimatePresence>
             </div>
           </div>
+          {/* step 0: full-screen photo, like a story cover */}
+          <AnimatePresence>
+            {step === 0 && (
+              <m.div key="hero" className="absolute inset-0 z-10 overflow-hidden bg-ink text-cream" exit={{ opacity: 0, transition: { duration: 0.5 } }} data-testid="welcome-hero">
+                <m.img src={IMAGES[0]} alt="" className="absolute inset-0 size-full object-cover object-[center_25%]"
+                  initial={{ scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 7, ease: [0.2, 0.8, 0.2, 1] }} />
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(58,38,34,.4)_0%,rgba(58,38,34,0)_22%,rgba(58,38,34,0)_40%,rgba(58,38,34,.93)_80%)] lg:bg-[linear-gradient(90deg,rgba(58,38,34,.9)_0%,rgba(58,38,34,.55)_45%,rgba(58,38,34,.05)_80%)]" />
+                <div className="absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-5 sm:px-10 sm:pt-8">
+                  <Logo light />
+                  <button onClick={close} className="group inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-cream/85 transition hover:bg-white/10 hover:text-white">
+                    Skip to the shop <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+                  </button>
+                </div>
+                <div className="absolute inset-x-5 top-[68px] flex gap-1.5 sm:inset-x-10 sm:top-[88px] lg:hidden" aria-hidden>
+                  {STEPS.map((s, i) => <span key={s} className={cn("h-[3px] flex-1 rounded-full", i === 0 ? "bg-white" : "bg-white/30")} />)}
+                </div>
+                <div className="absolute inset-x-0 bottom-0 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-10 lg:bottom-6 lg:max-w-[640px] lg:px-16 lg:pb-14">
+                  {[
+                    <span key="g" className="inline-flex items-center gap-1.5 rounded-full bg-white/[.18] px-3.5 py-2 text-[0.8rem] font-bold backdrop-blur-md">🎁 {money(settings.welcome_value)} off your first order</span>,
+                    <h1 key="h" className="mt-4 text-[clamp(3rem,13vw,5.4rem)] text-white">Skin that feels like <em className="text-clay-2">you</em> again.</h1>,
+                    <p key="p" className="mt-4 max-w-[460px] text-[1.02rem] leading-relaxed text-cream/85">A Lagos skin studio. A licensed esthetician. A routine made for your skin.</p>,
+                    <div key="b" className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+                      <button onClick={() => go(1)} data-testid="welcome-begin" className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-white px-9 text-base font-bold text-ink shadow-[0_18px_40px_-16px_rgba(0,0,0,.6)] transition hover:bg-cream active:scale-[.98]">Let's begin <ArrowRight className="size-5" /></button>
+                      <span className="text-center text-sm text-cream/70 sm:text-left">Takes under a minute</span>
+                    </div>,
+                  ].map((el, i) => <m.div key={i} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.12, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>{el}</m.div>)}
+                </div>
+              </m.div>
+            )}
+          </AnimatePresence>
         </m.div>
       )}
     </AnimatePresence>

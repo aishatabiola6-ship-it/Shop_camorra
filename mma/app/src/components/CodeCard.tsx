@@ -8,7 +8,7 @@ export function CodeCard({ code, value, label = "Welcome gift", note = "Your fir
   const [copied, setCopied] = useState(false);
   return (
     <m.div initial={{ opacity: 0, y: 16, rotate: -1.5 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: 0.25, type: "spring", stiffness: 140, damping: 16 }}
-      className="relative mt-7 overflow-hidden rounded-[26px] bg-ink p-6 text-left text-cream shadow-[0_30px_60px_-30px_rgba(31,43,37,.8)]">
+      className="relative mt-7 overflow-hidden rounded-[26px] bg-ink p-6 text-left text-cream shadow-[0_30px_60px_-30px_rgba(58,38,34,.8)]">
       <div aria-hidden className="absolute -right-16 -top-16 size-48 rounded-full bg-[radial-gradient(circle,rgba(227,162,124,.55),transparent_65%)]" />
       <div aria-hidden className="absolute -left-3 top-1/2 size-6 -translate-y-1/2 rounded-full bg-cream" />
       <div aria-hidden className="absolute -right-3 top-1/2 size-6 -translate-y-1/2 rounded-full bg-cream" />

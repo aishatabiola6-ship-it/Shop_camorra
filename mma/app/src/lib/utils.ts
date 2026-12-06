@@ -38,7 +38,7 @@ export type Product = {
 function artSvg(p: Product) {
   const a = p.art || {}, t = a.tone || "#c9a98a", shape = a.shape || "bottle";
   const label = (p.name || "").replace(/[&<>"']/g, "").split(" ").slice(0, 3).join(" ");
-  const L = (x: number, y: number, w: number) => `<rect x="${x}" y="${y}" width="${w}" height="70" rx="6" fill="#fffaf2" opacity=".95"/><text x="${x + w / 2}" y="${y + 28}" font-family="Georgia,serif" font-size="17" text-anchor="middle" fill="#1f2b25">MMA</text><text x="${x + w / 2}" y="${y + 52}" font-family="Arial,sans-serif" font-size="11" text-anchor="middle" fill="#6c7066">${label}</text>`;
+  const L = (x: number, y: number, w: number) => `<rect x="${x}" y="${y}" width="${w}" height="70" rx="6" fill="#fffaf2" opacity=".95"/><text x="${x + w / 2}" y="${y + 28}" font-family="Georgia,serif" font-size="17" text-anchor="middle" fill="#3a2622">MMA</text><text x="${x + w / 2}" y="${y + 52}" font-family="Arial,sans-serif" font-size="11" text-anchor="middle" fill="#7d6a65">${label}</text>`;
   const shapes: Record<string, string> = {
     pump: `<rect x="186" y="70" width="28" height="40" fill="#2a2a2a"/><rect x="160" y="62" width="60" height="16" rx="6" fill="#2a2a2a"/><rect x="140" y="110" width="120" height="250" rx="26" fill="${t}"/>${L(150, 200, 100)}`,
     dropper: `<ellipse cx="200" cy="120" rx="20" ry="30" fill="#2a2a2a"/><rect x="178" y="140" width="44" height="40" rx="6" fill="#c9a24a"/><rect x="150" y="180" width="100" height="180" rx="22" fill="${t}"/>${L(158, 240, 84)}`,

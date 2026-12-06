@@ -38,7 +38,7 @@ export function Nav() {
   return (
     <header className="sticky top-0 z-40 px-3 pt-3">
       <div className={cn("wrap flex h-16 items-center gap-2 rounded-full px-3 transition-all duration-500 sm:gap-4 sm:px-6",
-        scrolled ? "bg-paper/80 shadow-[0_10px_40px_-20px_rgba(31,43,37,.35)] ring-1 ring-line/70 backdrop-blur-xl" : "bg-transparent")}>
+        scrolled ? "bg-paper/80 shadow-[0_10px_40px_-20px_rgba(58,38,34,.35)] ring-1 ring-line/70 backdrop-blur-xl" : "bg-transparent")}>
         <a href="#top" className="shrink-0" aria-label="Mma Skin Studio, home"><Logo /></a>
         <nav aria-label="Main" className="mx-auto hidden items-center gap-1 lg:flex">
           {links.map(([id, t]) => (
@@ -98,7 +98,7 @@ export function Hero() {
 
         <m.div style={{ y }} className="relative mx-auto w-full max-w-[460px]">
           <m.div initial={{ opacity: 0, scale: 0.94, y: 30 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 1, ease: [0.2, 0.8, 0.2, 1] }}
-            className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[40px] shadow-[0_50px_100px_-40px_rgba(31,43,37,.6)]">
+            className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[40px] shadow-[0_50px_100px_-40px_rgba(58,38,34,.6)]">
             <img src="img/p/lifestyle-foam.jpg" alt="Washing her face with a gentle foam cleanser" className="size-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/30 to-transparent" />
           </m.div>
