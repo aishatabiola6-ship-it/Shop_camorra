@@ -8,7 +8,7 @@ Everything lives in `index.html` (no build step). Drink photos are in `img/`: ea
 
 At the top of the `<script>`:
 
-- `SHOP`: name, WhatsApp number, city, address, hours, Instagram and TikTok, and `palette` (`twilight`, `matcha`, `taro`, `caramel`, `ocean`, `sunset` or `berry`; the colours are in the `[data-palette]` blocks at the top of the `<style>`)
+- `SHOP`: name, WhatsApp number, city, address, hours, Instagram and TikTok, and `palette` (`twilight`, `matcha`, `taro`, `caramel`, `ocean`, `sunset` or `berry` or `noir`; the colours are in the `[data-palette]` blocks at the top of the `<style>`), and `match`: `"off"` keeps one palette everywhere, `"hero"` lets the top of the page take each drink's palette (set with `pal` in `FLAVOURS`), `"page"` does it for the whole page. To preview without changing anything, open the page with `#match-hero`, `#match-page` or `#palette-taro` at the end of the address
 - `SIZES` / `PEARLS`: prices and the popping-pearl extra
 - `FLAVOURS`: each drink's photo (`img`), name, big title word, description, and colours (`letter`/`letterD` title, `bg` glow, `splash`/`splashD` splash, `bit` floating bits)
 
