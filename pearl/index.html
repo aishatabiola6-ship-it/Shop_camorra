@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pearl Pop · Bubble tea & popping pearls</title>
-<meta name="description" content="Bubble tea, popping pearls and iced drinks, delivered across Lagos Island. No sign-up: order on WhatsApp.">
+<meta name="description" content="Bubble tea, popping pearls and iced drinks, delivered across Ikeja, Lagos. No sign-up: order on WhatsApp.">
 <meta name="theme-color" content="#111114">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -311,7 +311,7 @@ body.wl-on{overflow:hidden}
   <div class="wl-in">
     <div class="wl-hi">Welcome to</div>
     <div class="wl-logo">PEARL POP</div>
-    <div class="wl-tag">BUBBLE TEA · LAGOS ISLAND</div>
+    <div class="wl-tag">BUBBLE TEA · IKEJA, LAGOS</div>
     <div class="wl-cups" id="wlCups"></div>
     <p class="wl-sub">Chewy pearls, ice-cold drinks, brought to your door.</p>
     <div class="wl-btns">
@@ -343,7 +343,7 @@ body.wl-on{overflow:hidden}
     </div>
     <div class="facts">
       <span><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h3l3-8h4l2 8M12 9H9"/></svg> Home delivery</span>
-      <span><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> Lagos Island only</span>
+      <span><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> Ikeja delivery only</span>
       <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span data-hours></span></span>
     </div>
   </div>
@@ -392,7 +392,7 @@ body.wl-on{overflow:hidden}
     <div class="steps">
       <div class="step"><b>1</b><div><h4>Pick your drinks</h4><p>Any flavour, regular or large, with tapioca or popping pearls.</p></div></div>
       <div class="step"><b>2</b><div><h4>Send it on WhatsApp</h4><p>Add your name, number and location, then tap send. No sign-up, no account.</p></div></div>
-      <div class="step"><b>3</b><div><h4>Sip, sip, smile</h4><p>We bring it to your door anywhere on Lagos Island.</p></div></div>
+      <div class="step"><b>3</b><div><h4>Sip, sip, smile</h4><p>We bring it to your door anywhere in Ikeja.</p></div></div>
     </div>
   </div>
   <div class="collage" id="collage"></div>
@@ -430,10 +430,10 @@ body.wl-on{overflow:hidden}
     <div class="dh"><h3>Your order</h3><button class="x" id="close" aria-label="Close">×</button></div>
     <div class="items" id="items"></div>
     <div class="df">
-      <div class="lbl">Delivery details <span>No sign-up · Lagos Island only</span></div>
+      <div class="lbl">Delivery details <span>No sign-up · Ikeja only</span></div>
       <input id="name" placeholder="Your name" autocomplete="name" aria-label="Your name">
       <input id="phone" type="tel" inputmode="tel" placeholder="Phone number, e.g. 0803 123 4567" autocomplete="tel" aria-label="Phone number">
-      <select id="area" aria-label="Delivery area"><option value="">Your area on the Island</option></select>
+      <select id="area" aria-label="Delivery area"><option value="">Your area in Ikeja</option></select>
       <input id="addr" placeholder="Street and house number, or a landmark" autocomplete="street-address" aria-label="Street and house number">
       <input id="noteIn" placeholder="Anything else? (less ice, less sugar…)" aria-label="Note">
       <div class="err" id="err" role="alert"></div>
@@ -454,20 +454,20 @@ const SHOP = {
   name: "Pearl Pop",
   whatsapp: "2349125837823",          // country code + number, no + or spaces
   phoneLabel: "+234 912 583 7823",
-  city: "Lagos Island",
-  address: "Lagos Island only: VI, Ikoyi, Lekki, Ajah and more",
+  city: "Ikeja, Lagos",
+  address: "Ikeja only: GRA, Allen, Opebi, Alausa, Ogba and more",
   hours: "12:00 – 20:30",
   instagram: "https://www.instagram.com/shop_camorra",
   tiktok: "https://www.tiktok.com/@shop_camorra",
   currency: "₦",
   palette: "noir",                      // twilight, matcha, taro, caramel, ocean, sunset, berry or noir
   match: "hero",                        // "off": one palette everywhere · "hero": the top of the page takes each drink's colours · "page": the whole page does
-  deliveryNote: "We deliver on Lagos Island only. The delivery fee depends on your area; we'll confirm it on WhatsApp.",
+  deliveryNote: "We deliver in Ikeja only. The delivery fee depends on your area; we'll confirm it on WhatsApp.",
 };
 
-/* Delivery areas customers can pick (Island only). Add or remove freely. */
-const AREAS = ["Lagos Island (Marina, Broad St, Idumota)", "Obalende", "Ikoyi", "Banana Island", "Victoria Island", "Oniru", "Eko Atlantic",
-  "Lekki Phase 1", "Ikate", "Agungi", "Osapa London", "Igbo Efon", "Chevron", "Ikota", "VGC", "Ajah", "Abraham Adesanya", "Sangotedo", "Other Island area"];
+/* Delivery areas customers can pick (Ikeja only). Add or remove freely. */
+const AREAS = ["Ikeja GRA", "Allen Avenue", "Opebi", "Alausa", "Oregun", "Computer Village", "Adeniyi Jones", "Toyin Street",
+  "Obafemi Awolowo Way", "Airport Road", "Onigbongbo", "Agidingbi", "Omole Phase 1", "Omole Phase 2", "Ogba", "Ojodu", "Other Ikeja area"];
 
 const SIZES = [
   { id: "reg", label: "Regular", price: 3500 },
@@ -694,7 +694,7 @@ function orderText() {
   const total = cart.reduce((a, c) => a + unit(c.size, c.pearl) * c.qty, 0);
   const v = id => $("#" + id).value.trim();
   return [`Hi ${SHOP.name}! I'd like to order:`, ...lines, ``, `Total: ${money(total)} + delivery`, ``,
-    `Name: ${v("name")}`, `Phone: ${v("phone")}`, `Deliver to: ${[v("addr"), v("area")].filter(Boolean).join(", ")} (Lagos Island)`,
+    `Name: ${v("name")}`, `Phone: ${v("phone")}`, `Deliver to: ${[v("addr"), v("area")].filter(Boolean).join(", ")} (Ikeja)`,
     v("noteIn") ? `Note: ${v("noteIn")}` : null].filter(x => x != null).join("\n");
 }
 
@@ -762,7 +762,7 @@ function init() {
   document.querySelectorAll("[data-tt]").forEach(e => e.href = SHOP.tiktok);
   $("#yr").textContent = new Date().getFullYear();
 
-  const words = ["POPPING PEARLS", "ICED DRINKS", "ISLAND DELIVERY", "NO SIGN-UP", "ORDER ON WHATSAPP", "FRESH EVERY DAY"];
+  const words = ["POPPING PEARLS", "ICED DRINKS", "IKEJA DELIVERY", "NO SIGN-UP", "ORDER ON WHATSAPP", "FRESH EVERY DAY"];
   const once = words.map(w => `<span>${w}</span>`).join("");
   $("#band").innerHTML = once + once + once + once;
 

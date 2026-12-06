@@ -1,6 +1,6 @@
 # Pearl Pop
 
-A one-page bubble tea shop, separate from Strut and Blush. The hero has a flavour picker: each flavour swaps the giant 3D title, the drink colour, the splash and the background. Customers build an order from the menu (size + tapioca or popping pearls) and send it to the shop as a ready-made WhatsApp message. There is no sign-up: at checkout the customer gives only their name, phone number and delivery location (an area on Lagos Island plus street or landmark). These are remembered on their phone for next time.
+A one-page bubble tea shop, separate from Strut and Blush. The hero has a flavour picker: each flavour swaps the giant 3D title, the drink colour, the splash and the background. Customers build an order from the menu (size + tapioca or popping pearls) and send it to the shop as a ready-made WhatsApp message. There is no sign-up: at checkout the customer gives only their name, phone number and delivery location (an area in Ikeja plus street or landmark). These are remembered on their phone for next time.
 
 A welcome screen greets visitors once per visit. Add `#welcome` to the end of the address to see it again.
 
@@ -12,7 +12,7 @@ At the top of the `<script>`:
 
 - `SHOP`: name, WhatsApp number, city, address, hours, Instagram and TikTok, and `palette` (`twilight`, `matcha`, `taro`, `caramel`, `ocean`, `sunset` or `berry` or `noir`; the colours are in the `[data-palette]` blocks at the top of the `<style>`), and `match`: `"off"` keeps one palette everywhere, `"hero"` lets the top of the page take each drink's palette (set with `pal` in `FLAVOURS`), `"page"` does it for the whole page. To preview without changing anything, open the page with `#match-hero`, `#match-page` or `#palette-taro` at the end of the address
 - `deliveryNote`: the line shown under the order total
-- `AREAS`: the delivery areas in the checkout list (Lagos Island only)
+- `AREAS`: the delivery areas in the checkout list (Ikeja only)
 - `SIZES` / `PEARLS`: prices and the popping-pearl extra
 - `FLAVOURS`: each drink's photo (`img`), name, big title word, description, and colours (`letter`/`letterD` title, `bg` glow, `splash`/`splashD` splash, `bit` floating bits)
 
