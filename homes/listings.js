@@ -1,116 +1,124 @@
-/* Property listings: edit, add or remove homes here.
-   deal:   "sale" (price is the asking price), "rent" (price is per year) or "shortlet" (price is the usual price per night;
-           the shortlet:{...} block below sets weekend, seasonal and date prices, fees and booked dates).
-   type:   Duplex, Apartment, Terrace, Bungalow, Land or Commercial.
-   imgs:   photo file names in img/ (e.g. ["lekki-duplex-1.jpg","lekki-duplex-2.jpg"]).
-           Leave the list empty and the page draws an illustration instead.
-   status: optional "Under offer" or "Sold" / "Let" to show a ribbon.
-   agent:  the id of an agent in AGENTS below. */
-const LISTINGS = [
-  {id:"lekki-5bed-detached", deal:"sale", type:"Duplex", title:"5-bedroom fully detached duplex with BQ",
-   area:"Lekki Phase 1", city:"Lagos", price:450000000, beds:5, baths:6, toilets:7, size:650, parking:4,
-   title_doc:"Governor's Consent", featured:true, imgs:[], agent:"tola",
-   features:["Swimming pool","Boys' quarters","Fitted kitchen","24/7 power (inverter + generator)","Gated estate","CCTV"],
-   desc:"A newly built detached home on a quiet close, five minutes from Admiralty Way. Double-height living room, cinema room, family lounge upstairs and a rooftop terrace."},
-  {id:"ikoyi-3bed-apartment", deal:"rent", type:"Apartment", title:"Serviced 3-bedroom apartment",
-   area:"Old Ikoyi", city:"Lagos", price:45000000, beds:3, baths:4, toilets:4, size:240, parking:2,
-   title_doc:"—", featured:true, imgs:[], agent:"tola",
-   features:["Fully serviced","Gym","Swimming pool","Elevator","Water treatment","Concierge"],
-   desc:"High-floor apartment with lagoon views in a 12-unit building. Service charge covers power, water, security, cleaning of common areas and facility management."},
-  {id:"ajah-4bed-terrace", deal:"sale", type:"Terrace", title:"4-bedroom terrace duplex",
-   area:"Ajah", city:"Lagos", price:95000000, beds:4, baths:4, toilets:5, size:280, parking:2,
-   title_doc:"Certificate of Occupancy", featured:true, imgs:[], agent:"emeka",
-   features:["Gated estate","Fitted kitchen","Ensuite rooms","Interlocked compound","Security"],
-   desc:"Corner-piece terrace in a 20-unit estate off Lekki–Epe Expressway. Spacious lounge, family room, and a balcony on every bedroom."},
-  {id:"yaba-2bed-flat", deal:"rent", type:"Apartment", title:"Newly renovated 2-bedroom flat",
-   area:"Yaba", city:"Lagos", price:3500000, beds:2, baths:2, toilets:3, size:110, parking:1,
-   title_doc:"—", imgs:[], agent:"emeka",
-   features:["Prepaid meter","POP ceilings","Borehole","Close to UNILAG"],
-   desc:"Bright first-floor flat in a block of four. New tiles, kitchen cabinets and wardrobes. Two years' rent preferred; agency and legal fees apply."},
-  {id:"maitama-6bed-mansion", deal:"sale", type:"Duplex", title:"6-bedroom mansion with pool",
-   area:"Maitama", city:"Abuja", price:1200000000, beds:6, baths:7, toilets:8, size:1100, parking:6,
-   title_doc:"Certificate of Occupancy", featured:true, imgs:[], agent:"zainab",
-   features:["Swimming pool","2 BQs","Elevator","Smart home","Garden","Generator house"],
-   desc:"Ambassadorial home on 1,800 sqm of land in the heart of Maitama. Grand reception, formal dining, private study and a self-contained guest suite."},
-  {id:"gwarinpa-3bed-bungalow", deal:"sale", type:"Bungalow", title:"3-bedroom detached bungalow",
-   area:"Gwarinpa", city:"Abuja", price:85000000, beds:3, baths:3, toilets:4, size:220, parking:3,
-   title_doc:"Right of Occupancy", imgs:[], agent:"zainab",
-   features:["Large compound","BQ","Borehole","Tarred road"],
-   desc:"Well-kept bungalow on a 600 sqm plot with room to extend. All rooms ensuite, with a visitors' toilet and a store."},
-  {id:"wuse2-office", deal:"rent", type:"Commercial", title:"Open-plan office floor, 300 sqm",
-   area:"Wuse 2", city:"Abuja", price:30000000, beds:0, baths:4, toilets:4, size:300, parking:10,
-   title_doc:"—", imgs:[], agent:"zainab",
-   features:["Elevator","Central air conditioning","24/7 power","Ample parking","Fibre internet ready"],
-   desc:"Whole third floor in a modern office building on Aminu Kano Crescent. Reception, two meeting rooms and an open work area."},
-  {id:"ibeju-land", deal:"sale", type:"Land", title:"Dry land, 600 sqm plots",
-   area:"Ibeju-Lekki", city:"Lagos", price:12000000, beds:0, baths:0, toilets:0, size:600, parking:0,
-   title_doc:"Registered Survey & Deed of Assignment", imgs:[], agent:"emeka",
-   features:["Dry land","Instant allocation","Close to Lekki Free Trade Zone","Payment plan available"],
-   desc:"Residential plots in a growing estate near the Dangote refinery and the new Lekki Deep Sea Port. Pay outright or spread over 12 months."},
-  {id:"gra-ph-4bed", deal:"sale", type:"Duplex", title:"4-bedroom semi-detached duplex",
-   area:"Old GRA", city:"Port Harcourt", price:180000000, beds:4, baths:5, toilets:5, size:350, parking:3,
-   title_doc:"Certificate of Occupancy", imgs:[], agent:"emeka", status:"Under offer",
-   features:["BQ","Fitted kitchen","Gated street","Generator"],
-   desc:"Modern semi-detached home on a tree-lined street in Old GRA, close to the Polo Club."},
-  {id:"vi-1bed-shortlet", deal:"rent", type:"Apartment", title:"Luxury 1-bedroom apartment",
-   area:"Victoria Island", city:"Lagos", price:12000000, beds:1, baths:1, toilets:2, size:85, parking:1,
-   title_doc:"—", imgs:[], agent:"tola",
-   features:["Fully furnished","Swimming pool","Gym","24/7 power","Smart TV & Wi-Fi"],
-   desc:"Furnished apartment in a new tower off Adeola Odeku. Move in with a suitcase: furniture, appliances and kitchenware included."},
-  {id:"magodo-5bed", deal:"sale", type:"Duplex", title:"5-bedroom detached duplex",
-   area:"Magodo Phase 2", city:"Lagos", price:320000000, beds:5, baths:5, toilets:6, size:500, parking:4,
-   title_doc:"Governor's Consent", imgs:[], agent:"tola", status:"Sold",
-   features:["BQ","Gated estate","Fitted kitchen","Garden"],
-   desc:"Family home in the secure Shangisha estate, with a large garden and a two-room BQ."},
-  {id:"lugbe-2bed-terrace", deal:"rent", type:"Terrace", title:"2-bedroom terrace",
-   area:"Lugbe", city:"Abuja", price:2500000, beds:2, baths:2, toilets:3, size:120, parking:1,
-   title_doc:"—", imgs:[], agent:"zainab",
-   features:["Gated estate","Prepaid meter","Borehole","Close to the airport road"],
-   desc:"Neat terrace in a quiet estate off the airport road, with a small front yard and parking."},
+/* Shortlet apartments: edit, add or remove them here.
+   price:  the usual price per night (Sunday to Thursday).
+   imgs:   photo file names in img/. Leave the list empty and the page draws an illustration instead.
+   agent:  the id of a host in AGENTS below; booking requests go to their WhatsApp.
 
-  /* ===== Shortlets: custom prices =====
-     The price for a night is chosen in this order: a price in dates, then a season that covers that night,
-     then the weekend price (Friday and Saturday nights), then price.
-     Dates are "YYYY-MM-DD". A booked range is [first night, checkout day]: ["2026-12-20","2026-12-23"] blocks the nights of the 20th, 21st and 22nd. */
-  {id:"vi-1bed-shortlet-luxury", deal:"shortlet", type:"Apartment", title:"Luxury 1-bedroom shortlet with pool",
+   shortlet: {...} sets the custom prices and rules. For each night the page uses, in this order:
+     a price in dates, then a season that covers that night, then the weekend price (Friday and Saturday nights), then price.
+   Dates are "YYYY-MM-DD". A booked range is [first night, checkout day]:
+     ["2026-12-20","2026-12-23"] blocks the nights of the 20th, 21st and 22nd. */
+const DETTY = {name:"Detty December", from:"2026-12-15", to:"2027-01-05"};
+
+const LISTINGS = [
+  {id:"vi-1bed-pool", deal:"shortlet", type:"Apartment", title:"Luxury 1-bedroom with pool",
    area:"Victoria Island", city:"Lagos", price:85000, beds:1, baths:1, toilets:2, size:80, parking:1,
-   title_doc:"—", featured:true, imgs:[], agent:"tola",
+   featured:true, imgs:["curved-sofa.jpg","black-wall.jpg","white-kitchen.jpg"], agent:"tola",
    features:["24/7 power","Fast Wi-Fi","Swimming pool","Gym","Netflix & smart TV","Fully equipped kitchen","Security"],
-   desc:"A calm, fully serviced apartment off Adeola Odeku, minutes from the restaurants and beach clubs of VI. Fresh linen, toiletries and daily housekeeping on request.",
+   desc:"A calm, fully serviced apartment off Adeola Odeku, minutes from the restaurants and beach clubs of VI. Fresh linen, toiletries and housekeeping on request.",
    shortlet:{
      weekend:100000,
-     seasons:[{name:"Detty December", from:"2026-12-15", to:"2027-01-05", price:140000, minNights:3}],
+     seasons:[{...DETTY, price:140000, minNights:3}],
      dates:{"2026-12-24":180000, "2026-12-25":180000, "2026-12-31":250000},
-     minNights:2,
-     discounts:[{nights:7, pct:10}, {nights:28, pct:25}],
-     cleaning:15000, caution:100000,
-     maxGuests:2, includedGuests:2, extraGuest:0,
+     minNights:2, discounts:[{nights:7, pct:10}, {nights:28, pct:25}],
+     cleaning:15000, caution:100000, maxGuests:2, includedGuests:2, extraGuest:0,
      checkIn:"2:00 pm", checkOut:"12:00 noon",
      rules:["No parties or events","No smoking indoors","Valid ID required at check-in","Caution deposit refunded within 48 hours of checkout"],
      booked:[["2026-12-19","2026-12-22"],["2027-01-02","2027-01-04"]]
    }},
-  {id:"lekki-3bed-shortlet", deal:"shortlet", type:"Apartment", title:"3-bedroom shortlet for families and groups",
+  {id:"lekki-3bed-family", deal:"shortlet", type:"Apartment", title:"3-bedroom for families and groups",
    area:"Lekki Phase 1", city:"Lagos", price:180000, beds:3, baths:3, toilets:4, size:210, parking:2,
-   title_doc:"—", imgs:[], agent:"tola",
+   featured:true, imgs:["double-height.jpg","open-living.jpg","grey-kitchen.jpg"], agent:"tola",
    features:["24/7 power","Fast Wi-Fi","PS5","Swimming pool","Rooftop lounge","Washing machine","Security"],
-   desc:"Spacious apartment in a quiet gated estate, close to Admiralty Way and the Lekki–Ikoyi Link Bridge. Three ensuite bedrooms, a big lounge and a kitchen for long stays.",
+   desc:"Spacious apartment in a quiet gated estate, close to Admiralty Way and the Lekki–Ikoyi Link Bridge. Three ensuite bedrooms, a big lounge and a kitchen made for long stays.",
    shortlet:{
      weekend:210000,
-     seasons:[{name:"Detty December", from:"2026-12-15", to:"2027-01-05", price:300000, minNights:4}],
+     seasons:[{...DETTY, price:300000, minNights:4}],
      dates:{"2026-12-31":450000},
-     minNights:2,
-     discounts:[{nights:7, pct:10}, {nights:30, pct:20}],
-     cleaning:25000, caution:200000,
-     maxGuests:8, includedGuests:6, extraGuest:15000,
+     minNights:2, discounts:[{nights:7, pct:10}, {nights:30, pct:20}],
+     cleaning:25000, caution:200000, maxGuests:8, includedGuests:6, extraGuest:15000,
      checkIn:"2:00 pm", checkOut:"12:00 noon",
      rules:["No parties without approval","No smoking indoors","Valid ID required at check-in","Up to 8 guests; 6 included in the price"],
      booked:[["2026-12-26","2026-12-30"]]
    }},
+  {id:"ikoyi-2bed-marble", deal:"shortlet", type:"Apartment", title:"2-bedroom with lagoon views",
+   area:"Old Ikoyi", city:"Lagos", price:150000, beds:2, baths:2, toilets:3, size:160, parking:1,
+   featured:true, imgs:["marble-living.jpg","white-kitchen.jpg","white-living.jpg"], agent:"tola",
+   features:["24/7 power","Fast Wi-Fi","Lagoon view","Elevator","Gym","Concierge","Security"],
+   desc:"High-floor apartment with marble floors and a wall of glass facing the lagoon. Quiet, central and five minutes from Falomo.",
+   shortlet:{
+     weekend:170000,
+     seasons:[{...DETTY, price:230000, minNights:3}],
+     dates:{"2026-12-31":350000},
+     minNights:2, discounts:[{nights:7, pct:10}, {nights:28, pct:20}],
+     cleaning:20000, caution:150000, maxGuests:4, includedGuests:4, extraGuest:0,
+     checkIn:"2:00 pm", checkOut:"12:00 noon",
+     rules:["No parties or events","No smoking indoors","Valid ID required at check-in"],
+     booked:[["2026-12-22","2026-12-27"]]
+   }},
+  {id:"banana-island-5bed-villa", deal:"shortlet", type:"Duplex", title:"5-bedroom villa with garden",
+   area:"Banana Island", city:"Lagos", price:450000, beds:5, baths:6, toilets:7, size:650, parking:4,
+   imgs:["exterior.jpg","double-height.jpg","open-living.jpg","grey-kitchen.jpg"], agent:"tola",
+   features:["24/7 power","Fast Wi-Fi","Garden","Cinema room","Chef on request","Staff quarters","Gated estate"],
+   desc:"A whole modern home for special trips and family reunions: double-height living room, garden, cinema room and a kitchen big enough for a private chef.",
+   shortlet:{
+     weekend:520000,
+     seasons:[{...DETTY, price:750000, minNights:5}],
+     dates:{"2026-12-31":1200000},
+     minNights:3, discounts:[{nights:7, pct:10}, {nights:28, pct:20}],
+     cleaning:60000, caution:500000, maxGuests:10, includedGuests:8, extraGuest:30000,
+     checkIn:"3:00 pm", checkOut:"11:00 am",
+     rules:["Events only with written approval","No smoking indoors","Valid ID for every adult guest","Security deposit refunded within 72 hours"],
+     booked:[["2026-12-20","2026-12-27"]]
+   }},
+  {id:"lekki-studio", deal:"shortlet", type:"Apartment", title:"Cosy studio for solo trips",
+   area:"Lekki Phase 1", city:"Lagos", price:55000, beds:1, baths:1, toilets:1, size:45, parking:1,
+   imgs:["black-wall.jpg","warm-kitchen.jpg"], agent:"tola",
+   features:["24/7 power","Fast Wi-Fi","Work desk","Smart TV","Kitchenette","Security"],
+   desc:"A neat studio with a proper work desk and fast Wi-Fi, ideal for work trips. Walk to cafés, gyms and shops on Admiralty Way.",
+   shortlet:{
+     weekend:65000,
+     seasons:[{...DETTY, price:90000, minNights:2}],
+     dates:{"2026-12-31":130000},
+     minNights:1, discounts:[{nights:7, pct:10}, {nights:28, pct:25}],
+     cleaning:8000, caution:50000, maxGuests:2, includedGuests:2, extraGuest:0,
+     checkIn:"2:00 pm", checkOut:"12:00 noon",
+     rules:["No parties","No smoking indoors","Valid ID required at check-in"],
+     booked:[["2026-12-11","2026-12-14"]]
+   }},
+  {id:"maitama-4bed-penthouse", deal:"shortlet", type:"Apartment", title:"4-bedroom penthouse",
+   area:"Maitama", city:"Abuja", price:280000, beds:4, baths:4, toilets:5, size:380, parking:3,
+   featured:true, imgs:["gold-stairs.jpg","double-height.jpg","warm-kitchen.jpg"], agent:"zainab",
+   features:["24/7 power","Fast Wi-Fi","Private terrace","Elevator","Gym","Smart home","Security"],
+   desc:"A two-level penthouse with a glowing floating staircase, a private terrace and views across Maitama. Close to embassies, Transcorp and the city's best restaurants.",
+   shortlet:{
+     weekend:320000,
+     seasons:[{...DETTY, price:420000, minNights:3}],
+     dates:{"2026-12-31":600000},
+     minNights:2, discounts:[{nights:7, pct:10}, {nights:28, pct:20}],
+     cleaning:35000, caution:300000, maxGuests:8, includedGuests:6, extraGuest:20000,
+     checkIn:"2:00 pm", checkOut:"12:00 noon",
+     rules:["No parties without approval","No smoking indoors","Valid ID required at check-in"],
+     booked:[["2026-12-18","2026-12-21"]]
+   }},
+  {id:"wuse2-2bed", deal:"shortlet", type:"Apartment", title:"2-bedroom near Wuse Market",
+   area:"Wuse 2", city:"Abuja", price:95000, beds:2, baths:2, toilets:3, size:130, parking:1,
+   imgs:["white-living.jpg","grey-kitchen.jpg"], agent:"zainab",
+   features:["24/7 power","Fast Wi-Fi","Smart TV","Washing machine","Balcony","Security"],
+   desc:"Bright, modern apartment on a quiet street off Aminu Kano Crescent, close to restaurants, banks and Wuse Market.",
+   shortlet:{
+     weekend:110000,
+     seasons:[{...DETTY, price:150000, minNights:3}],
+     dates:{"2026-12-31":220000},
+     minNights:2, discounts:[{nights:7, pct:10}, {nights:28, pct:25}],
+     cleaning:15000, caution:100000, maxGuests:4, includedGuests:4, extraGuest:0,
+     checkIn:"2:00 pm", checkOut:"12:00 noon",
+     rules:["No parties or events","No smoking indoors","Valid ID required at check-in"],
+     booked:[["2026-12-24","2026-12-28"]]
+   }},
 ];
 
-/* Agents shown on listings and in "Our agents". Replace with your real team (photo: a file in img/, or leave blank for initials). */
+/* Hosts: booking requests for a listing go to its host's WhatsApp. Replace with your real team. */
 const AGENTS = {
-  tola:   {name:"Tola Adeyemi",  role:"Lagos Island & Lekki",  phone:"2349125837823", photo:""},
-  emeka:  {name:"Emeka Okafor",  role:"Lagos Mainland, Ajah & Port Harcourt", phone:"2349125837823", photo:""},
-  zainab: {name:"Zainab Bello",  role:"Abuja",                 phone:"2349125837823", photo:""},
+  tola:   {name:"Tola Adeyemi",  role:"Host · Lagos",  phone:"2349125837823", photo:""},
+  zainab: {name:"Zainab Bello",  role:"Host · Abuja",  phone:"2349125837823", photo:""},
 };

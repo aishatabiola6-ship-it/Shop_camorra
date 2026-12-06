@@ -1,30 +1,28 @@
-# Keyhaven Realty
+# Keyhaven Stays
 
-A real estate broker website, separate from Strut and Blush: houses, apartments, terraces, land and offices for sale and rent in Lagos, Abuja and Port Harcourt.
+A shortlet booking website (design concept): serviced apartments in Lagos and Abuja, booked by the night.
 
-Everything for this site lives in this `homes/` folder, so it can move to its own repository or domain as it is.
+Everything for this site lives in this `homes/` folder. Plain HTML, no build step. Open `index.html` in a browser to preview.
+Live demo: https://keyhaven-concept.aishatabiola6.workers.dev
 
-Plain HTML, no build step. Open `index.html` in a browser to preview.
+## What guests can do
 
-## What visitors can do
-
-- Search by buy/rent, location, type, bedrooms and max price; sort by price or bedrooms
-- Open a listing: photos, key facts, features, title document, and a monthly payment estimate for homes for sale
-- Book a viewing: the form opens WhatsApp to the listing's agent with the property, date and time filled in
-- Save listings with the heart (kept in their browser) and share a direct link to any listing (`#p=listing-id`)
-- Owners can ask to sell, let, value or manage their property through the "Sell or let" form (also via WhatsApp)
-- Shortlets: guests pick dates on a calendar that shows each night's price, see the full total, and send a booking request on WhatsApp
+- Search by city, number of guests, bedrooms and price per night; sort by price, bedrooms or guests
+- Open an apartment: photos, amenities, house rules, check-in times and the full price list
+- Pick dates on a calendar that shows each night's price, see the total (with discounts, cleaning and caution deposit), and send the booking request on WhatsApp
+- Save apartments with the heart and share a link to any apartment (`#p=apartment-id`)
+- Owners can ask to host their apartment through the "Host with us" form (also via WhatsApp)
 
 ## Editing
 
-- `listings.js`: every property (price, deal, type, area, beds, baths, size, title document, features, photos, agent) and the agents.
-  Rent prices are per year. Add `status:"Under offer"`, `"Sold"` or `"Let"` to show a ribbon.
-- Top of the `<script>` in `index.html`: `SITE` holds the agency name, WhatsApp number, phone, Instagram and the payment calculator's default deposit, interest rate and years.
-- Photos go in `img/`. A listing with no photos shows a drawn illustration of its property type instead.
+- `listings.js`: every apartment and its custom prices, plus the hosts (`AGENTS`) whose WhatsApp receives booking requests.
+- Top of the `<script>` in `index.html`: `SITE` holds the name, WhatsApp number, phone and Instagram.
+- Photos go in `img/`. An apartment with no photos shows a drawn illustration instead.
+- The footer says the site is a design concept with sample apartments and prices. Remove that line once the apartments are real.
 
 ## Shortlets and custom prices
 
-A shortlet is a listing with `deal:"shortlet"`. `price` is the usual price per night, and its `shortlet:{...}` block sets the rest (see the two examples at the end of `LISTINGS` in `listings.js`):
+Every apartment has `deal:"shortlet"`. `price` is the usual price per night, and its `shortlet:{...}` block sets the rest (see `listings.js`):
 
 - `weekend`: price for Friday and Saturday nights
 - `seasons`: price for a date range, e.g. `{name:"Detty December", from:"2026-12-15", to:"2027-01-05", price:140000, minNights:3}` (`to` is the last night)
