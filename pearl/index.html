@@ -271,6 +271,84 @@ footer .logo small,footer .logo i{color:#fff}
 .send svg{width:22px;height:22px}
 .send.off{opacity:.45;pointer-events:none}
 .note{font-size:12px;color:var(--muted);text-align:center}
+.sums{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;color:var(--muted)}
+.paywith{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.paywith button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border-radius:14px;border:1.5px solid var(--line);font-size:18px;color:var(--ink);background:rgba(255,255,255,.04)}
+.paywith button span{font-size:13px;font-weight:600}
+.paywith button.on{border-color:#ff8fb1;background:rgba(255,143,177,.12)}
+.paybtn{background:linear-gradient(90deg,#ff8fb1,#ffb54a);color:#17131a;border-radius:999px;padding:16px;font-weight:700;font-size:17px;box-shadow:0 12px 26px rgba(255,143,177,.3);display:flex;justify-content:center;gap:6px;align-items:center}
+.paybtn.off,.alt-wa.off{opacity:.45;pointer-events:none}
+.paybtn .spin{width:18px;height:18px;border:2.5px solid rgba(0,0,0,.25);border-top-color:#17131a;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.alt-wa{text-align:center;font-size:13px;font-weight:600;color:var(--wa);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- payment sheet (only used for #demo recordings; real payments open Flutterwave) ---------- */
+.psheet{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s}
+.psheet.on{opacity:1;pointer-events:auto}
+.psheet .in{width:min(480px,100%);background:#fff;color:#1b1a20;border-radius:26px 26px 0 0;padding:20px 20px 26px;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.9,.3,1)}
+.psheet.on .in{transform:none}
+.psheet .hd{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#6b6a75}
+.psheet .hd b{font-size:16px;color:#1b1a20}
+.psheet .amt{font-family:"Titan One";font-size:34px;margin:12px 0 2px}
+.psheet .who{font-size:13px;color:#6b6a75;margin-bottom:14px}
+.psheet .fld{border:1.5px solid #e4e2ea;border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;color:#1b1a20}
+.psheet .fld small{color:#8b8a96}
+.psheet .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.psheet .go{width:100%;margin-top:6px;background:#17131a;color:#fff;border-radius:14px;padding:15px;font-weight:700;font-size:16px;display:flex;gap:8px;justify-content:center;align-items:center}
+.psheet .go .spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.psheet .lock{text-align:center;font-size:12px;color:#8b8a96;margin-top:10px}
+.psheet .bank{background:#f6f5f9;border-radius:14px;padding:14px;font-size:14px;line-height:1.7}
+.psheet .bank b{font-size:20px;letter-spacing:.04em}
+
+/* ---------- track my order ---------- */
+.tracker{position:fixed;inset:0;z-index:90;overflow-y:auto;padding:18px 18px 170px;transform:translateY(100%);transition:transform .5s cubic-bezier(.2,.9,.3,1);
+  background:radial-gradient(60% 40% at 15% 10%,rgba(255,143,177,.22),transparent 70%),radial-gradient(55% 40% at 90% 20%,rgba(201,160,242,.2),transparent 70%),#111114}
+.tracker.on{transform:none}
+.tk-in{max-width:520px;margin:0 auto}
+.tk-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.tk-top .x{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);font-size:20px;flex:none}
+.tk-top h3{font-family:"Titan One";font-size:24px;line-height:1.1}
+.tk-top small{display:block;font-family:Fredoka;font-size:13px;color:var(--muted);font-weight:500}
+.paid{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.35);font-size:14px;margin-bottom:12px}
+.paid b{color:#4be38a}
+.ocard{display:flex;align-items:center;gap:12px;padding:12px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--line);margin-bottom:14px}
+.ocard .stk{display:flex;flex:none}
+.ocard .stk span{width:44px;height:52px;border-radius:12px;display:grid;place-items:end center;overflow:hidden;border:2px solid #111114}
+.ocard .stk span+span{margin-left:-14px}
+.ocard .stk img{height:46px}
+.ocard .info{flex:1;min-width:0}.ocard b{display:block;font-size:15px}.ocard .info span{font-size:12.5px;color:var(--muted)}
+.status{flex:none;font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(255,143,177,.16);color:#ff9fbd}
+.status.done{background:rgba(75,227,138,.15);color:#4be38a}
+.mapw{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);margin-bottom:16px}
+.mapw svg{display:block;width:100%;height:auto}
+.eta{position:absolute;left:12px;top:12px;padding:8px 12px;border-radius:14px;background:rgba(17,17,20,.85);backdrop-filter:blur(6px);font-size:12px;color:var(--muted);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.eta b{display:block;font-size:16px;color:#fff}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{transform:scale(.6);opacity:.7}to{transform:scale(2.6);opacity:0}}
+.tsteps{list-style:none;padding:4px 4px 0;margin:0}
+.tsteps li{position:relative;display:flex;gap:14px;padding-bottom:20px}
+.tsteps li::before{content:"";position:absolute;left:12px;top:26px;bottom:0;width:2px;background:var(--line)}
+.tsteps li:last-child::before{display:none}
+.tsteps li.done::before{background:#ff8fb1}
+.tsteps .d{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:#1d1c22;border:2px solid var(--line);color:#17131a;font-size:13px;font-weight:800;transition:all .3s}
+.tsteps li.done .d{background:#ff8fb1;border-color:#ff8fb1}
+.tsteps li.now .d{border-color:#ff8fb1;box-shadow:0 0 0 5px rgba(255,143,177,.2)}
+.tsteps b{display:block;font-size:15px;font-weight:600}
+.tsteps li span.s{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.tsteps li:not(.done):not(.now) b{color:var(--muted);font-weight:500}
+.rider{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;width:min(484px,calc(100% - 36px));z-index:91;display:flex;align-items:center;gap:12px;padding:14px;border-radius:24px;background:#26212b;border:1px solid var(--line);box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.tracker:not(.on) ~ .rider{display:none}
+.rider .av{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ff8fb1,#ffb54a);color:#17131a;font-weight:800}
+.rider .info{flex:1;min-width:0}.rider b{display:block;font-size:15px}.rider .info span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.rider .call{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1)}
+.rider .call svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
+.rider .call.wa{background:var(--wa)}
+.rider .again{flex:none;padding:12px 16px;border-radius:999px;background:linear-gradient(90deg,#ff8fb1,#ffb54a);color:#17131a;font-weight:700;font-size:14px}
+.tk-wa{display:block;text-align:center;margin:6px 0 0;padding:13px;border-radius:999px;border:1.5px solid rgba(37,211,102,.5);color:#4be38a;font-weight:700;font-size:14px}
+.live-pill{position:fixed;left:18px;bottom:26px;z-index:41;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:999px;background:#26212b;border:1px solid var(--line);box-shadow:0 10px 26px rgba(0,0,0,.35);font-weight:700;font-size:14px;color:#fff;transform:translateY(140px);transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
+.live-pill.on{transform:none}
+.live-pill i{width:10px;height:10px;border-radius:50%;background:#ff6d8f;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
 
 /* welcome screen */
 .welcome{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;padding:24px 18px;text-align:center;
@@ -459,14 +537,28 @@ body.wl-on{overflow:hidden}
       <input id="addr" placeholder="Street and house number, or a landmark" autocomplete="street-address" aria-label="Street and house number">
       <input id="noteIn" placeholder="Anything else? (less ice, less sugar…)" aria-label="Note">
       <div class="err" id="err" role="alert"></div>
+      <div class="sums"><span>Drinks</span><span id="sub">₦0</span><span>Delivery in Ikeja</span><span id="fee">₦0</span></div>
       <div class="tot"><span>Total</span><span id="total">₦0</span></div>
-      <a class="send" id="send" target="_blank" rel="noopener"><span data-icon="wa"></span> Send order on WhatsApp</a>
+      <div class="lbl">Pay with</div>
+      <div class="paywith" id="payWith">
+        <button class="on" data-p="card">💳<span>Card</span></button><button data-p="transfer">🏦<span>Transfer</span></button><button data-p="ussd">#️⃣<span>USSD</span></button>
+      </div>
+      <button class="paybtn" id="payBtn">Pay <span id="payAmt">₦0</span></button>
       <div class="note" id="feeNote"></div>
+      <a class="alt-wa" id="send" target="_blank" rel="noopener">Prefer WhatsApp? Send the order there instead</a>
     </div>
   </aside>
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- payment sheet: only used in #demo recordings (real payments open Flutterwave's secure checkout) -->
+<div class="psheet" id="psheet"><div class="in" id="psIn"></div></div>
+
+<!-- track my order -->
+<section class="tracker" id="track" aria-label="Track my order"><div class="tk-in" id="tkIn"></div></section>
+<div class="rider" id="rider"></div>
+<button class="live-pill" id="livePill"><i></i> Track my order</button>
 
 <script>
 /* ======================================================================
@@ -484,7 +576,13 @@ const SHOP = {
   currency: "₦",
   palette: "noir",                      // twilight, matcha, taro, caramel, ocean, sunset, berry or noir
   match: "hero",                        // "off": one palette everywhere · "hero": the top of the page takes each drink's colours · "page": the whole page does
-  deliveryNote: "We deliver in Ikeja only. The delivery fee depends on your area; we'll confirm it on WhatsApp.",
+  deliveryFee: 1500,                    // flat delivery fee in Ikeja, added to every order
+  deliveryNote: "Delivery anywhere in Ikeja. Pay safely here by card, bank transfer or USSD.",
+  // Online payment with Flutterwave (card, bank transfer, USSD). FLWPUBK_TEST-… takes test payments only;
+  // put your live key (FLWPUBK-…) here when you're ready to take real money.
+  flutterwaveKey: "FLWPUBK_TEST-898a4a29e06abf6a3167fb6c45eafdb4-X",
+  receiptEmail: "",                     // optional: your email, so Flutterwave's payment receipts come to you
+  rider: { name: "Tunde A.", initials: "TA", rating: "4.9" },
 };
 
 /* Delivery areas customers can pick (Ikeja only). Add or remove freely. */
@@ -733,8 +831,10 @@ function renderCart() {
   const n = cart.reduce((a, c) => a + c.qty, 0);
   $("#cartN").textContent = n;
   $("#cartBtn").classList.toggle("hide", n === 0);
-  const total = cart.reduce((a, c) => a + unit(c.size, c.pearl) * c.qty, 0);
-  $("#total").textContent = money(total);
+  const sub = cart.reduce((a, c) => a + unit(c.size, c.pearl) * c.qty, 0), fee = cart.length ? SHOP.deliveryFee : 0;
+  $("#sub").textContent = money(sub); $("#fee").textContent = money(fee);
+  $("#total").textContent = $("#payAmt").textContent = money(sub + fee);
+  $("#payBtn").classList.toggle("off", !cart.length);
   $("#items").innerHTML = cart.length ? cart.map((c, i) => {
     const f = FLAVOURS.find(x => x.id === c.f);
     return `<div class="item"><span class="ic" style="background:${f.bg}">${cupImg(f, true)}</span>
@@ -753,7 +853,7 @@ function orderText() {
   });
   const total = cart.reduce((a, c) => a + unit(c.size, c.pearl) * c.qty, 0);
   const v = id => $("#" + id).value.trim();
-  return [`Hi ${SHOP.name}! I'd like to order:`, ...lines, ``, `Total: ${money(total)} + delivery`, ``,
+  return [`Hi ${SHOP.name}! I'd like to order:`, ...lines, ``, `Total: ${money(total + SHOP.deliveryFee)} (incl. ${money(SHOP.deliveryFee)} delivery)`, ``,
     `Name: ${v("name")}`, `Phone: ${v("phone")}`, `Deliver to: ${[v("addr"), v("area")].filter(Boolean).join(", ")} (Ikeja)`,
     v("noteIn") ? `Note: ${v("noteIn")}` : null].filter(x => x != null).join("\n");
 }
@@ -770,6 +870,157 @@ function checkDetails() {
   if (bad.length) $("#" + bad[0][0]).focus();
   return !bad.length;
 }
+/* ======================================================================
+   Pay on the website (Flutterwave: card, bank transfer, USSD)
+   ====================================================================== */
+const DEMO = /[?&#]demo\b/.test(location.href);     // add #demo to the address for screen recordings
+const TRACK_KEY = "pearlpop-track";
+let payWith = "card", tracking = null;
+const subtotal = () => cart.reduce((a, c) => a + unit(c.size, c.pearl) * c.qty, 0);
+const cartLines = () => cart.map(c => { const f = FLAVOURS.find(x => x.id === c.f);
+  return `${c.qty} × ${f.name} (${SIZES.find(s => s.id === c.size).label}, ${PEARLS.find(p => p.id === c.pearl).label})`; });
+
+function loadFlutterwave() {
+  return window.FlutterwaveCheckout ? Promise.resolve() : new Promise((ok, fail) => {
+    const sc = document.createElement("script"); sc.src = "https://checkout.flutterwave.com/v3.js"; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc);
+  });
+}
+async function pay() {
+  if (!cart.length || !checkDetails()) return;
+  const amount = subtotal() + SHOP.deliveryFee, ref = "PP-" + Date.now(), v = id => $("#" + id).value.trim();
+  if (DEMO) return demoPay(amount, ref);
+  const btn = $("#payBtn"); btn.innerHTML = `<span class="spin"></span> Opening secure payment…`;
+  let ok = true; try { await loadFlutterwave(); } catch (e) { ok = false; }
+  btn.innerHTML = `Pay <span id="payAmt">${money(amount)}</span>`;
+  if (!ok) return toast("Couldn't open payment. Check your connection and try again.");
+  const digits = cleanPhone(v("phone")).replace(/\D/g, "");
+  const modal = FlutterwaveCheckout({
+    public_key: SHOP.flutterwaveKey, tx_ref: ref, amount, currency: "NGN",
+    payment_options: { card: "card", transfer: "banktransfer", ussd: "ussd" }[payWith],
+    customer: { name: v("name"), phone_number: v("phone"), email: SHOP.receiptEmail || `customer${digits}@example.com` },
+    meta: { area: v("area"), address: v("addr"), note: v("noteIn"), items: cartLines().join("; ") },
+    customizations: { title: SHOP.name, description: `${cartLines().length} item(s) · delivery in ${v("area")}` },
+    callback: res => {
+      modal.close();
+      if (res.status === "successful" || res.status === "completed") placeOrder(ref, res.transaction_id);
+      else toast("Payment was not completed");
+    },
+  });
+}
+
+/* stand-in payment sheet for #demo recordings: no money moves */
+function demoPay(amount, ref) {
+  const sh = $("#psheet"), name = $("#name").value.trim();
+  const body = payWith === "transfer"
+    ? `<div class="bank">Transfer exactly <b>${money(amount)}</b><br>Bank: Demo Bank<br>Account: <b>0123 456 789</b><br><small>This account is for this payment only</small></div>`
+    : payWith === "ussd" ? `<div class="bank">Dial <b>*737*000*${String(amount).slice(0, 4)}#</b><br>on the phone linked to your bank account.</div>`
+    : `<div class="fld"><span>4187 •••• •••• 2290</span><small>Card</small></div><div class="two"><div class="fld"><span>08/28</span><small>Expiry</small></div><div class="fld"><span>•••</span><small>CVV</small></div></div>`;
+  $("#psIn").innerHTML = `<div class="hd"><b>${SHOP.name}</b><span>🔒 Secure checkout</span></div>
+    <div class="amt">${money(amount)}</div><div class="who">${esc(name)} · ${cartLines().length} item(s) + delivery</div>
+    ${body}<button class="go" id="psGo">${payWith === "card" ? "Pay " + money(amount) : "I've paid"}</button><div class="lock">Card, bank transfer and USSD · Demo payment, no money moves</div>`;
+  sh.classList.add("on");
+  $("#psGo").onclick = () => {
+    $("#psGo").innerHTML = `<span class="spin"></span> Confirming payment…`;
+    setTimeout(() => { $("#psGo").innerHTML = "✓ Payment received"; setTimeout(() => { sh.classList.remove("on"); placeOrder(ref, "demo"); }, 700); }, 1400);
+  };
+  sh.onclick = e => e.target === sh && sh.classList.remove("on");
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/* ======================================================================
+   Track my order (the rider's route is drawn and timed in the browser; there is no live GPS)
+   ====================================================================== */
+const PHASE = DEMO ? { mix: 3500, out: 6500, ride: 16000, drop: 2500 } : { mix: 8000, out: 15000, ride: 60000, drop: 3000 };
+const ROUTE = "M44 172 L120 172 L120 112 L214 112 L214 54 L292 54";
+const ROUTE_KM = 3.6, ROUTE_MIN = 15;
+
+function placeOrder(ref, txId) {
+  const v = id => $("#" + id).value.trim();
+  tracking = { id: "PP-" + String(ref).slice(-5), ref, txId, start: Date.now(), items: cart.map(c => ({ f: c.f, qty: c.qty })),
+    lines: cartLines(), total: subtotal() + SHOP.deliveryFee, name: v("name"), phone: v("phone"), area: v("area"), addr: v("addr"), note: v("noteIn"), pay: payWith };
+  try { localStorage.setItem(TRACK_KEY, JSON.stringify(tracking)); } catch (e) {}
+  cart = []; save(); renderCart(); openDrawer(false);
+  toast("Payment received 🎉"); openTrack();
+}
+function receiptText(t) {
+  return [`Hi ${SHOP.name}! I just paid for my order ✅`, `Order ${t.id} · ${money(t.total)} paid (${{ card: "card", transfer: "bank transfer", ussd: "USSD" }[t.pay]})`,
+    `Ref: ${t.ref}`, ``, ...t.lines.map(l => "• " + l), ``, `Name: ${t.name}`, `Phone: ${t.phone}`, `Deliver to: ${t.addr}, ${t.area} (Ikeja)`,
+    t.note ? `Note: ${t.note}` : null].filter(x => x != null).join("\n");
+}
+function mapSVG(area) {
+  return `<svg viewBox="0 0 330 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect width="330" height="210" fill="#1b1a20"/>
+    <rect x="60" y="66" width="46" height="34" rx="8" fill="#232b22"/><rect x="134" y="126" width="68" height="36" rx="8" fill="#232b22"/>
+    <rect x="228" y="70" width="80" height="30" rx="8" fill="#26222c"/><rect x="134" y="66" width="68" height="34" rx="8" fill="#26222c"/>
+    <rect x="16" y="66" width="30" height="94" rx="8" fill="#26222c"/><rect x="228" y="126" width="80" height="60" rx="8" fill="#26222c"/>
+    <g stroke="#2f2c36" stroke-width="12" stroke-linecap="round"><path d="M0 54 H330 M0 112 H330 M0 172 H330 M44 0 V210 M120 0 V210 M214 0 V210 M292 0 V112"/></g>
+    <g font-family="Fredoka" font-size="7.5" fill="#6f6b7a" letter-spacing=".6">
+      <text x="128" y="50">OBAFEMI AWOLOWO WAY</text><text x="226" y="108">OPEBI RD</text><text x="50" y="168">ALLEN AVENUE</text></g>
+    <path d="${ROUTE}" fill="none" stroke="#ff8fb1" stroke-opacity=".55" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>
+    <path id="routeDone" d="${ROUTE}" fill="none" stroke="url(#rg)" stroke-width="4.5" stroke-linecap="round"/>
+    <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#ffb54a"/><stop offset="1" stop-color="#ff8fb1"/></linearGradient></defs>
+    <g transform="translate(44 172)"><rect x="-11" y="-11" width="22" height="22" rx="7" fill="#ffb54a"/><text y="4.5" text-anchor="middle" font-size="12">🧋</text></g>
+    <text x="30" y="198" font-family="Fredoka" font-size="9" font-weight="600" fill="#fff">Pearl Pop</text>
+    <g transform="translate(292 54)"><circle class="pulse" r="9" fill="#ff8fb1"/><circle r="9" fill="#ff8fb1" stroke="#fff" stroke-width="3"/><circle r="3" fill="#fff"/></g>
+    <text x="300" y="34" text-anchor="end" font-family="Fredoka" font-size="9" font-weight="600" fill="#fff">You · ${esc(area)}</text>
+    <g id="riderDot" transform="translate(44 172)"><circle r="14" fill="#fff" stroke="#ff8fb1" stroke-width="2.5"/><text y="5" text-anchor="middle" font-size="14">🛵</text></g>
+  </svg>`;
+}
+let stage = -1, routeEl, doneEl, dotEl, routeLen;
+function openTrack() {
+  const t = tracking; if (!t) return;
+  const n = t.items.reduce((a, i) => a + i.qty, 0);
+  const thumbs = t.items.slice(0, 3).map(i => { const f = FLAVOURS.find(x => x.id === i.f); return `<span style="background:${f.bg}">${cupImg(f, true)}</span>`; }).join("");
+  $("#tkIn").innerHTML = `
+    <div class="tk-top"><button class="x" id="tkClose" aria-label="Back to the shop">←</button><h3>Track my order<small>#${t.id} · ${esc(t.name)}</small></h3></div>
+    <div class="paid">✅ <span><b>Paid ${money(t.total)}</b> · ${{ card: "Card", transfer: "Bank transfer", ussd: "USSD" }[t.pay]}</span></div>
+    <div class="ocard"><div class="stk">${thumbs}</div><div class="info"><b>${n} drink${n > 1 ? "s" : ""} · ${money(t.total)}</b><span>To ${esc(t.addr)}, ${esc(t.area)}</span></div><span class="status" id="tkStatus">Confirmed</span></div>
+    <div class="mapw">${mapSVG(t.area)}<div class="eta" id="tkEta"><b>Mixing</b>Your drinks are being made</div></div>
+    <ol class="tsteps" id="tkSteps"></ol>
+    <a class="tk-wa" href="${waLink(receiptText(t))}" target="_blank" rel="noopener">Send my receipt to ${SHOP.name} on WhatsApp</a>`;
+  $("#tkClose").onclick = closeTrack;
+  $("#track").classList.add("on"); $("#livePill").classList.remove("on"); document.body.classList.add("wl-on");
+  $("#track").scrollTop = 0; stage = -1; requestAnimationFrame(tick);
+}
+function closeTrack() {
+  $("#track").classList.remove("on"); document.body.classList.remove("wl-on");
+  if (tracking && stage < 4) $("#livePill").classList.add("on");
+  if (stage >= 4) { tracking = null; try { localStorage.removeItem(TRACK_KEY); } catch (e) {} }
+}
+const clock = ms => new Date(ms).toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit" });
+function tick() {
+  const t = tracking; if (!t || !$("#track").classList.contains("on")) return;
+  const el = Date.now() - t.start, P = PHASE;
+  const st = el < P.mix ? 0 : el < P.out ? 1 : el < P.out + P.ride ? 2 : el < P.out + P.ride + P.drop ? 3 : 4;
+  const R = SHOP.rider;
+  if (st !== stage) {
+    if (stage === 2 && st === 3) toast(`${R.name.split(" ")[0]} is at your door 🎉`);
+    stage = st;
+    const rows = [["Order paid", clock(t.start)], ["Shaking your drinks", st >= 1 ? "Fresh pearls, extra cold 🧊" : "Our team is on it"],
+      ["Rider on the way", st >= 2 ? (st >= 3 ? "Rider has arrived" : `<em id="tkAway">${R.name} is riding to you</em>`) : "Waiting for pickup"],
+      ["Delivered", st >= 4 ? clock(Date.now()) : "Usually within 30 minutes in Ikeja"]];
+    const done = [true, st >= 2, st >= 3, st >= 4];
+    $("#tkSteps").innerHTML = rows.map(([b, s], i) => `<li class="${done[i] ? "done" : (i === st || (i === 1 && st === 1)) ? "now" : ""}"><span class="d">${done[i] ? "✓" : i + 1}</span><div><b>${b}</b><span class="s">${s}</span></div></li>`).join("");
+    const s = $("#tkStatus"); s.textContent = ["Confirmed", "Mixing", "On the way", "Arrived", "Delivered"][st]; s.classList.toggle("done", st >= 3);
+    const tel = `tel:+${SHOP.whatsapp}`;
+    $("#rider").innerHTML = st >= 4
+      ? `<div class="av">✓</div><div class="info"><b>Delivered. Enjoy your boba! 🧋</b><span>${R.name} · ★ ${R.rating}</span></div><button class="again" id="again">Order again</button>`
+      : `<div class="av">${R.initials}</div><div class="info"><b>${R.name} · Your rider</b><span>★ ${R.rating} · ${SHOP.name} delivery</span></div>
+         <a class="call" href="${tel}" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>`;
+    const ag = $("#again"); if (ag) ag.onclick = () => { closeTrack(); document.getElementById("menu").scrollIntoView({ behavior: "smooth" }); };
+    routeEl = $("#track svg path[stroke-dasharray]"); doneEl = $("#routeDone"); dotEl = $("#riderDot");
+    routeLen = routeEl.getTotalLength(); doneEl.style.strokeDasharray = routeLen;
+  }
+  const raw = Math.min(1, Math.max(0, (el - P.out) / P.ride)), k = raw < .5 ? 2 * raw * raw : 1 - (-2 * raw + 2) ** 2 / 2;
+  const pt = routeEl.getPointAtLength(routeLen * k);
+  dotEl.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`); doneEl.style.strokeDashoffset = routeLen * (1 - k);
+  const km = ROUTE_KM * (1 - k), mins = Math.max(1, Math.ceil(ROUTE_MIN * (1 - k)));
+  $("#tkEta").innerHTML = [`<b>Mixing 🧋</b>Your drinks are being made`, `<b>Ready ✓</b>${R.name.split(" ")[0]} is picking up`,
+    `<b>${mins} min away</b>${km.toFixed(1)} km · ${R.name.split(" ")[0]} is riding to you`, `<b>Arrived 🎉</b>${R.name.split(" ")[0]} is at your door`, `<b>Delivered</b>Thanks for ordering!`][st];
+  const aw = $("#tkAway"); if (aw) aw.textContent = `${R.name} is ${mins} min${mins > 1 ? "s" : ""} away`;
+  if (st < 4) requestAnimationFrame(tick);
+}
+
 function openDrawer(o) { document.body.classList.toggle("open", o); $("#toast").classList.remove("show"); }
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1800); }
 
@@ -841,7 +1092,7 @@ function init() {
   document.querySelectorAll("[data-tt]").forEach(e => e.href = SHOP.tiktok);
   $("#yr").textContent = new Date().getFullYear();
 
-  const words = ["POPPING PEARLS", "ICED DRINKS", "IKEJA DELIVERY", "NO SIGN-UP", "ORDER ON WHATSAPP", "FRESH EVERY DAY"];
+  const words = ["POPPING PEARLS", "ICED DRINKS", "IKEJA DELIVERY", "NO SIGN-UP", "PAY ONLINE", "TRACK YOUR RIDER", "FRESH EVERY DAY"];
   const once = words.map(w => `<span>${w}</span>`).join("");
   $("#band").innerHTML = once + once + once + once;
 
@@ -870,6 +1121,12 @@ function init() {
     try { localStorage.setItem(DETAILS_KEY, JSON.stringify(Object.fromEntries(fields.map(id => [id, $("#" + id).value])))); } catch (e) {}
   }));
   $("#send").addEventListener("click", e => { if (!checkDetails()) e.preventDefault(); else updateSend(); });
+  $("#payWith").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    payWith = b.dataset.p; document.querySelectorAll("#payWith button").forEach(x => x.classList.toggle("on", x === b)); });
+  $("#payBtn").onclick = pay;
+  $("#livePill").onclick = openTrack;
+  try { tracking = JSON.parse(localStorage.getItem(TRACK_KEY) || "null"); } catch (e) {}
+  if (tracking && !DEMO) $("#livePill").classList.add("on"); else tracking = null;
 
   // highlight nav link for the section in view
   const links = [...document.querySelectorAll(".links a")];
