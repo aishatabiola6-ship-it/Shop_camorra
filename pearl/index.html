@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pearl Pop · Bubble tea & popping pearls</title>
-<meta name="description" content="Bubble tea, popping pearls and iced drinks, delivered or ready for pickup. Order on WhatsApp.">
+<meta name="description" content="Bubble tea, popping pearls and iced drinks, delivered across Lagos Island. No sign-up: order on WhatsApp.">
 <meta name="theme-color" content="#111114">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,6 +44,16 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden}
+/* soft drink-coloured glows behind the lower page; the first one follows the drink picked at the top */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(38% 32% at 10% 18%,color-mix(in srgb,var(--bg) 26%,transparent),transparent 72%),
+  radial-gradient(34% 30% at 92% 30%,rgba(255,143,177,.15),transparent 72%),
+  radial-gradient(40% 34% at 82% 88%,rgba(169,207,124,.13),transparent 72%),
+  radial-gradient(36% 30% at 12% 82%,rgba(255,181,74,.12),transparent 72%),
+  radial-gradient(30% 26% at 50% 55%,rgba(201,160,242,.11),transparent 72%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background:radial-gradient(circle,rgba(255,255,255,.06) 1.4px,transparent 1.8px) 0 0/30px 30px}
+.rainbow{background:linear-gradient(90deg,#ff8fb1,#ffb54a 35%,#a9cf7c 65%,#9fc3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 a{color:inherit;text-decoration:none}
 img,svg{display:block}
@@ -143,12 +153,12 @@ h1 .em svg{position:absolute;left:-2%;bottom:-.28em;width:104%;height:.35em;over
 
 /* sections */
 section{padding:90px clamp(18px,4vw,56px)}
-.eyebrow{font-family:Pacifico;color:var(--pink);font-size:20px}
+.eyebrow{font-family:Pacifico;font-size:21px;display:inline-block;background:linear-gradient(90deg,#ff8fb1,#ffb54a 50%,#a9cf7c);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:4px}
 h2{font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:4px 0 12px}
 .sub{color:var(--muted);max-width:560px;line-height:1.55}
 .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin-top:44px}
-.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;transition:transform .25s,box-shadow .25s}
-.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.card{position:relative;background:color-mix(in srgb,var(--slate) 45%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.card:hover{border-color:color-mix(in srgb,var(--c) 70%,transparent);transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.3)}
 .card .art{height:200px;border-radius:20px;display:grid;place-items:end center;margin-bottom:18px;position:relative;overflow:hidden}
 .card .art img{height:186px;width:auto;margin-bottom:-6px;transition:transform .4s;filter:drop-shadow(0 12px 12px rgba(0,0,0,.18))}
 .card:hover .art img{transform:translateY(-8px) rotate(-3deg)}
@@ -157,16 +167,17 @@ h2{font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.02em;line-hei
 .card p{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 16px;flex:1}
 .opts{display:flex;gap:6px;margin-bottom:10px}
 .opts button{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:7px 4px;font-size:13px;font-weight:500;transition:.2s}
-.opts button.on{border-color:var(--blush);background:var(--blush);color:var(--navy)}
+.opts button.on{border-color:var(--c,var(--blush));background:var(--c,var(--blush));color:#17131a}
 .row{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
 .price{font-size:22px;font-weight:700}
-.add{background:var(--mauve);color:var(--night);border-radius:999px;padding:10px 18px;font-weight:600;display:inline-flex;gap:6px;align-items:center;transition:transform .15s}
+.add{background:var(--c,var(--mauve));color:#17131a;box-shadow:0 8px 20px color-mix(in srgb,var(--c,#000) 35%,transparent);border-radius:999px;padding:10px 18px;font-weight:600;display:inline-flex;gap:6px;align-items:center;transition:transform .15s}
 .add:active{transform:scale(.94)}
 
-.about{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;background:linear-gradient(180deg,var(--night),var(--navy))}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
 .steps{display:grid;gap:16px;margin-top:26px}
-.step{display:flex;gap:16px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:20px;padding:18px}
-.step b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--mauve);color:var(--night);display:grid;place-items:center;font-size:17px}
+.step{display:flex;gap:16px;align-items:flex-start;background:rgba(255,255,255,.05);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:20px;padding:18px}
+.step:nth-child(1) b{background:#ff8fb1}.step:nth-child(2) b{background:#ffb54a}.step:nth-child(3) b{background:#a9cf7c}
+.step b{flex:none;width:38px;height:38px;border-radius:50%;color:#17131a;display:grid;place-items:center;font-size:17px}
 .step h4{font-size:17px}
 .step p{color:var(--muted);font-size:14px;margin-top:2px;line-height:1.45}
 .collage{position:relative;height:440px;border-radius:36px;background:var(--twilight);overflow:hidden}
@@ -182,10 +193,10 @@ h2{font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.02em;line-hei
 
 .contact{text-align:center}
 .contact .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;max-width:880px;margin:36px auto 0}
-.contact .box{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px}
+.contact .box{background:color-mix(in srgb,var(--slate) 45%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:24px;padding:24px}
 .contact .box h4{font-size:15px;color:var(--muted);font-weight:500}
 .contact .box p{font-size:18px;font-weight:600;margin-top:6px}
-footer{background:#0a1520;color:var(--muted);border-top:1px solid var(--line);padding:34px clamp(18px,4vw,56px);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;font-size:14px}
+footer{background:rgba(0,0,0,.35);color:var(--muted);border-top:1px solid var(--line);padding:34px clamp(18px,4vw,56px);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;font-size:14px}
 footer .logo b{-webkit-text-stroke:0}
 footer .logo small,footer .logo i{color:#fff}
 
@@ -219,10 +230,18 @@ footer .logo small,footer .logo i{color:#fff}
 .qty{display:flex;align-items:center;gap:8px;font-weight:600}
 .qty button{width:28px;height:28px;border-radius:50%;background:var(--night);font-size:16px}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
-.df{padding:16px 22px 22px;border-top:1px solid var(--line);display:grid;gap:10px}
-.df .seg{display:flex;background:var(--panel);border-radius:14px;padding:4px}
-.df .seg button{flex:1;padding:9px;border-radius:10px;font-weight:600;font-size:14px}
-.df .seg button.on{background:var(--blush);color:var(--navy)}
+.df{padding:16px 22px 22px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.df>*{flex-shrink:0}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:15px}
+.lbl span{font-weight:500;font-size:12px;color:var(--muted)}
+.df select{appearance:none;width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 36px 11px 13px;font:inherit;font-size:16px;color:var(--ink);
+  background:rgba(255,255,255,.05) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23aaa' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center}
+.df select option{color:#111}
+.df .bad{border-color:#ff6b81!important;background-color:rgba(255,107,129,.08)}
+.err{color:#ff8a9b;font-size:13px;line-height:1.35}
+.err:empty{display:none}
+.err:empty{display:none}
+.df{overflow-y:auto;max-height:62vh}
 .df input,.df textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;font:inherit;font-size:16px;background:rgba(255,255,255,.05);color:var(--ink);resize:none}
 .df input::placeholder,.df textarea::placeholder{color:#8797ad}
 .df input:focus,.df textarea:focus{outline:none;border-color:var(--pink)}
@@ -232,6 +251,33 @@ footer .logo small,footer .logo i{color:#fff}
 .send.off{opacity:.45;pointer-events:none}
 .note{font-size:12px;color:var(--muted);text-align:center}
 
+/* welcome screen */
+.welcome{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;padding:24px 18px;text-align:center;
+  background:radial-gradient(60% 50% at 20% 25%,rgba(255,143,177,.35),transparent 70%),radial-gradient(55% 45% at 85% 30%,rgba(201,160,242,.35),transparent 70%),
+  radial-gradient(60% 50% at 75% 90%,rgba(169,207,124,.28),transparent 70%),radial-gradient(55% 45% at 15% 90%,rgba(255,181,74,.3),transparent 70%),#141218;
+  transition:opacity .6s,transform .6s}
+.welcome[hidden]{display:none}
+.welcome.bye{opacity:0;transform:scale(1.04);pointer-events:none}
+.wl-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;max-width:760px;width:100%}
+.wl-hi{font-family:Pacifico;font-size:clamp(24px,4vw,34px);color:#fff;animation:rise .7s .1s both}
+.wl-logo{font-family:"Titan One";font-size:clamp(58px,12vw,128px);line-height:.9;letter-spacing:.01em;margin-top:2px;animation:rise .7s .2s both;
+  background:linear-gradient(90deg,#ff9fbd,#ffc46b 30%,#b6dc8e 55%,#9fc3ff 78%,#d2b2ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.wl-tag{font-family:Fredoka;font-weight:700;letter-spacing:.3em;font-size:13px;color:#fff;opacity:.85;margin-top:8px;animation:rise .7s .3s both}
+.wl-cups{position:relative;width:min(560px,100%);height:clamp(190px,32vh,300px);margin:18px 0 6px}
+.wl-cups img{position:absolute;bottom:0;left:50%;height:var(--h);width:auto;filter:drop-shadow(0 18px 18px rgba(0,0,0,.45));
+  transform:translateX(calc(-50% + var(--x))) rotate(var(--r));animation:cup .9s cubic-bezier(.3,1.4,.5,1) both,wob 5s ease-in-out infinite;animation-delay:var(--d),calc(var(--d) + 1s)}
+@keyframes cup{from{opacity:0;transform:translateX(calc(-50% + var(--x))) translateY(80px) rotate(var(--r))}}
+@keyframes wob{50%{transform:translateX(calc(-50% + var(--x))) translateY(-10px) rotate(calc(var(--r) * -.4))}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.wl-sub{color:#fff;font-size:clamp(17px,2.2vw,20px);font-weight:500;margin-top:8px;animation:rise .7s .5s both}
+.wl-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px;animation:rise .7s .6s both}
+.wl-btns .go{background:linear-gradient(90deg,#ff8fb1,#ffb54a);color:#17131a;box-shadow:0 12px 28px rgba(255,143,177,.35);font-size:17px;padding:15px 30px}
+.wl-btns .look{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.35);color:#fff;font-size:17px;padding:15px 26px}
+.wl-note{margin-top:16px;color:rgba(255,255,255,.75);font-size:14px;animation:rise .7s .7s both}
+.wl-note b{color:#fff}
+.wl-p{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,#6b5a66,#2a1a24 40%,#0e070b 80%);box-shadow:0 8px 14px rgba(0,0,0,.35);animation:float var(--d,7s) ease-in-out infinite}
+body.wl-on{overflow:hidden}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120px);background:var(--blush);color:var(--navy);padding:12px 20px;border-radius:999px;font-weight:600;z-index:60;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .toast.show{transform:translate(-50%,0)}
 
@@ -260,6 +306,22 @@ footer .logo small,footer .logo i{color:#fff}
 </head>
 <body>
 
+<!-- ============ WELCOME ============ -->
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-label="Welcome to Pearl Pop" hidden>
+  <div class="wl-in">
+    <div class="wl-hi">Welcome to</div>
+    <div class="wl-logo">PEARL POP</div>
+    <div class="wl-tag">BUBBLE TEA · LAGOS ISLAND</div>
+    <div class="wl-cups" id="wlCups"></div>
+    <p class="wl-sub">Chewy pearls, ice-cold drinks, brought to your door.</p>
+    <div class="wl-btns">
+      <button class="btn go" id="wlOrder">Start my order →</button>
+      <button class="btn look" id="wlLook">Explore flavours</button>
+    </div>
+    <p class="wl-note"><b>No sign-up.</b> Just your name, number and location when you order.</p>
+  </div>
+</div>
+
 <!-- ============ NAV ============ -->
 <nav class="nav">
   <a class="logo" href="#top" aria-label="Pearl Pop home"><small>BUBBLE TEA</small><b>PEARL POP</b><i>love</i></a>
@@ -281,7 +343,7 @@ footer .logo small,footer .logo i{color:#fff}
     </div>
     <div class="facts">
       <span><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h3l3-8h4l2 8M12 9H9"/></svg> Home delivery</span>
-      <span><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg> Pickup available</span>
+      <span><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> Lagos Island only</span>
       <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span data-hours></span></span>
     </div>
   </div>
@@ -305,7 +367,7 @@ footer .logo small,footer .logo i{color:#fff}
 <!-- ============ MENU ============ -->
 <section id="menu">
   <div class="eyebrow">the menu</div>
-  <h2>Every flavour, made to order</h2>
+  <h2>Every flavour, <span class="rainbow">made to order</span></h2>
   <p class="sub">Choose a size and your pearls, add it to your order, then send it to us on WhatsApp. We'll confirm and get shaking.</p>
   <div class="menu" id="menuGrid"></div>
 </section>
@@ -329,8 +391,8 @@ footer .logo small,footer .logo i{color:#fff}
     <p class="sub">We brew our tea fresh every morning, cook our tapioca in small batches and never let a drink sit. Ordering takes a minute:</p>
     <div class="steps">
       <div class="step"><b>1</b><div><h4>Pick your drinks</h4><p>Any flavour, regular or large, with tapioca or popping pearls.</p></div></div>
-      <div class="step"><b>2</b><div><h4>Send it on WhatsApp</h4><p>Your order arrives as a ready-made message. Just tap send.</p></div></div>
-      <div class="step"><b>3</b><div><h4>Sip, sip, smile</h4><p>We deliver to your door, or have it ready when you pick up.</p></div></div>
+      <div class="step"><b>2</b><div><h4>Send it on WhatsApp</h4><p>Add your name, number and location, then tap send. No sign-up, no account.</p></div></div>
+      <div class="step"><b>3</b><div><h4>Sip, sip, smile</h4><p>We bring it to your door anywhere on Lagos Island.</p></div></div>
     </div>
   </div>
   <div class="collage" id="collage"></div>
@@ -339,11 +401,11 @@ footer .logo small,footer .logo i{color:#fff}
 <!-- ============ CONTACT ============ -->
 <section class="contact" id="contact">
   <div class="eyebrow">say hi</div>
-  <h2>Thirsty? We're open.</h2>
+  <h2>Thirsty? <span class="rainbow">We're open.</span></h2>
   <div class="grid">
     <div class="box"><h4>Hours</h4><p data-hours></p></div>
     <div class="box"><h4>WhatsApp</h4><p><a href="#" data-wa data-phone></a></p></div>
-    <div class="box"><h4>Find us</h4><p data-address></p></div>
+    <div class="box"><h4>We deliver to</h4><p data-address></p></div>
   </div>
   <div class="ctas" style="justify-content:center;margin-top:34px">
     <a class="btn btn-pink" href="#" data-wa><span data-icon="wa"></span> Chat with us</a>
@@ -368,10 +430,13 @@ footer .logo small,footer .logo i{color:#fff}
     <div class="dh"><h3>Your order</h3><button class="x" id="close" aria-label="Close">×</button></div>
     <div class="items" id="items"></div>
     <div class="df">
-      <div class="seg" id="mode"><button class="on" data-m="delivery">Delivery</button><button data-m="pickup">Pickup</button></div>
-      <input id="name" placeholder="Your name" autocomplete="name">
-      <textarea id="addr" rows="2" placeholder="Delivery address" autocomplete="street-address"></textarea>
-      <input id="noteIn" placeholder="Anything else? (less ice, less sugar…)">
+      <div class="lbl">Delivery details <span>No sign-up · Lagos Island only</span></div>
+      <input id="name" placeholder="Your name" autocomplete="name" aria-label="Your name">
+      <input id="phone" type="tel" inputmode="tel" placeholder="Phone number, e.g. 0803 123 4567" autocomplete="tel" aria-label="Phone number">
+      <select id="area" aria-label="Delivery area"><option value="">Your area on the Island</option></select>
+      <input id="addr" placeholder="Street and house number, or a landmark" autocomplete="street-address" aria-label="Street and house number">
+      <input id="noteIn" placeholder="Anything else? (less ice, less sugar…)" aria-label="Note">
+      <div class="err" id="err" role="alert"></div>
       <div class="tot"><span>Total</span><span id="total">₦0</span></div>
       <a class="send" id="send" target="_blank" rel="noopener"><span data-icon="wa"></span> Send order on WhatsApp</a>
       <div class="note" id="feeNote"></div>
@@ -389,16 +454,20 @@ const SHOP = {
   name: "Pearl Pop",
   whatsapp: "2349125837823",          // country code + number, no + or spaces
   phoneLabel: "+234 912 583 7823",
-  city: "Lagos",
-  address: "Lekki, Lagos",
+  city: "Lagos Island",
+  address: "Lagos Island only: VI, Ikoyi, Lekki, Ajah and more",
   hours: "12:00 – 20:30",
   instagram: "https://www.instagram.com/shop_camorra",
   tiktok: "https://www.tiktok.com/@shop_camorra",
   currency: "₦",
   palette: "noir",                      // twilight, matcha, taro, caramel, ocean, sunset, berry or noir
   match: "hero",                        // "off": one palette everywhere · "hero": the top of the page takes each drink's colours · "page": the whole page does
-  deliveryNote: "Delivery fee depends on your area; we'll confirm it on WhatsApp.",
+  deliveryNote: "We deliver on Lagos Island only. The delivery fee depends on your area; we'll confirm it on WhatsApp.",
 };
+
+/* Delivery areas customers can pick (Island only). Add or remove freely. */
+const AREAS = ["Lagos Island (Marina, Broad St, Idumota)", "Obalende", "Ikoyi", "Banana Island", "Victoria Island", "Oniru", "Eko Atlantic",
+  "Lekki Phase 1", "Ikate", "Agungi", "Osapa London", "Igbo Efon", "Chevron", "Ikota", "VGC", "Ajah", "Abraham Adesanya", "Sangotedo", "Other Island area"];
 
 const SIZES = [
   { id: "reg", label: "Regular", price: 3500 },
@@ -562,13 +631,16 @@ function buildHero() {
    ====================================================================== */
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem("pearlpop-cart") || "[]"); } catch (e) {}
-let mode = "delivery";
+const DETAILS_KEY = "pearlpop-details";   // name, phone and address are remembered on this phone only, for next time
+const fields = ["name", "phone", "area", "addr"];
+const cleanPhone = v => v.replace(/[\s-()]/g, "");
+const phoneOk = v => /^(\+?234|0)[789][01]\d{8}$/.test(cleanPhone(v));
 const save = () => { try { localStorage.setItem("pearlpop-cart", JSON.stringify(cart)); } catch (e) {} };
 const unit = (size, pearl) => SIZES.find(s => s.id === size).price + PEARLS.find(p => p.id === pearl).extra;
 
 function buildMenu() {
   $("#menuGrid").innerHTML = FLAVOURS.map((f, k) => `
-    <article class="card" data-k="${k}" data-size="${SIZES[0].id}" data-pearl="${PEARLS[0].id}">
+    <article class="card" style="--c:${f.letter}" data-k="${k}" data-size="${SIZES[0].id}" data-pearl="${PEARLS[0].id}">
       <div class="art" style="background:radial-gradient(circle at 50% 35%,#fff,${f.bg})"><span class="tag">${f.tag}</span>${cupImg(f)}</div>
       <h3>${f.name}</h3><p>${f.desc}</p>
       <div class="opts" data-o="size">${SIZES.map((s, i) => `<button class="${i ? "" : "on"}" data-v="${s.id}">${s.label}</button>`).join("")}</div>
@@ -609,8 +681,7 @@ function renderCart() {
       <div class="t"><b>${f.name}</b><small>${SIZES.find(s => s.id === c.size).label} · ${PEARLS.find(p => p.id === c.pearl).label} pearls · ${money(unit(c.size, c.pearl))}</small></div>
       <div class="qty"><button data-i="${i}" data-d="-1" aria-label="Less">−</button>${c.qty}<button data-i="${i}" data-d="1" aria-label="More">+</button></div></div>`;
   }).join("") : `<div class="empty">Your order is empty.<br>Pick a flavour from the menu to start.</div>`;
-  $("#addr").style.display = mode === "delivery" ? "" : "none";
-  $("#feeNote").textContent = mode === "delivery" ? SHOP.deliveryNote : `Pickup at ${SHOP.address}, ${SHOP.hours}.`;
+  $("#feeNote").textContent = SHOP.deliveryNote;
   $("#send").classList.toggle("off", !cart.length);
   updateSend();
 }
@@ -621,19 +692,58 @@ function orderText() {
     return `• ${c.qty} × ${f.name} (${SIZES.find(s => s.id === c.size).label}, ${PEARLS.find(p => p.id === c.pearl).label} pearls) – ${money(unit(c.size, c.pearl) * c.qty)}`;
   });
   const total = cart.reduce((a, c) => a + unit(c.size, c.pearl) * c.qty, 0);
-  const name = $("#name").value.trim(), addr = $("#addr").value.trim(), note = $("#noteIn").value.trim();
-  return [`Hi ${SHOP.name}! I'd like to order:`, ...lines, ``, `Total: ${money(total)}`,
-    mode === "delivery" ? `Delivery to: ${addr || "(I'll share my address)"}` : `Pickup`,
-    name ? `Name: ${name}` : null, note ? `Note: ${note}` : null].filter(x => x != null).join("\n");
+  const v = id => $("#" + id).value.trim();
+  return [`Hi ${SHOP.name}! I'd like to order:`, ...lines, ``, `Total: ${money(total)} + delivery`, ``,
+    `Name: ${v("name")}`, `Phone: ${v("phone")}`, `Deliver to: ${[v("addr"), v("area")].filter(Boolean).join(", ")} (Lagos Island)`,
+    v("noteIn") ? `Note: ${v("noteIn")}` : null].filter(x => x != null).join("\n");
 }
 
 function updateSend() { $("#send").href = waLink(orderText()); }
+function checkDetails() {
+  const bad = [];
+  if ($("#name").value.trim().length < 2) bad.push(["name", "your name"]);
+  if (!phoneOk($("#phone").value)) bad.push(["phone", "a Nigerian phone number"]);
+  if (!$("#area").value) bad.push(["area", "your area"]);
+  if ($("#addr").value.trim().length < 3) bad.push(["addr", "your street or a landmark"]);
+  fields.forEach(id => $("#" + id).classList.toggle("bad", bad.some(b => b[0] === id)));
+  $("#err").textContent = bad.length ? `Please add ${bad.map(b => b[1]).join(", ").replace(/, ([^,]*)$/, " and $1")}.` : "";
+  if (bad.length) $("#" + bad[0][0]).focus();
+  return !bad.length;
+}
 function openDrawer(o) { document.body.classList.toggle("open", o); $("#toast").classList.remove("show"); }
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1800); }
 
 /* ======================================================================
    Wire up
    ====================================================================== */
+/* welcome screen: shown once per visit (add #welcome to the address to see it again) */
+function welcome() {
+  const w = $("#welcome");
+  let seen = false; try { seen = sessionStorage.getItem("pearlpop-welcomed"); } catch (e) {}
+  if (seen && location.hash !== "#welcome") return;
+  const pick = ["strawberry", "matcha", "taro", "mango", "blueberry"].map(id => FLAVOURS.find(f => f.id === id)).filter(Boolean);
+  const pos = [[-200, -14, 72, .35], [-100, -7, 86, .2], [0, 0, 100, .05], [100, 7, 86, .2], [200, 14, 72, .35]];
+  const narrow = innerWidth < 600;
+  $("#wlCups").innerHTML = pick.map((f, i) => { const [x, r, h, d] = pos[i];
+    return `<img src="img/${f.img}.webp" alt="${f.name}" style="--x:${narrow ? x * .52 : x}px;--r:${r}deg;--h:${h}%;--d:${d}s;z-index:${3 - Math.abs(i - 2)}">`; }).join("");
+  [[6,12,30],[90,10,22],[14,62,18],[86,58,34],[30,88,16],[70,86,24],[50,6,14],[4,40,14],[95,40,16]].forEach(([x, y, z], i) => {
+    const p = document.createElement("span"); p.className = "wl-p";
+    p.style.cssText = `left:${x}%;top:${y}%;width:${z}px;height:${z}px;--d:${6 + i % 4}s;--y:${-12 - i * 2}px;--x:${i % 2 ? 8 : -8}px;animation-delay:${-i}s`;
+    w.appendChild(p);
+  });
+  w.hidden = false; document.body.classList.add("wl-on");
+  const close = toMenu => {
+    w.classList.add("bye"); document.body.classList.remove("wl-on");
+    try { sessionStorage.setItem("pearlpop-welcomed", "1"); } catch (e) {}
+    setTimeout(() => w.remove(), 650);
+    if (toMenu) document.getElementById("menu").scrollIntoView({ behavior: "smooth" });
+  };
+  $("#wlOrder").onclick = () => close(true);
+  $("#wlLook").onclick = () => close(false);
+  addEventListener("keydown", e => e.key === "Escape" && document.body.contains(w) && close(false));
+  $("#wlOrder").focus({ preventScroll: true });
+}
+
 function init() {
   // try an option from the link: #match-hero, #match-page, #match-off or #palette-taro (any palette name)
   const tryIt = location.hash.slice(1);
@@ -652,7 +762,7 @@ function init() {
   document.querySelectorAll("[data-tt]").forEach(e => e.href = SHOP.tiktok);
   $("#yr").textContent = new Date().getFullYear();
 
-  const words = ["POPPING PEARLS", "ICED DRINKS", "HOME DELIVERY", "ORDER ON WHATSAPP", "TAPIOCA", "FRESH EVERY DAY"];
+  const words = ["POPPING PEARLS", "ICED DRINKS", "ISLAND DELIVERY", "NO SIGN-UP", "ORDER ON WHATSAPP", "FRESH EVERY DAY"];
   const once = words.map(w => `<span>${w}</span>`).join("");
   $("#band").innerHTML = once + once + once + once;
 
@@ -661,7 +771,7 @@ function init() {
     <img class="c" src="img/blueberry.webp" alt="" style="right:8%;height:62%;transform:rotate(7deg)" loading="lazy">
     <img class="c" src="img/matcha-cup.webp" alt="Matcha boba" style="left:50%;height:86%;transform:translateX(-50%);z-index:2" loading="lazy">`;
 
-  buildHero(); buildMenu(); renderCart();
+  buildHero(); buildMenu(); renderCart(); welcome();
 
   $("#cartBtn").onclick = () => openDrawer(true);
   $("#close").onclick = $("#scrim").onclick = () => openDrawer(false);
@@ -672,11 +782,14 @@ function init() {
     if (c.qty <= 0) cart.splice(+b.dataset.i, 1);
     save(); renderCart();
   });
-  $("#mode").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    mode = b.dataset.m; $("#mode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderCart();
-  });
-  ["#name", "#addr", "#noteIn"].forEach(q => $(q).addEventListener("input", updateSend));
+  $("#area").innerHTML += AREAS.map(a => `<option>${a}</option>`).join("");
+  try { const d = JSON.parse(localStorage.getItem(DETAILS_KEY) || "{}"); fields.forEach(id => { if (d[id]) $("#" + id).value = d[id]; }); } catch (e) {}
+  ["#name", "#phone", "#area", "#addr", "#noteIn"].forEach(q => $(q).addEventListener("input", () => {
+    $(q).classList.remove("bad"); updateSend();
+    if (!document.querySelector(".df .bad")) $("#err").textContent = "";
+    try { localStorage.setItem(DETAILS_KEY, JSON.stringify(Object.fromEntries(fields.map(id => [id, $("#" + id).value])))); } catch (e) {}
+  }));
+  $("#send").addEventListener("click", e => { if (!checkDetails()) e.preventDefault(); else updateSend(); });
 
   // highlight nav link for the section in view
   const links = [...document.querySelectorAll(".links a")];
