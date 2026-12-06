@@ -172,7 +172,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--period); outline
 .social-btn { width: 100%; padding: 11px 18px }
 .divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .82rem }
 .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line) }
-#emailForm, #codeForm { display: grid; gap: 14px }
+#emailForm, #codeForm, #setPassForm { display: grid; gap: 14px }
 .code-input { font-size: 1.6rem; letter-spacing: .5em; text-align: center; font-variant-numeric: tabular-nums; padding-left: calc(12px + .5em) }
 
 .steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: .92rem }

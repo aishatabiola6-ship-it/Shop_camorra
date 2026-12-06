@@ -132,6 +132,24 @@
       </form>
       <p class="fine">Didn't get it? Check spam or Promotions, or <button class="link-btn" id="resendBtn" type="button">send a new code</button></p>
     </section>
+
+    <section id="authSetPass" hidden>
+      <h1 id="setPassTitle">Create a password</h1>
+      <p class="muted" id="setPassSub">Next time you can sign in instantly with your email and password, without waiting for a code.</p>
+      <form id="setPassForm" novalidate>
+        <div class="field">
+          <label for="newPass1">Password</label>
+          <input id="newPass1" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+        </div>
+        <div class="field">
+          <label for="newPass2">Type it again</label>
+          <input id="newPass2" type="password" autocomplete="new-password">
+        </div>
+        <p class="form-error" id="setPassError" role="alert" hidden></p>
+        <button class="btn primary wide" id="setPassBtn" type="submit">Save password</button>
+      </form>
+      <button class="link-btn center-link" id="setPassSkip" type="button">Skip for now, I'll use email codes</button>
+    </section>
   </div>
 </main>
 

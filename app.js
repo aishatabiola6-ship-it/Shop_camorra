@@ -180,6 +180,7 @@ function setAuthMode(m) {
 }
 $("tabCreate").addEventListener("click", () => setAuthMode("create"));
 $("authBack").addEventListener("click", () => {
+  if (!$("authSetPass").hidden) { leaveSetPass(); return; }
   if (!$("authCode").hidden) { $("authCode").hidden = true; $("authStart").hidden = false; return; }
   if (authMode === "create" && sdraft && sdraft.goal) { setupStep = SETUP.length - 1; show("setup"); renderSetup(); } else show("welcome");
 });
@@ -234,10 +235,37 @@ $("codeForm").addEventListener("submit", async ev => {
   const code = $("codeInput").value;
   if (!/^\d{6}$/.test(code)) { showError("codeError", "Enter the 6-digit code from the email."); return; }
   $("verifyBtn").disabled = true; $("verifyBtn").textContent = "Checking…";
-  try { await Backend.verify(pendingEmail, code); await afterSignIn(); }
-  catch (e) { showError("codeError", authErrorText(e)); }
+  holdAuth = true;
+  try { await Backend.verify(pendingEmail, code); showSetPass(); }
+  catch (e) { holdAuth = false; showError("codeError", authErrorText(e)); }
   $("verifyBtn").disabled = false; $("verifyBtn").textContent = "Verify and continue";
 });
+// Optional password right after the code, so next time sign-in is instant
+let holdAuth = false;
+function showSetPass() {
+  const reset = authMode === "signin";
+  $("setPassTitle").textContent = reset ? "Set a new password?" : "Create a password";
+  $("setPassSub").textContent = reset ? "You're signed in. Set a password now so next time you can sign in instantly, without waiting for a code."
+    : "Next time you can sign in instantly with your email and password, without waiting for a code.";
+  $("newPass1").value = ""; $("newPass2").value = ""; showError("setPassError", "");
+  $("authStart").hidden = true; $("authCode").hidden = true; $("authSetPass").hidden = false; $("authArt").hidden = true;
+  setTimeout(() => $("newPass1").focus(), 60);
+}
+async function leaveSetPass() {
+  holdAuth = false; $("authSetPass").hidden = true; $("authStart").hidden = false;
+  await afterSignIn();
+}
+$("setPassForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const p1 = $("newPass1").value, p2 = $("newPass2").value;
+  if (p1.length < 8) { showError("setPassError", "Use at least 8 characters."); $("newPass1").focus(); return; }
+  if (p1 !== p2) { showError("setPassError", "The two passwords don't match."); $("newPass2").focus(); return; }
+  $("setPassBtn").disabled = true; $("setPassBtn").textContent = "Saving…";
+  try { await Backend.setPassword(p1); toast("Password saved. Next time, sign in with your email and password."); await leaveSetPass(); }
+  catch (e) { showError("setPassError", authErrorText(e)); }
+  $("setPassBtn").disabled = false; $("setPassBtn").textContent = "Save password";
+});
+$("setPassSkip").addEventListener("click", () => leaveSetPass());
 $("codeBack").addEventListener("click", () => { $("authCode").hidden = true; $("authStart").hidden = false; });
 function tickResend() {
   const b = $("resendBtn"), left = Math.ceil((resendAt - Date.now()) / 1000);
@@ -1209,6 +1237,6 @@ const arrival = (() => {
   await splashDone;
   hideSplash();
   if (user) await afterSignIn(); else show("welcome");
-  Backend.onAuth(u => { if (u && $("app").hidden && $("setup").hidden && $("prep").hidden) afterSignIn(); });
+  Backend.onAuth(u => { if (u && !holdAuth && $("app").hidden && $("setup").hidden && $("prep").hidden) afterSignIn(); });
 })();
 })();
