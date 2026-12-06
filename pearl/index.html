@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pearl Pop · Bubble tea & popping pearls</title>
+<meta name="description" content="Bubble tea, popping pearls and iced drinks, delivered or ready for pickup. Order on WhatsApp.">
+<meta name="theme-color" content="#111114">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* palette: pick one in SHOP.palette (see the [data-palette] blocks below) */
+  --navy:#0e1a55; --mauve:#c38eb4; --blush:#e1cbd7; --sky:#86a8cf; --slate:#26425a; --night:#0f1e2d; --muted:#b4c2d4;
+  --deep:#5b4a86; --ink:#f4ecf1; --wa:#25d366;
+  /* flavour colours, set from JS */
+  --bg:#dcecff; --letter:#5aa6f2; --letter-d:#2b6cc4; --accent:#3f8ff0;
+}
+/* night = page, navy/slate = deep tones, sky/blush = light tones, mauve = buttons and accents, deep = bottom of the gradient */
+[data-palette=twilight]{--night:#0f1e2d;--navy:#0e1a55;--slate:#26425a;--sky:#86a8cf;--blush:#e1cbd7;--mauve:#c38eb4;--deep:#5b4a86;--muted:#b4c2d4}
+[data-palette=noir]{--night:#111114;--navy:#1c1c24;--slate:#34343f;--sky:#8b8b9a;--blush:#ecebf0;--mauve:#d8d4de;--deep:#4a4a57;--muted:#b3b2bb}
+[data-palette=matcha]{--night:#10221a;--navy:#173a2a;--slate:#2e5241;--sky:#8fbf9f;--blush:#f1ead6;--mauve:#a9cf7c;--deep:#4f7a3a;--muted:#b7c9bb}
+[data-palette=taro]{--night:#1a1230;--navy:#2a1b55;--slate:#45337a;--sky:#9d8ae6;--blush:#f0e4ff;--mauve:#c9a0f2;--deep:#6a3fa8;--muted:#c3b6dc}
+[data-palette=caramel]{--night:#1b120c;--navy:#2c1a10;--slate:#4a2f1d;--sky:#c98d58;--blush:#f6e4cd;--mauve:#e8a96b;--deep:#8a4f22;--muted:#d0bba6}
+[data-palette=ocean]{--night:#06182a;--navy:#082a4d;--slate:#124370;--sky:#3f97de;--blush:#dcf4fb;--mauve:#62d0ea;--deep:#1d5fae;--muted:#a9c3d6}
+[data-palette=sunset]{--night:#1e0e1a;--navy:#3a1431;--slate:#6b2448;--sky:#ff7d6e;--blush:#ffe2c4;--mauve:#ffb54a;--deep:#c4405a;--muted:#dcbcc6}
+[data-palette=berry]{--night:#1d0b14;--navy:#3d0f27;--slate:#6e1d43;--sky:#e8668f;--blush:#ffe1ea;--mauve:#ff8fb1;--deep:#a3204f;--muted:#dcb6c4}
+/* colours glide from one palette to the next (where the browser supports it) */
+@property --night{syntax:"<color>";inherits:true;initial-value:#0f1e2d}
+@property --navy{syntax:"<color>";inherits:true;initial-value:#0e1a55}
+@property --slate{syntax:"<color>";inherits:true;initial-value:#26425a}
+@property --sky{syntax:"<color>";inherits:true;initial-value:#86a8cf}
+@property --blush{syntax:"<color>";inherits:true;initial-value:#e1cbd7}
+@property --mauve{syntax:"<color>";inherits:true;initial-value:#c38eb4}
+@property --deep{syntax:"<color>";inherits:true;initial-value:#5b4a86}
+@property --muted{syntax:"<color>";inherits:true;initial-value:#b4c2d4}
+:root,[data-palette]{
+  --twilight:linear-gradient(180deg,var(--navy) 0%,var(--slate) 24%,var(--sky) 52%,var(--blush) 74%,var(--mauve) 92%,var(--deep) 100%);
+  --cream:var(--night); --pink:var(--mauve);
+  --panel:color-mix(in srgb,var(--slate) 55%,transparent); --line:color-mix(in srgb,var(--blush) 22%,transparent);
+  transition:--night .9s,--navy .9s,--slate .9s,--sky .9s,--blush .9s,--mauve .9s,--deep .9s,--muted .9s;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+
+/* ---------- nav ---------- */
+.nav{position:absolute;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;gap:28px;padding:18px clamp(18px,4vw,48px)}
+.logo{display:flex;flex-direction:column;line-height:.8;user-select:none}
+.logo small{font-family:Fredoka;font-weight:700;font-size:11px;letter-spacing:.18em;color:var(--ink);margin-left:4px}
+.logo b{font-family:"Titan One";font-weight:400;font-size:34px;letter-spacing:.02em;
+  background:linear-gradient(90deg,#e1cbd7,#c38eb4 35%,#86a8cf 70%,#e1cbd7);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:1px color-mix(in srgb,var(--navy) 35%,transparent)}
+.logo i{font-family:Pacifico;font-style:normal;font-size:16px;color:var(--ink);margin:-2px 0 0 38px}
+.links{display:flex;gap:26px;margin-left:auto;font-weight:500;font-size:15px}
+.links a{position:relative;padding:4px 0}
+.links a.on::after{content:"";position:absolute;left:50%;bottom:-6px;width:5px;height:5px;border-radius:50%;background:var(--pink);transform:translateX(-50%)}
+.wa-pill{display:inline-flex;align-items:center;gap:10px;background:var(--blush);color:var(--navy);border-radius:999px;padding:9px 18px 9px 9px;font-weight:600;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.3);transition:transform .2s}
+.wa-pill:hover{transform:translateY(-2px)}
+.wa-dot{width:28px;height:28px;border-radius:50%;background:var(--wa);display:grid;place-items:center}
+.wa-dot svg{width:17px;height:17px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:min(100vh,860px);display:grid;grid-template-columns:42% 58%;overflow:hidden}
+.hero-left{position:relative;z-index:5;padding:150px clamp(18px,4vw,56px) 80px;display:flex;flex-direction:column;justify-content:center;
+  background:radial-gradient(120% 80% at 0% 0%,var(--slate) 0%,var(--night) 55%),var(--night)}
+.hero-right{position:relative;background:var(--twilight)}
+.hero-right::after{content:"";position:absolute;inset:0;background:radial-gradient(38% 34% at 50% 48%,var(--bg) 0%,transparent 100%);opacity:.75;transition:background .8s}
+.hero-right::before{content:"";position:absolute;inset:0 auto 0 -120px;width:240px;background:linear-gradient(90deg,var(--night),transparent);z-index:1}
+.chip{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--mauve) 18%,transparent);border:1px solid color-mix(in srgb,var(--mauve) 35%,transparent);color:var(--blush);font-size:13px;font-weight:600;padding:7px 14px;border-radius:8px;margin-bottom:22px}
+.chip .h{color:var(--pink)}
+h1{font-weight:700;font-size:clamp(44px,5.6vw,82px);line-height:1;letter-spacing:-.02em}
+h1 .em{position:relative;display:inline-block;color:var(--pink)}
+h1 .em svg{position:absolute;left:-2%;bottom:-.28em;width:104%;height:.35em;overflow:visible}
+.lead{margin:26px 0 30px;max-width:430px;color:var(--muted);font-size:17px;line-height:1.55}
+.ctas{display:flex;flex-wrap:wrap;gap:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:14px 26px;font-weight:600;font-size:16px;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-pink{background:var(--mauve);color:var(--night);box-shadow:0 10px 26px color-mix(in srgb,var(--mauve) 35%,transparent)}
+.btn-ghost{background:rgba(255,255,255,.04);border:1.5px solid var(--line)}
+.btn-ghost svg{width:18px;height:18px}
+.facts{display:flex;flex-wrap:wrap;gap:22px;margin-top:34px;font-size:13.5px;color:var(--muted)}
+.facts span{display:inline-flex;align-items:center;gap:7px}
+.facts svg{width:17px;height:17px;stroke:var(--ink);fill:none;stroke-width:1.8}
+
+/* stage */
+.stage{position:absolute;inset:0;z-index:2}
+.word{position:absolute;left:0;right:0;top:15%;text-align:center;z-index:1;white-space:nowrap;
+  font-family:"Titan One";font-size:120px;line-height:1;letter-spacing:-.01em;color:var(--letter);
+  text-shadow:0 2px 0 var(--letter-d),0 5px 0 var(--letter-d),0 8px 0 var(--letter-d),0 12px 2px rgba(0,0,0,.12),0 24px 30px rgba(0,0,0,.18);
+  transition:color .6s}
+.word span{display:inline-block;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 40ms)}
+@keyframes pop{from{transform:translateY(40px) scale(.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.cupwrap{position:absolute;left:50%;top:21%;height:clamp(300px,31vw,450px);transform:translateX(-50%);z-index:4}
+.cupwrap .bob{height:100%}
+.cupwrap .cup{display:block;height:100%;width:auto;filter:drop-shadow(0 28px 26px color-mix(in srgb,var(--navy) 35%,transparent));animation:cupin .7s cubic-bezier(.3,1.4,.5,1) both}
+.cupwrap .bob{animation:bob 5s ease-in-out infinite}
+@keyframes cupin{from{transform:translateY(60px) scale(.85) rotate(6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(1.5deg)}}
+.splash{position:absolute;left:50%;bottom:-9%;width:290%;transform:translateX(-50%);z-index:-1;pointer-events:none}
+.splash svg{width:100%;height:auto;animation:splash .8s cubic-bezier(.2,1.3,.5,1) both;transform-origin:50% 90%}
+@keyframes splash{from{transform:scale(.2,.1);opacity:0}to{transform:none;opacity:1}}
+
+.deco{position:absolute;pointer-events:none;animation:float var(--d,7s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+@keyframes float{0%,100%{transform:translate(0,0) rotate(var(--r,0deg))}50%{transform:translate(var(--x,6px),var(--y,-18px)) rotate(calc(var(--r,0deg) + 14deg))}}
+.pearl{border-radius:50%;background:radial-gradient(circle at 32% 28%,#6b5a66 0%,#2a1a24 35%,#120910 75%);box-shadow:0 8px 14px rgba(0,0,0,.25)}
+.pearl::after{content:"";position:absolute;left:22%;top:16%;width:26%;height:20%;border-radius:50%;background:rgba(255,255,255,.7);filter:blur(.5px)}
+.ice{border-radius:22%;background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(190,220,255,.35) 45%,rgba(255,255,255,.55));border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:inset -6px -6px 12px rgba(120,170,230,.35),inset 4px 4px 8px #fff,0 10px 20px rgba(80,120,180,.18)}
+.spark{width:16px;height:16px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.heart{width:18px;height:18px;color:var(--blush)}
+.bit{transition:background .6s}
+
+/* picker */
+.picker{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:6;width:min(94%,640px);
+  background:color-mix(in srgb,var(--night) 55%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--blush) 30%,transparent);border-radius:999px;padding:12px 14px 10px;box-shadow:0 18px 40px color-mix(in srgb,var(--navy) 35%,transparent);
+  display:flex;align-items:center;gap:6px}
+.picker .ttl{position:absolute;left:50%;top:-16px;color:var(--night);transform:translateX(-50%);font-family:Pacifico;font-size:15px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.picker .ttl::before{content:"♥";color:var(--navy);font-family:Fredoka}
+.arrow{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;background:transparent}
+.arrow.dark{background:var(--blush);border-color:var(--blush);color:var(--navy)}
+.arrow svg{width:16px;height:16px}
+.thumbs{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;flex:1;padding:4px 2px}
+.thumbs::-webkit-scrollbar{display:none}
+.thumb{flex:0 0 auto;width:76px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.thumb .disc{width:58px;height:58px;border-radius:50%;display:grid;place-items:end center;overflow:hidden;border:3px solid transparent;transition:border-color .3s,transform .3s;box-shadow:0 0 0 2px #fff inset}
+.thumb .disc img{height:52px;width:auto;margin-bottom:-6px}
+.thumb .nm{line-height:1.1;text-align:center}
+.thumb.on{color:var(--blush);font-weight:600}
+.thumb.on .disc{border-color:var(--blush);transform:scale(1.06)}
+.thumb:hover .disc{transform:scale(1.06)}
+
+/* marquee */
+.band{background:var(--navy);color:var(--blush);border-block:1px solid color-mix(in srgb,var(--blush) 18%,transparent);overflow:hidden;white-space:nowrap;padding:13px 0;font-weight:700;font-size:14px;letter-spacing:.08em;position:relative;z-index:6}
+.band .track{display:inline-flex;animation:marq 30s linear infinite}
+.band span{padding:0 22px;display:inline-flex;align-items:center;gap:44px}
+.band span::after{content:"♥";font-size:16px;color:var(--mauve)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* sections */
+section{padding:90px clamp(18px,4vw,56px)}
+.eyebrow{font-family:Pacifico;color:var(--pink);font-size:20px}
+h2{font-size:clamp(32px,4vw,52px);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:4px 0 12px}
+.sub{color:var(--muted);max-width:560px;line-height:1.55}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin-top:44px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.card .art{height:200px;border-radius:20px;display:grid;place-items:end center;margin-bottom:18px;position:relative;overflow:hidden}
+.card .art img{height:186px;width:auto;margin-bottom:-6px;transition:transform .4s;filter:drop-shadow(0 12px 12px rgba(0,0,0,.18))}
+.card:hover .art img{transform:translateY(-8px) rotate(-3deg)}
+.card .tag{position:absolute;top:12px;left:12px;background:var(--night);color:var(--blush);border-radius:999px;font-size:11.5px;font-weight:600;padding:5px 10px}
+.card h3{font-size:22px;font-weight:700}
+.card p{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 16px;flex:1}
+.opts{display:flex;gap:6px;margin-bottom:10px}
+.opts button{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:7px 4px;font-size:13px;font-weight:500;transition:.2s}
+.opts button.on{border-color:var(--blush);background:var(--blush);color:var(--navy)}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.price{font-size:22px;font-weight:700}
+.add{background:var(--mauve);color:var(--night);border-radius:999px;padding:10px 18px;font-weight:600;display:inline-flex;gap:6px;align-items:center;transition:transform .15s}
+.add:active{transform:scale(.94)}
+
+.about{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;background:linear-gradient(180deg,var(--night),var(--navy))}
+.steps{display:grid;gap:16px;margin-top:26px}
+.step{display:flex;gap:16px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:20px;padding:18px}
+.step b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--mauve);color:var(--night);display:grid;place-items:center;font-size:17px}
+.step h4{font-size:17px}
+.step p{color:var(--muted);font-size:14px;margin-top:2px;line-height:1.45}
+.collage{position:relative;height:440px;border-radius:36px;background:var(--twilight);overflow:hidden}
+.collage img.c{position:absolute;bottom:4%;width:auto;filter:drop-shadow(0 20px 20px color-mix(in srgb,var(--navy) 35%,transparent))}
+.photos{padding-top:30px}
+.pgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px;margin-top:30px}
+.ph{position:relative;margin:0;border-radius:28px;overflow:hidden;height:440px;border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
+.ph:hover img{transform:scale(1.04)}
+.ph.cut{background:var(--twilight)}
+.ph.cut img{object-fit:contain;padding:30px 16px 50px}
+.ph figcaption{position:absolute;left:14px;bottom:14px;background:color-mix(in srgb,var(--night) 72%,transparent);backdrop-filter:blur(8px);color:var(--blush);font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px}
+
+.contact{text-align:center}
+.contact .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;max-width:880px;margin:36px auto 0}
+.contact .box{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px}
+.contact .box h4{font-size:15px;color:var(--muted);font-weight:500}
+.contact .box p{font-size:18px;font-weight:600;margin-top:6px}
+footer{background:#0a1520;color:var(--muted);border-top:1px solid var(--line);padding:34px clamp(18px,4vw,56px);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;font-size:14px}
+footer .logo b{-webkit-text-stroke:0}
+footer .logo small,footer .logo i{color:#fff}
+
+/* floating buttons */
+.fab{position:fixed;right:18px;z-index:40;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;box-shadow:0 10px 26px rgba(0,0,0,.25);transition:transform .2s}
+.fab:hover{transform:scale(1.07)}
+.fab-wa{bottom:18px;background:var(--wa)}
+.fab-wa svg{width:30px;height:30px}
+.fab-cart{bottom:88px;background:var(--blush);color:var(--navy)}
+.fab-cart svg{width:24px;height:24px;stroke:var(--navy);fill:none;stroke-width:2}
+.fab-cart .n{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--blush)}
+.fab-cart.hide{transform:scale(0);pointer-events:none}
+.fab-cart.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.25)}}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(5,10,30,.6);z-index:50;opacity:0;pointer-events:none;transition:opacity .3s}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--cream);z-index:51;transform:translateX(100%);transition:transform .35s cubic-bezier(.3,.9,.3,1);display:flex;flex-direction:column}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .drawer{transform:none}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:22px 22px 12px}
+.dh h3{font-size:24px}
+.x{width:38px;height:38px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:20px}
+.items{flex:1;overflow-y:auto;padding:4px 22px}
+.item{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:18px;padding:10px;margin-bottom:10px}
+.item .ic{width:54px;height:54px;border-radius:14px;flex:none;display:grid;place-items:end center;overflow:hidden}
+.item .ic img{height:50px;width:auto;margin-bottom:-5px}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-size:15px}
+.item .t small{color:var(--muted);font-size:12.5px}
+.qty{display:flex;align-items:center;gap:8px;font-weight:600}
+.qty button{width:28px;height:28px;border-radius:50%;background:var(--night);font-size:16px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.df{padding:16px 22px 22px;border-top:1px solid var(--line);display:grid;gap:10px}
+.df .seg{display:flex;background:var(--panel);border-radius:14px;padding:4px}
+.df .seg button{flex:1;padding:9px;border-radius:10px;font-weight:600;font-size:14px}
+.df .seg button.on{background:var(--blush);color:var(--navy)}
+.df input,.df textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;font:inherit;font-size:16px;background:rgba(255,255,255,.05);color:var(--ink);resize:none}
+.df input::placeholder,.df textarea::placeholder{color:#8797ad}
+.df input:focus,.df textarea:focus{outline:none;border-color:var(--pink)}
+.tot{display:flex;justify-content:space-between;font-size:18px;font-weight:700}
+.send{background:var(--wa);color:#fff;border-radius:999px;padding:15px;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+.send svg{width:22px;height:22px}
+.send.off{opacity:.45;pointer-events:none}
+.note{font-size:12px;color:var(--muted);text-align:center}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120px);background:var(--blush);color:var(--navy);padding:12px 20px;border-radius:999px;font-weight:600;z-index:60;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.toast.show{transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .links{display:none}
+  .nav{justify-content:space-between}
+  .wa-pill span:not(.wa-dot){display:none}
+  .wa-pill{padding:9px}
+  .hero{grid-template-columns:1fr;min-height:0}
+  .hero-left{padding:34px 20px 50px;order:2}
+  .hero-right{order:1;height:clamp(560px,150vw,680px)}
+  .hero-right::before{display:none}
+  .stage{top:80px}
+  .word{top:10%}
+  .cupwrap{top:21%;height:min(72vw,285px)}
+  .pgrid{grid-template-columns:1fr 1fr}
+  .ph{height:320px}
+  .ph.tall{grid-column:1/-1;height:400px}
+  .picker{bottom:18px}
+  .about{grid-template-columns:1fr}
+  .collage{height:340px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <a class="logo" href="#top" aria-label="Pearl Pop home"><small>BUBBLE TEA</small><b>PEARL POP</b><i>love</i></a>
+  <div class="links">
+    <a href="#top" class="on">Home</a><a href="#menu">Flavours</a><a href="#about">About us</a><a href="#contact">Contact</a>
+  </div>
+  <a class="wa-pill" href="#" data-wa><span class="wa-dot" data-icon="wa"></span><span>Order on WhatsApp</span></a>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="hero-left">
+    <div class="chip"><span class="h">♥</span> Popping pearls · <span data-city></span></div>
+    <h1>Pearls you'll<br><span class="em">fall for.<svg viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M3 14 C 50 4, 120 2, 197 9" stroke="#86a8cf" stroke-width="5" fill="none" stroke-linecap="round"/></svg></span></h1>
+    <p class="lead">Chewy tapioca, popping pearls and ice-cold drinks, shaken fresh so every sip is one to remember.</p>
+    <div class="ctas">
+      <a class="btn btn-pink" href="#menu">See flavours <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost" href="#" data-wa><span data-icon="wa-dark"></span> Order on WhatsApp</a>
+    </div>
+    <div class="facts">
+      <span><svg viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h3l3-8h4l2 8M12 9H9"/></svg> Home delivery</span>
+      <span><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg> Pickup available</span>
+      <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span data-hours></span></span>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="stage" id="stage">
+      <div class="word" id="word"></div>
+      <div class="cupwrap"><div class="splash" id="splash"></div><div class="bob" id="cup"></div></div>
+    </div>
+    <div class="picker">
+      <div class="ttl">Pick your flavour</div>
+      <button class="arrow" id="prev" aria-label="Previous flavour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="thumbs" id="thumbs"></div>
+      <button class="arrow dark" id="next" aria-label="Next flavour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<div class="band"><div class="track" id="band"></div></div>
+
+<!-- ============ MENU ============ -->
+<section id="menu">
+  <div class="eyebrow">the menu</div>
+  <h2>Every flavour, made to order</h2>
+  <p class="sub">Choose a size and your pearls, add it to your order, then send it to us on WhatsApp. We'll confirm and get shaking.</p>
+  <div class="menu" id="menuGrid"></div>
+</section>
+
+<!-- ============ PHOTOS ============ -->
+<section class="photos">
+  <div class="eyebrow">fresh from the counter</div>
+  <h2>Shaken, poured, sealed</h2>
+  <div class="pgrid">
+    <figure class="ph tall"><img src="img/photo-matcha.jpg" alt="Matcha boba with tapioca pearls" loading="lazy"><figcaption>Matcha latte · fresh daily</figcaption></figure>
+    <figure class="ph"><img src="img/photo-classic.jpg" alt="Two classic milk teas with pearls" loading="lazy"><figcaption>Classic milk tea</figcaption></figure>
+    <figure class="ph cut"><img src="img/taro-pair.webp" alt="Two taro frappés with whipped cream" loading="lazy"><figcaption>Taro frappé · extra cream</figcaption></figure>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="about" id="about">
+  <div>
+    <div class="eyebrow">about us</div>
+    <h2>Small shop, big pearls</h2>
+    <p class="sub">We brew our tea fresh every morning, cook our tapioca in small batches and never let a drink sit. Ordering takes a minute:</p>
+    <div class="steps">
+      <div class="step"><b>1</b><div><h4>Pick your drinks</h4><p>Any flavour, regular or large, with tapioca or popping pearls.</p></div></div>
+      <div class="step"><b>2</b><div><h4>Send it on WhatsApp</h4><p>Your order arrives as a ready-made message. Just tap send.</p></div></div>
+      <div class="step"><b>3</b><div><h4>Sip, sip, smile</h4><p>We deliver to your door, or have it ready when you pick up.</p></div></div>
+    </div>
+  </div>
+  <div class="collage" id="collage"></div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="contact" id="contact">
+  <div class="eyebrow">say hi</div>
+  <h2>Thirsty? We're open.</h2>
+  <div class="grid">
+    <div class="box"><h4>Hours</h4><p data-hours></p></div>
+    <div class="box"><h4>WhatsApp</h4><p><a href="#" data-wa data-phone></a></p></div>
+    <div class="box"><h4>Find us</h4><p data-address></p></div>
+  </div>
+  <div class="ctas" style="justify-content:center;margin-top:34px">
+    <a class="btn btn-pink" href="#" data-wa><span data-icon="wa"></span> Chat with us</a>
+    <a class="btn btn-ghost" data-ig target="_blank" rel="noopener">Instagram</a>
+    <a class="btn btn-ghost" data-tt target="_blank" rel="noopener">TikTok</a>
+  </div>
+</section>
+
+<footer>
+  <a class="logo" href="#top"><small>BUBBLE TEA</small><b>PEARL POP</b><i>love</i></a>
+  <div>© <span id="yr"></span> Pearl Pop. Made with pearls &amp; love.</div>
+</footer>
+
+<!-- floating buttons -->
+<button class="fab fab-cart hide" id="cartBtn" aria-label="Your order"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1.2 13H7.2zM9 7a3 3 0 0 1 6 0"/></svg><span class="n" id="cartN">0</span></button>
+<a class="fab fab-wa" href="#" data-wa aria-label="Chat on WhatsApp" data-icon="wa-big"></a>
+
+<!-- order drawer -->
+<div id="drawerRoot">
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" aria-label="Your order">
+    <div class="dh"><h3>Your order</h3><button class="x" id="close" aria-label="Close">×</button></div>
+    <div class="items" id="items"></div>
+    <div class="df">
+      <div class="seg" id="mode"><button class="on" data-m="delivery">Delivery</button><button data-m="pickup">Pickup</button></div>
+      <input id="name" placeholder="Your name" autocomplete="name">
+      <textarea id="addr" rows="2" placeholder="Delivery address" autocomplete="street-address"></textarea>
+      <input id="noteIn" placeholder="Anything else? (less ice, less sugar…)">
+      <div class="tot"><span>Total</span><span id="total">₦0</span></div>
+      <a class="send" id="send" target="_blank" rel="noopener"><span data-icon="wa"></span> Send order on WhatsApp</a>
+      <div class="note" id="feeNote"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================================================================
+   EDIT HERE: shop details, prices and flavours
+   ====================================================================== */
+const SHOP = {
+  name: "Pearl Pop",
+  whatsapp: "2349125837823",          // country code + number, no + or spaces
+  phoneLabel: "+234 912 583 7823",
+  city: "Lagos",
+  address: "Lekki, Lagos",
+  hours: "12:00 – 20:30",
+  instagram: "https://www.instagram.com/shop_camorra",
+  tiktok: "https://www.tiktok.com/@shop_camorra",
+  currency: "₦",
+  palette: "noir",                      // twilight, matcha, taro, caramel, ocean, sunset, berry or noir
+  match: "hero",                        // "off": one palette everywhere · "hero": the top of the page takes each drink's colours · "page": the whole page does
+  deliveryNote: "Delivery fee depends on your area; we'll confirm it on WhatsApp.",
+};
+
+const SIZES = [
+  { id: "reg", label: "Regular", price: 3500 },
+  { id: "lg",  label: "Large",   price: 4500 },
+];
+const PEARLS = [
+  { id: "tap", label: "Tapioca", extra: 0 },
+  { id: "pop", label: "Popping", extra: 300 },
+];
+
+/* Each flavour: pal = the palette it matches (used when SHOP.match is "hero" or "page"). img = photo file in img/ (a cut-out cup, with a small copy in img/thumb/).
+   word = the giant title. letter/letterD = title colour and its 3D side. bg = glow behind the cup.
+   splash/splashD = splash colours. bit = little floating bits. */
+const FLAVOURS = [
+  { id:"classic", img:"classic", pal:"caramel", name:"Classic milk tea", word:"CLASSIC", tag:"Where it all starts", desc:"Black tea, fresh milk and brown-sugar syrup running down the cup.",
+    letter:"#e0ad74", letterD:"#8a5528", bg:"#f3dcc2", splash:"#d39a63", splashD:"#7a4a24", bit:"#6b3d1e" },
+  { id:"brownsugar", img:"brownsugar", pal:"caramel", name:"Brown sugar boba", short:"Brown sugar", word:"BROWN SUGAR", tag:"Sweet & rich", desc:"Tiger stripes of brown-sugar syrup, fresh milk and warm, chewy pearls.",
+    letter:"#e09d62", letterD:"#7a4318", bg:"#f1d6b8", splash:"#b8742f", splashD:"#5e3210", bit:"#5e3210" },
+  { id:"thai", img:"thai", pal:"sunset", name:"Thai milk tea", word:"THAI", tag:"Bold & flavourful", desc:"Strong Thai tea with condensed milk. Orange, creamy and very cold.",
+    letter:"#ffa05a", letterD:"#c2561a", bg:"#ffe0c7", splash:"#f58a3c", splashD:"#b34d12", bit:"#d9651f" },
+  { id:"matcha", img:"matcha", pal:"matcha", name:"Matcha latte", word:"MATCHA", tag:"Fresh daily", desc:"Stone-ground matcha whisked into cold milk. Earthy, creamy, calming.",
+    letter:"#a6cc72", letterD:"#5b8630", bg:"#dfeccb", splash:"#98c063", splashD:"#4f7a28", bit:"#5f8a32" },
+  { id:"honeydew", img:"honeydew", pal:"matcha", name:"Honeydew milk", word:"HONEYDEW", tag:"Light & smooth", desc:"Fresh honeydew melon milk, light, smooth and gently sweet.",
+    letter:"#bde095", letterD:"#6a9a3e", bg:"#e6f4d6", splash:"#a8d27a", splashD:"#5f8f35", bit:"#8cc05a" },
+  { id:"strawberry", img:"strawberry", pal:"berry", name:"Strawberry milk tea", word:"STRAWBERRY", tag:"Pretty in pink", desc:"Strawberry milk with ribbons of strawberry syrup and fresh fruit on top.",
+    letter:"#f48aa5", letterD:"#bd3b5f", bg:"#ffd9e2", splash:"#f0708f", splashD:"#b8304f", bit:"#e0405f" },
+  { id:"taro", img:"taro", pal:"taro", name:"Taro milk tea", word:"TARO", tag:"Dreamy", desc:"Velvety taro, sweet and nutty, topped with taro bits.",
+    letter:"#bb97ec", letterD:"#6f45b0", bg:"#e6dafc", splash:"#a982e0", splashD:"#6a42a8", bit:"#7c55c4" },
+  { id:"chocolate", img:"chocolate", pal:"caramel", name:"Chocolate milk tea", word:"CHOCOLATE", tag:"Rich", desc:"Cocoa milk tea with chocolate drizzle and shavings. Dessert in a cup.",
+    letter:"#a8754c", letterD:"#56341d", bg:"#ead7c6", splash:"#8a5a38", splashD:"#4a2a16", bit:"#3a2318" },
+  { id:"mango", img:"mango", pal:"sunset", name:"Mango milk tea", word:"MANGO", tag:"Sunny", desc:"Mango and milk with a mango swirl and fresh mango cubes on top.",
+    letter:"#ffc24a", letterD:"#cf830a", bg:"#fff0c8", splash:"#ffb83a", splashD:"#c9780a", bit:"#f59a1c" },
+  { id:"blueberry", img:"blueberry", pal:"ocean", name:"Blueberry boba", word:"BLUEBERRY", tag:"Fan favourite", desc:"Bright blue berry milk crowned with whole blueberries.",
+    letter:"#63abf5", letterD:"#2a69c2", bg:"#d6e8ff", splash:"#4b97f2", splashD:"#1d5cc2", bit:"#3b3f9e" },
+  { id:"lavender", img:"lavender", pal:"twilight", name:"Lavender boba", word:"LAVENDER", tag:"Floral", desc:"Soft lavender milk, gently floral, finished with lavender buds.",
+    letter:"#c0a5ee", letterD:"#6d4fae", bg:"#e9e0fb", splash:"#a58ad8", splashD:"#5e43a0", bit:"#7b5cc0" },
+  { id:"peach", img:"peach", pal:"sunset", name:"Peach boba", word:"PEACH", tag:"Juicy", desc:"Peach milk tea with diced peach. Fruity, soothing, summery.",
+    letter:"#ffa585", letterD:"#cc5a3a", bg:"#ffe1d4", splash:"#ff9470", splashD:"#c4502c", bit:"#f07a4f" },
+  { id:"peach-oolong", img:"peach-oolong", pal:"sunset", name:"Peach oolong", short:"Oolong", word:"OOLONG", tag:"Fruity & soothing", desc:"Roasted oolong tea with peach and milk, finished with a peach half.",
+    letter:"#ffb196", letterD:"#c85f44", bg:"#ffe3d8", splash:"#ff9c7f", splashD:"#c4563a", bit:"#f07a5a" },
+  { id:"pistachio", img:"pistachio", pal:"matcha", name:"Pistachio boba", word:"PISTACHIO", tag:"Nutty", desc:"Creamy pistachio milk topped with crushed pistachios.",
+    letter:"#b2d17f", letterD:"#5f8a32", bg:"#e5f0d4", splash:"#a3c96e", splashD:"#5b8630", bit:"#7aa547" },
+  { id:"cookies", img:"cookies", pal:"noir", name:"Cookies & cream", word:"COOKIES", tag:"Indulgent", desc:"Vanilla milk blended with chocolate cookie crumbs, more crumbs on top.",
+    letter:"#f1ebe6", letterD:"#4a3b37", bg:"#ece6e2", splash:"#e4dcd6", splashD:"#3b2f2c", bit:"#2b2220" },
+  { id:"sesame", img:"sesame", pal:"noir", name:"Black sesame milk", short:"Sesame", word:"SESAME", tag:"Nutty & unique", desc:"Toasted black sesame milk under whipped cream and sesame seeds.",
+    letter:"#d3ced2", letterD:"#3a3438", bg:"#e6e2e4", splash:"#b9b2b6", splashD:"#2e292c", bit:"#1f1b1d" },
+  { id:"black", img:"black", pal:"noir", name:"Black boba tea", word:"BLACK", tag:"Bold", desc:"Charcoal-black milk tea over ice. Smooth, toasty and striking.",
+    letter:"#7a8294", letterD:"#1b1e25", bg:"#c9ccd4", splash:"#4a4f5c", splashD:"#15171c", bit:"#15171c" },
+];
+
+/* ======================================================================
+   Helpers
+   ====================================================================== */
+const $ = s => document.querySelector(s);
+const money = n => SHOP.currency + n.toLocaleString("en-NG");
+const waLink = text => `https://wa.me/${SHOP.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
+function rng(seed){ let s = seed * 9301 + 49297; return () => (s = (s * 9301 + 49297) % 233280) / 233280; }
+let uid = 0;
+
+const ICONS = {
+  wa: c => `<svg viewBox="0 0 32 32"><path fill="${c}" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.1 1.3 3.3c.2.2 2.3 3.5 5.5 4.9 2 .9 2.8.9 3.8.8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5l-.7-.4z"/></svg>`,
+};
+document.querySelectorAll("[data-icon]").forEach(el => {
+  const k = el.dataset.icon, white = k === "wa-big" || el.classList.contains("wa-dot");
+  el.innerHTML = ICONS.wa(k === "wa-dark" ? "#25d366" : white ? "#fff" : "currentColor");
+  el.firstChild.style.cssText = k === "wa-big" ? "width:30px;height:30px" : "width:20px;height:20px";
+});
+
+/* photo of a flavour's cup: big for the hero and menu, small for the picker and order list */
+const cupImg = (f, small, cls = "") => `<img ${cls ? `class="${cls}" ` : ""}src="img/${small ? "thumb/" : ""}${f.img}.webp" alt="${f.name}" loading="${small || cls ? "eager" : "lazy"}" decoding="async">`;
+
+/* splash under the cup */
+function splashSVG(f, seed) {
+  const id = "s" + (++uid), R = rng(seed + 3);
+  let p = "";
+  for (let i = 0; i < 17; i++) {
+    const a = Math.PI + (i / 16) * Math.PI + (R() - .5) * .2;
+    const L = 90 + R() * 120 * (1 - Math.abs(Math.cos(a)) * .3), w = 9 + R() * 14;
+    const bx = Math.cos(a) * 60, by = Math.sin(a) * 18;
+    const tx = Math.cos(a) * L * 1.25, ty = Math.sin(a) * L * .85;
+    const nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+    const mx = (bx + tx) / 2 + (R() - .5) * 30, my = (by + ty) / 2;
+    p += `<path d="M${bx + nx} ${by + ny} Q ${mx + nx * .6} ${my + ny * .6} ${tx} ${ty} Q ${mx - nx * .6} ${my - ny * .6} ${bx - nx} ${by - ny} Z"/>`;
+    p += `<circle cx="${tx * 1.12 + (R() - .5) * 10}" cy="${ty * 1.12 - 6}" r="${3 + R() * 6}"/>`;
+    if (R() > .5) p += `<circle cx="${tx * 1.25}" cy="${ty * 1.25 - 10}" r="${2 + R() * 3}"/>`;
+  }
+  return `<svg viewBox="-280 -230 560 280"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${f.splash}"/><stop offset="1" stop-color="${f.splashD}"/></linearGradient></defs>
+    <g fill="url(#${id})">${p}<ellipse cx="0" cy="12" rx="200" ry="34"/><ellipse cx="0" cy="4" rx="120" ry="26" fill="#fff" opacity=".35"/></g></svg>`;
+}
+
+/* ======================================================================
+   Hero: flavour switcher
+   ====================================================================== */
+let cur = 0, timer;
+const root = document.documentElement;
+
+function decorate() {
+  const stage = $("#stage"), R = rng(42), add = (cls, css, html = "") => {
+    const d = document.createElement("div"); d.className = "deco " + cls; d.style.cssText = css; d.innerHTML = html; stage.appendChild(d); return d;
+  };
+  const vars = () => `--d:${5 + R() * 5}s;--dl:${-R() * 6}s;--x:${(R() - .5) * 20}px;--y:${-10 - R() * 20}px;--r:${R() * 40 - 20}deg;`;
+  [[8,10,26],[22,4,18],[78,6,22],[90,24,30],[14,40,34],[86,48,20],[30,26,14],[70,30,16],[6,66,22],[94,70,28],[24,72,16],[62,12,12],[48,8,20],[40,44,12],[76,60,14]]
+    .forEach(([x, y, z], i) => add("pearl", `left:${x}%;top:${y}%;width:${z}px;height:${z}px;z-index:${i % 3 ? 2 : 5};` + vars()));
+  [[18,18,56],[80,34,48],[10,54,62],[88,12,40],[64,14,34]].forEach(([x, y, z]) => add("ice", `left:${x}%;top:${y}%;width:${z}px;height:${z}px;z-index:2;` + vars()));
+  [[34,10],[60,20],[4,30],[95,40],[20,58],[72,48]].forEach(([x, y]) => add("spark", `left:${x}%;top:${y}%;z-index:2;` + vars()));
+  [[92,16],[4,46],[54,4]].forEach(([x, y]) => add("heart", `left:${x}%;top:${y}%;z-index:2;` + vars(), `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>`));
+  [[28,52,14],[74,40,12],[16,30,10],[84,58,12],[58,34,9],[36,36,10]].forEach(([x, y, z]) => add("bit", `left:${x}%;top:${y}%;width:${z}px;height:${z * 1.15}px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--bit);z-index:5;` + vars()));
+}
+
+function show(i, fromUser) {
+  cur = (i + FLAVOURS.length) % FLAVOURS.length;
+  const f = FLAVOURS[cur];
+  root.style.setProperty("--bg", f.bg);
+  root.style.setProperty("--letter", f.letter);
+  root.style.setProperty("--letter-d", f.letterD);
+  root.style.setProperty("--bit", f.bit);
+  if (SHOP.match === "page") root.dataset.palette = f.pal;
+  if (SHOP.match === "hero") [$(".hero"), $(".nav")].forEach(el => el.dataset.palette = f.pal);
+  const w = $("#word");
+  w.innerHTML = [...f.word].map((c, k) => `<span style="--i:${k}">${c === " " ? "&nbsp;" : c}</span>`).join("");
+  fitWord();
+  $("#cup").innerHTML = cupImg(f, false, "cup");
+  $("#splash").innerHTML = splashSVG(f, cur * 13 + 5);
+  document.querySelectorAll(".thumb").forEach((t, k) => t.classList.toggle("on", k === cur));
+  const on = document.querySelectorAll(".thumb")[cur];
+  if (on && fromUser) on.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  restart();
+}
+/* make the big title fill the panel without spilling out */
+function fitWord() {
+  const w = $("#word"), max = w.parentElement.clientWidth * .94;
+  w.style.fontSize = "100px";
+  const width = [...w.children].reduce((a, c) => a + c.offsetWidth, 0) || 1;
+  w.style.fontSize = Math.min(100 * max / width, max * .32) + "px";
+}
+addEventListener("resize", fitWord);
+document.fonts && document.fonts.ready.then(fitWord);
+function restart() { clearInterval(timer); timer = setInterval(() => show(cur + 1), 4500); }
+
+function buildHero() {
+  $("#thumbs").innerHTML = FLAVOURS.map((f, k) =>
+    `<button class="thumb" data-k="${k}" aria-label="${f.name}"><span class="disc" style="background:radial-gradient(circle at 50% 30%,#fff,${f.bg})">${cupImg(f, true)}</span><span class="nm">${f.short || f.name.split(" ")[0]}</span></button>`).join("");
+  $("#thumbs").addEventListener("click", e => { const t = e.target.closest(".thumb"); if (t) show(+t.dataset.k, true); });
+  $("#prev").onclick = () => show(cur - 1, true);
+  $("#next").onclick = () => show(cur + 1, true);
+  const stage = $(".hero-right");
+  stage.addEventListener("mouseenter", () => clearInterval(timer));
+  stage.addEventListener("mouseleave", restart);
+  let sx = null;
+  stage.addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive: true });
+  stage.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50 && !e.target.closest(".picker")) show(cur + (dx < 0 ? 1 : -1), true); sx = null; });
+  document.addEventListener("visibilitychange", () => document.hidden ? clearInterval(timer) : restart());
+  decorate();
+  show(0);
+  addEventListener("load", () => FLAVOURS.forEach(f => { new Image().src = `img/${f.img}.webp`; }));
+}
+
+/* ======================================================================
+   Menu + order (sent on WhatsApp)
+   ====================================================================== */
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem("pearlpop-cart") || "[]"); } catch (e) {}
+let mode = "delivery";
+const save = () => { try { localStorage.setItem("pearlpop-cart", JSON.stringify(cart)); } catch (e) {} };
+const unit = (size, pearl) => SIZES.find(s => s.id === size).price + PEARLS.find(p => p.id === pearl).extra;
+
+function buildMenu() {
+  $("#menuGrid").innerHTML = FLAVOURS.map((f, k) => `
+    <article class="card" data-k="${k}" data-size="${SIZES[0].id}" data-pearl="${PEARLS[0].id}">
+      <div class="art" style="background:radial-gradient(circle at 50% 35%,#fff,${f.bg})"><span class="tag">${f.tag}</span>${cupImg(f)}</div>
+      <h3>${f.name}</h3><p>${f.desc}</p>
+      <div class="opts" data-o="size">${SIZES.map((s, i) => `<button class="${i ? "" : "on"}" data-v="${s.id}">${s.label}</button>`).join("")}</div>
+      <div class="opts" data-o="pearl">${PEARLS.map((p, i) => `<button class="${i ? "" : "on"}" data-v="${p.id}">${p.label}${p.extra ? " +" + money(p.extra) : ""}</button>`).join("")}</div>
+      <div class="row"><span class="price">${money(unit(SIZES[0].id, PEARLS[0].id))}</span><button class="add">+ Add</button></div>
+    </article>`).join("");
+  $("#menuGrid").addEventListener("click", e => {
+    const card = e.target.closest(".card"); if (!card) return;
+    const opt = e.target.closest(".opts button");
+    if (opt) {
+      const grp = opt.parentElement;
+      grp.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === opt));
+      card.dataset[grp.dataset.o] = opt.dataset.v;
+      card.querySelector(".price").textContent = money(unit(card.dataset.size, card.dataset.pearl));
+    }
+    if (e.target.closest(".add")) addItem(+card.dataset.k, card.dataset.size, card.dataset.pearl);
+  });
+}
+
+function addItem(k, size, pearl) {
+  const key = `${FLAVOURS[k].id}|${size}|${pearl}`;
+  const it = cart.find(c => c.key === key);
+  it ? it.qty++ : cart.push({ key, f: FLAVOURS[k].id, size, pearl, qty: 1 });
+  save(); renderCart();
+  const b = $("#cartBtn"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+  toast(`${FLAVOURS[k].name} added to your order`);
+}
+
+function renderCart() {
+  const n = cart.reduce((a, c) => a + c.qty, 0);
+  $("#cartN").textContent = n;
+  $("#cartBtn").classList.toggle("hide", n === 0);
+  const total = cart.reduce((a, c) => a + unit(c.size, c.pearl) * c.qty, 0);
+  $("#total").textContent = money(total);
+  $("#items").innerHTML = cart.length ? cart.map((c, i) => {
+    const f = FLAVOURS.find(x => x.id === c.f);
+    return `<div class="item"><span class="ic" style="background:${f.bg}">${cupImg(f, true)}</span>
+      <div class="t"><b>${f.name}</b><small>${SIZES.find(s => s.id === c.size).label} · ${PEARLS.find(p => p.id === c.pearl).label} pearls · ${money(unit(c.size, c.pearl))}</small></div>
+      <div class="qty"><button data-i="${i}" data-d="-1" aria-label="Less">−</button>${c.qty}<button data-i="${i}" data-d="1" aria-label="More">+</button></div></div>`;
+  }).join("") : `<div class="empty">Your order is empty.<br>Pick a flavour from the menu to start.</div>`;
+  $("#addr").style.display = mode === "delivery" ? "" : "none";
+  $("#feeNote").textContent = mode === "delivery" ? SHOP.deliveryNote : `Pickup at ${SHOP.address}, ${SHOP.hours}.`;
+  $("#send").classList.toggle("off", !cart.length);
+  updateSend();
+}
+
+function orderText() {
+  const lines = cart.map(c => {
+    const f = FLAVOURS.find(x => x.id === c.f);
+    return `• ${c.qty} × ${f.name} (${SIZES.find(s => s.id === c.size).label}, ${PEARLS.find(p => p.id === c.pearl).label} pearls) – ${money(unit(c.size, c.pearl) * c.qty)}`;
+  });
+  const total = cart.reduce((a, c) => a + unit(c.size, c.pearl) * c.qty, 0);
+  const name = $("#name").value.trim(), addr = $("#addr").value.trim(), note = $("#noteIn").value.trim();
+  return [`Hi ${SHOP.name}! I'd like to order:`, ...lines, ``, `Total: ${money(total)}`,
+    mode === "delivery" ? `Delivery to: ${addr || "(I'll share my address)"}` : `Pickup`,
+    name ? `Name: ${name}` : null, note ? `Note: ${note}` : null].filter(x => x != null).join("\n");
+}
+
+function updateSend() { $("#send").href = waLink(orderText()); }
+function openDrawer(o) { document.body.classList.toggle("open", o); $("#toast").classList.remove("show"); }
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 1800); }
+
+/* ======================================================================
+   Wire up
+   ====================================================================== */
+function init() {
+  // try an option from the link: #match-hero, #match-page, #match-off or #palette-taro (any palette name)
+  const tryIt = location.hash.slice(1);
+  if (/^match-(off|hero|page)$/.test(tryIt)) SHOP.match = tryIt.slice(6);
+  if (/^palette-[a-z]+$/.test(tryIt)) SHOP.palette = tryIt.slice(8);
+  addEventListener("hashchange", () => /^(match|palette)-/.test(location.hash.slice(1)) && location.reload());
+  if (SHOP.palette && SHOP.palette !== "twilight") root.dataset.palette = SHOP.palette;
+  document.querySelectorAll("[data-wa]").forEach(a => {
+    a.href = waLink(`Hi ${SHOP.name}! I'd like to order.`); a.target = "_blank"; a.rel = "noopener";
+  });
+  document.querySelectorAll("[data-hours]").forEach(e => e.textContent = SHOP.hours);
+  document.querySelectorAll("[data-city]").forEach(e => e.textContent = SHOP.city);
+  document.querySelectorAll("[data-address]").forEach(e => e.textContent = SHOP.address);
+  document.querySelectorAll("[data-phone]").forEach(e => e.textContent = SHOP.phoneLabel);
+  document.querySelectorAll("[data-ig]").forEach(e => e.href = SHOP.instagram);
+  document.querySelectorAll("[data-tt]").forEach(e => e.href = SHOP.tiktok);
+  $("#yr").textContent = new Date().getFullYear();
+
+  const words = ["POPPING PEARLS", "ICED DRINKS", "HOME DELIVERY", "ORDER ON WHATSAPP", "TAPIOCA", "FRESH EVERY DAY"];
+  const once = words.map(w => `<span>${w}</span>`).join("");
+  $("#band").innerHTML = once + once + once + once;
+
+  $("#collage").innerHTML = `
+    <img class="c" src="img/mango.webp" alt="" style="left:8%;height:62%;transform:rotate(-7deg)" loading="lazy">
+    <img class="c" src="img/blueberry.webp" alt="" style="right:8%;height:62%;transform:rotate(7deg)" loading="lazy">
+    <img class="c" src="img/matcha-cup.webp" alt="Matcha boba" style="left:50%;height:86%;transform:translateX(-50%);z-index:2" loading="lazy">`;
+
+  buildHero(); buildMenu(); renderCart();
+
+  $("#cartBtn").onclick = () => openDrawer(true);
+  $("#close").onclick = $("#scrim").onclick = () => openDrawer(false);
+  document.addEventListener("keydown", e => e.key === "Escape" && openDrawer(false));
+  $("#items").addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]"); if (!b) return;
+    const c = cart[+b.dataset.i]; c.qty += +b.dataset.d;
+    if (c.qty <= 0) cart.splice(+b.dataset.i, 1);
+    save(); renderCart();
+  });
+  $("#mode").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    mode = b.dataset.m; $("#mode").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); renderCart();
+  });
+  ["#name", "#addr", "#noteIn"].forEach(q => $(q).addEventListener("input", updateSend));
+
+  // highlight nav link for the section in view
+  const links = [...document.querySelectorAll(".links a")];
+  const io = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) links.forEach(l => l.classList.toggle("on", l.getAttribute("href") === "#" + en.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  ["top", "menu", "about", "contact"].forEach(id => io.observe(document.getElementById(id)));
+}
+init();
+</script>
+</body>
+</html>

@@ -1,4 +1,8 @@
-# Strut
+# Shop Camorra
+
+Three showcase shops live here: **Strut** (shoes, this folder), **[Blush](blush/)** (makeup) and **[Pearl Pop](pearl/)** (bubble tea).
+
+## Strut
 
 Strut is a showcase shoe store: heels, flats, boots and sneakers. Customers sign in or browse as a guest, pick a style, colour and size, and check out with delivery fees by state. Payment is simulated (no money is charged), and every order can also be sent on WhatsApp.
 
