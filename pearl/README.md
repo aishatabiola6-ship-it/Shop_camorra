@@ -6,6 +6,10 @@ A welcome screen greets visitors once per visit. Add `#welcome` to the end of th
 
 Everything lives in `index.html` (no build step). Drink photos are in `img/`: each flavour has a cut-out cup with a transparent background (`img/<name>.webp`) and a small copy for the picker and order list (`img/thumb/<name>.webp`). The splash, pearls, ice and sparkles are drawn in code and recolour themselves for each flavour.
 
+## Where it lives
+
+The site is served by Cloudflare Pages at https://pearl-pop.pages.dev (project `pearl-pop`, built from the `pearl` folder on `main`). Every merge to `main` updates it. Visitors who open the GitHub Pages address are sent to Cloudflare.
+
 ## Editing
 
 At the top of the `<script>`:

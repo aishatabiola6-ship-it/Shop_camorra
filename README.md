@@ -1,6 +1,6 @@
 # Shop Camorra
 
-Three showcase shops live here: **Strut** (shoes, this folder), **[Blush](blush/)** (makeup) and **[Pearl Pop](pearl/)** (bubble tea).
+Three showcase shops live here: **Strut** (shoes, this folder), **[Blush](blush/)** (makeup) and **[Pearl Pop](https://pearl-pop.pages.dev)** (bubble tea, on Cloudflare).
 
 ## Strut
 
