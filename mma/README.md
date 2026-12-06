@@ -30,6 +30,18 @@ In `app/src/lib/config.ts`:
 
 Prices, stock, products, closed days, the consultation price, both code values, hours and payments are changed in the admin page, not in the code.
 
+## Skincare routine tracker
+
+The checklist icon at the top (and the "Your routine, ticked off" band) opens **My routine**:
+
+- **Today:** morning and night checklists, a streak, and a nudge when a product is probably running low (estimated from when it was added: sunscreen about 40 days, serums 50, moisturisers 60, cleansers and toners 75), with a one-tap reorder.
+- **My routine:** add products from the shop or things the customer already owns, choose morning and/or night, and add two daily reminders to the phone's calendar (a downloaded `.ics` file).
+- **Progress:** a weekly check-in (breakouts, dryness, oiliness, glow) with an optional photo. Photos stay on the phone (IndexedDB) and are never uploaded.
+
+Routines are saved in the customer's browser, so no account is needed. After an order, the shop offers to add the products to the routine.
+
+**Routines from the esthetician:** in the admin page, a paid booking has a **Set routine** button. The routine is saved in `mma_routines` against the booking code; the client's site fetches it with `mma_get_routine(code)` (only for paid, not-cancelled bookings) and offers "Use this routine". Database setup: `supabase/03-routines.sql`.
+
 ## Turning on real payments (Flutterwave)
 
 1. Create a Flutterwave business account and get your API keys (Settings → API keys).

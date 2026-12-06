@@ -1,6 +1,7 @@
 import { m } from "motion/react";
 import { useEffect, useState } from "react";
-import { Minus, Plus, ShoppingBag, Sparkles, Trash2, Truck } from "lucide-react";
+import { Check, ListChecks, Minus, Plus, ShoppingBag, Sparkles, Trash2, Truck } from "lucide-react";
+import { FACE_CATS, addProduct, useRoutine } from "@/lib/routine";
 import { toast } from "sonner";
 import { useApp } from "@/lib/state";
 import { cn, hasPhoto, imgOf, money, thumbOf } from "@/lib/utils";
@@ -13,6 +14,7 @@ export function ProductModal() {
   const [img, setImg] = useState(0);
   const [opt, setOpt] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
+  const r = useRoutine();
   useEffect(() => { setImg(0); setOpt(null); }, [product]);
 
   return (
@@ -61,6 +63,10 @@ export function ProductModal() {
                 <ShoppingBag /> {p.stock <= 0 ? "Sold out" : `Add to bag · ${money(p.price)}`}
               </Button>
             </div>
+            {FACE_CATS.includes(p.cat) && (r.steps.some((s) => s.pid === p.id)
+              ? <button className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-moss" onClick={() => { openProduct(null); setSheet("routine"); }}><Check className="size-4" /> In your routine</button>
+              : <button className="mt-3 flex items-center justify-center gap-1.5 text-sm font-semibold text-ink/70 underline-offset-4 hover:underline" data-testid="add-routine"
+                  onClick={() => { addProduct(p); toast.success("Added to your routine", { action: { label: "See routine", onClick: () => { openProduct(null); setSheet("routine"); } } }); }}><ListChecks className="size-4" /> Add to my routine</button>)}
             <p className="mt-4 flex items-center gap-2 text-xs text-muted"><Truck className="size-3.5" /> Delivery anywhere in Nigeria · Lagos in 1–2 days</p>
           </div>
         </div>

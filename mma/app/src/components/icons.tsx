@@ -9,6 +9,6 @@ export const InstagramIcon = (p: SVGProps<SVGSVGElement>) => (
 export const Logo = ({ light }: { light?: boolean }) => (
   <span className={"inline-flex items-baseline gap-2 font-serif text-[1.65rem] leading-none tracking-tight " + (light ? "text-cream" : "text-ink")}>
     Mma<span className="-ml-2 text-clay">.</span>
-    <small className="font-sans text-[0.6rem] font-bold uppercase tracking-[0.28em] opacity-70">Skin Studio</small>
+    <small className="hidden font-sans text-[0.6rem] min-[380px]:inline font-bold uppercase tracking-[0.28em] opacity-70">Skin Studio</small>
   </span>
 );

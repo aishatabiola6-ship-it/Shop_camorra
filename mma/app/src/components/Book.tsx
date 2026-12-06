@@ -107,6 +107,7 @@ export function BookSheet() {
         {done.paid && <>
           <CodeCard code={done.code} value={done.code_value} label="Your product code" note="Off the products you buy · works once" />
           <p className="mt-3 text-center text-xs text-muted">Use it at checkout for {money(done.code_value)} off products. It's saved in this browser too; screenshot it to be safe.</p>
+          <p className="mt-4 rounded-2xl bg-moss/[.07] p-3 text-center text-sm text-moss">After your consultation, your esthetician will send your personal routine to <b>My routine</b> (the checklist icon at the top).</p>
         </>}
       </Sheet>
     );

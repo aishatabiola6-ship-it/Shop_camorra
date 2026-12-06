@@ -6,6 +6,7 @@ import { TopBar, Nav, Hero, Brands } from "@/sections/Top";
 import { Concerns, Consult, Faq, Footer, JoinBand, WhatsAppFloat } from "@/sections/Middle";
 import { Gallery } from "@/sections/Gallery";
 import { Shop } from "@/sections/Shop";
+import { RoutineBand } from "@/sections/RoutineBand";
 
 // Pop-ups load only when they're first opened, so the page itself downloads less.
 const Welcome = lazy(() => import("@/components/Welcome"));
@@ -13,6 +14,7 @@ const ProductModal = lazy(() => import("@/components/Product").then((m) => ({ de
 const BagSheet = lazy(() => import("@/components/Product").then((m) => ({ default: m.BagSheet })));
 const CheckoutSheet = lazy(() => import("@/components/Checkout").then((m) => ({ default: m.CheckoutSheet })));
 const BookSheet = lazy(() => import("@/components/Book").then((m) => ({ default: m.BookSheet })));
+const RoutineSheet = lazy(() => import("@/components/Routine").then((m) => ({ default: m.RoutineSheet })));
 
 /** Mounts its child the first time `on` becomes true, then keeps it (so closing animations still run). */
 function Once({ on, children }: { on: boolean; children: React.ReactNode }) {
@@ -22,7 +24,7 @@ function Once({ on, children }: { on: boolean; children: React.ReactNode }) {
 }
 
 function Overlays() {
-  const { sheet, product, welcomeOpen, setWelcomeOpen, welcome } = useApp();
+  const { sheet, setSheet, product, welcomeOpen, setWelcomeOpen, welcome } = useApp();
   // first visit: open the welcome pages once
   useEffect(() => {
     if (!store.get("mmaSeenWelcome", false) && !welcome) {
@@ -30,12 +32,18 @@ function Overlays() {
       return () => clearTimeout(t);
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // links ending in #routine (for example from the calendar reminders) open the routine
+  useEffect(() => {
+    const go = () => { if (location.hash === "#routine") { setSheet("routine"); history.replaceState(null, "", location.pathname + location.search); } };
+    go(); addEventListener("hashchange", go); return () => removeEventListener("hashchange", go);
+  }, [setSheet]);
   return (
     <>
       <Once on={!!product}><ProductModal /></Once>
       <Once on={sheet === "bag"}><BagSheet /></Once>
       <Once on={sheet === "checkout"}><CheckoutSheet /></Once>
       <Once on={sheet === "book"}><BookSheet /></Once>
+      <Once on={sheet === "routine"}><RoutineSheet /></Once>
       <Once on={welcomeOpen}><Welcome /></Once>
     </>
   );
@@ -53,6 +61,7 @@ export default function App() {
         <Gallery />
         <Consult />
         <Shop />
+        <RoutineBand />
         <Faq />
         <JoinBand />
       </main>

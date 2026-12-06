@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Check, CreditCard, Lock, Tag } from "lucide-react";
+import { ArrowLeft, Check, CreditCard, ListChecks, Lock, Tag } from "lucide-react";
+import { FACE_CATS, addProduct, noteBought } from "@/lib/routine";
+import { toast } from "sonner";
 import { useApp } from "@/lib/state";
 import { sb, payWithFlutterwave, type PayResult } from "@/lib/api";
 import { DELIVERY, PLACES, STATE_ZONE } from "@/lib/config";
@@ -36,6 +38,7 @@ export function CheckoutSheet() {
   const [bad, setBad] = useState<string[]>([]);
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   const [order, setOrder] = useState<Order | null>(null); const [paid, setPaid] = useState(false);
+  const [boughtIds, setBoughtIds] = useState<string[]>([]);
   const [shipName, setShipName] = useState("");
 
   useEffect(() => {
@@ -97,6 +100,7 @@ export function CheckoutSheet() {
       saveBookings(bookings.map((x) => (x.code === applied.code ? { ...x, used: true } : x)));
     }
     store.set("mmaAddr", d);
+    const ids = [...new Set(bag.map((l) => l.id))]; noteBought(ids); setBoughtIds(ids);
     setOrder(o); setShipName(sh.name); clearBag(); setApplied(null); setCode(""); setCodeMsg(null); reloadProducts();
     if (o.paid) { setBusy(false); setPaid(true); return; }
     await pay(o);
@@ -119,6 +123,13 @@ export function CheckoutSheet() {
           {order.items.map((i, k) => <div key={k} className="flex justify-between gap-3 text-sm"><span>{i.name}{i.option ? ` · ${i.option}` : ""} <span className="text-muted">× {i.qty}</span></span><b>{money(i.price * i.qty)}</b></div>)}
           <Totals sub={order.sub} disc={order.disc} fee={order.fee} total={order.total} shipName={shipName} />
         </div>
+        {paid && boughtIds.some((id) => FACE_CATS.includes(byId(id)?.cat ?? "")) && (
+          <div className="mt-5 flex items-center gap-3 rounded-3xl bg-moss p-4 text-cream" data-testid="order-routine">
+            <ListChecks className="size-6 shrink-0 text-clay-2" />
+            <span className="flex-1 text-sm"><b className="block font-serif text-lg font-normal">Add these to your routine</b><span className="text-cream/70">Tick them off morning and night, and we'll remind you before they run out.</span></span>
+            <Button variant="light" size="sm" onClick={() => { boughtIds.forEach((id) => { const p = byId(id); if (p && FACE_CATS.includes(p.cat)) addProduct(p); }); toast.success("Added to your routine"); setSheet("routine"); setOrder(null); setPaid(false); }}>Add</Button>
+          </div>
+        )}
         {paid && <p className="mt-4 text-center text-xs text-muted">{settings.pay_live ? "Paid securely with Flutterwave." : "Demo mode: no money was charged."}</p>}
       </Sheet>
     );

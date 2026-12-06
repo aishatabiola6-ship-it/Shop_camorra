@@ -1,6 +1,6 @@
 import { m, useScroll, useTransform } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Calendar, MapPin, ShoppingBag, Sparkles, Star } from "lucide-react";
+import { ArrowRight, Calendar, ListChecks, MapPin, ShoppingBag, Sparkles, Star } from "lucide-react";
 import { useApp } from "@/lib/state";
 import { cn, money, thumb } from "@/lib/utils";
 import { PLACES } from "@/lib/config";
@@ -37,7 +37,7 @@ export function Nav() {
   const links = [["consult", "Consultation"], ["shop", "Shop"], ["gallery", "Gallery"], ["concerns", "Skin concerns"], ["faq", "Help"]];
   return (
     <header className="sticky top-0 z-40 px-3 pt-3">
-      <div className={cn("wrap flex h-16 items-center gap-4 rounded-full px-4 transition-all duration-500 sm:px-6",
+      <div className={cn("wrap flex h-16 items-center gap-2 rounded-full px-3 transition-all duration-500 sm:gap-4 sm:px-6",
         scrolled ? "bg-paper/80 shadow-[0_10px_40px_-20px_rgba(31,43,37,.35)] ring-1 ring-line/70 backdrop-blur-xl" : "bg-transparent")}>
         <a href="#top" className="shrink-0" aria-label="Mma Skin Studio, home"><Logo /></a>
         <nav aria-label="Main" className="mx-auto hidden items-center gap-1 lg:flex">
@@ -46,9 +46,12 @@ export function Nav() {
               className="rounded-full px-3.5 py-2 text-sm font-medium text-ink/75 transition hover:bg-ink/5 hover:text-ink">{t}</a>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0">
           {!welcome && <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={() => setWelcomeOpen(true)}><Sparkles /> Join</Button>}
           <Button size="sm" variant="clay" onClick={() => setSheet("book")}><Calendar /> <span>Book<span className="hidden sm:inline"> a consultation</span></span></Button>
+          <button onClick={() => setSheet("routine")} aria-label="My skincare routine" title="My routine" className="grid size-10 place-items-center rounded-full transition hover:bg-ink/5" data-testid="open-routine">
+            <ListChecks className="size-5" />
+          </button>
           <button onClick={() => setSheet("bag")} aria-label={`Open bag, ${bagCount} items`} className="relative grid size-10 place-items-center rounded-full transition hover:bg-ink/5">
             <ShoppingBag className="size-5" />
             {bagCount > 0 && <m.span key={bagCount} initial={{ scale: 0.4 }} animate={{ scale: 1 }} className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-clay px-1 text-[0.65rem] font-bold leading-5 text-white">{bagCount}</m.span>}

@@ -10,6 +10,7 @@
 <style>
   :root{--cream:#f6f0e7;--paper:#fffcf7;--ink:#1f2b25;--muted:#6c7066;--line:#e2d7c6;--clay:#b8653d;--moss:#3d5446;--ok:#2f7d55;--bad:#b3261e}
   *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
   body{background:var(--cream);color:var(--ink);font-family:Manrope,system-ui,sans-serif;font-size:15px;line-height:1.5}
   button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   input,select,textarea{font:inherit;font-size:15px;padding:.6em .8em;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
@@ -82,6 +83,12 @@
   .photos button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:.8rem}
   .photos .main{position:absolute;left:4px;bottom:4px;background:var(--clay);color:#fff;font-size:.6rem;padding:.1em .4em;border-radius:6px}
   .closed{display:flex;justify-content:space-between;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  .rstep{display:grid;grid-template-columns:120px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px}
+  .rstep select,.rstep input{padding:.45em .6em;font-size:.86rem}
+  .rstep .when{display:flex;gap:6px;align-items:center;font-size:.8rem}
+  .rstep .when input{width:auto}
+  .rstep .full{grid-column:1/-1}
+  @media (max-width:560px){ .rstep{grid-template-columns:1fr} }
   .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:#fff;padding:.7em 1.2em;border-radius:999px;transition:.3s;z-index:30}
   .toast.on{transform:translate(-50%,0)}
 </style>
@@ -204,6 +211,18 @@
     <p class="err" id="pErr"></p>
   </form>
 </div>
+<div class="sheet" id="rSheet" hidden>
+  <form class="sheet-in" id="rForm">
+    <h2><span id="rTitle">Routine</span><button type="button" class="btn small line" id="rCancel">Close</button></h2>
+    <p class="muted" style="font-size:.86rem">The client sees this under <b>My routine</b> on the website, on the phone they booked with. They tick it off morning and night.</p>
+    <label class="f">Add a product from the shop<select id="rPick"><option value="">Choose a product…</option></select></label>
+    <div style="display:flex;gap:8px;margin-top:8px"><input id="rOwn" placeholder="Or type something they already own, e.g. CeraVe cleanser"><button type="button" class="btn small line" id="rAddOwn">Add</button></div>
+    <div id="rSteps"></div>
+    <label class="f">Note for the client <span class="muted" style="font-weight:400">(optional)</span><textarea name="note" rows="3" placeholder="e.g. Start the serum every other night for the first two weeks."></textarea></label>
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><button class="btn clay" type="submit">Save routine</button><button type="button" class="btn line" id="rDelete" hidden>Remove routine</button></div>
+    <p class="err" id="rErr"></p>
+  </form>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="vendor/supabase.js"></script>
@@ -244,12 +263,68 @@ document.querySelector("nav.tabs").addEventListener("click", e => {
   document.querySelectorAll("main section").forEach(s => s.hidden = s.id !== "tab-" + b.dataset.tab);
 });
 
+/* routines (set after a consultation) */
+const KINDS = {cleanse: "Cleanse", tone: "Tone", treat: "Treat", moisturise: "Moisturise", protect: "Protect", other: "Extra"};
+const CAT_KIND = {Cleansers: "cleanse", Toners: "tone", Serums: "treat", Treatments: "treat", Moisturisers: "moisturise", Sunscreen: "protect"};
+const KIND_ORDER = Object.keys(KINDS);
+let rCode = null, rSteps = [];
+const rf = $("#rForm");
+async function openRoutine(code){
+  const b = BOOKINGS.find(x => x.code === code); rCode = code; rf.reset(); $("#rErr").textContent = "";
+  $("#rTitle").textContent = "Routine for " + (b ? b.name.split(" ")[0] : code);
+  $("#rPick").innerHTML = `<option value="">Choose a product…</option>` + Object.keys(CAT_KIND).map(cat => `<optgroup label="${cat}">` +
+    PRODUCTS.filter(p => p.cat === cat).map(p => `<option value="${esc(p.id)}">${esc((p.brand ? p.brand + " · " : "") + p.name)}</option>`).join("") + `</optgroup>`).join("");
+  const {data} = await sb.from("mma_routines").select("*").eq("code", code).maybeSingle();
+  rSteps = data ? data.steps : []; rf.note.value = data ? (data.note || "") : "";
+  $("#rDelete").hidden = !data; renderRSteps(); $("#rSheet").hidden = false;
+}
+function renderRSteps(){
+  rSteps.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
+  $("#rSteps").innerHTML = rSteps.length ? rSteps.map((s, i) => `<div class="rstep">
+    <select data-rk="${i}" aria-label="Step">${KIND_ORDER.map(k => `<option value="${k}" ${k === s.kind ? "selected" : ""}>${KINDS[k]}</option>`).join("")}</select>
+    <input data-rn="${i}" value="${esc(s.name)}" aria-label="Product name">
+    <button type="button" class="btn small line" data-rx="${i}" aria-label="Remove">×</button>
+    <div class="when full"><label><input type="checkbox" data-ram="${i}" ${s.am ? "checked" : ""}> Morning</label><label><input type="checkbox" data-rpm="${i}" ${s.pm ? "checked" : ""}> Night</label>
+      <input data-rnote="${i}" value="${esc(s.note || "")}" placeholder="How to use (optional), e.g. 2 drops, every other night" style="flex:1"></div>
+  </div>`).join("") : `<p class="empty">No steps yet. Add products above.</p>`;
+}
+$("#rPick").addEventListener("change", e => {
+  const p = PRODUCTS.find(x => x.id === e.target.value); e.target.value = ""; if (!p) return;
+  const kind = CAT_KIND[p.cat] || "other";
+  rSteps.push({kind, name: p.name, pid: p.id, am: true, pm: kind !== "protect", note: ""}); renderRSteps();
+});
+$("#rAddOwn").addEventListener("click", () => { const v = $("#rOwn").value.trim(); if (v.length < 2) return; rSteps.push({kind: "moisturise", name: v, pid: null, am: true, pm: true, note: ""}); $("#rOwn").value = ""; renderRSteps(); });
+$("#rSteps").addEventListener("input", e => {
+  const t = e.target, d = t.dataset;
+  if (d.rn != null) rSteps[d.rn].name = t.value; if (d.rnote != null) rSteps[d.rnote].note = t.value;
+  if (d.ram != null) rSteps[d.ram].am = t.checked; if (d.rpm != null) rSteps[d.rpm].pm = t.checked;
+});
+$("#rSteps").addEventListener("change", e => { const d = e.target.dataset; if (d.rk != null){ rSteps[d.rk].kind = e.target.value; renderRSteps(); } });
+$("#rSteps").addEventListener("click", e => { const x = e.target.closest("[data-rx]"); if (x){ rSteps.splice(+x.dataset.rx, 1); renderRSteps(); } });
+$("#rCancel").addEventListener("click", () => $("#rSheet").hidden = true);
+rf.addEventListener("submit", async e => {
+  e.preventDefault(); $("#rErr").textContent = "";
+  const steps = rSteps.filter(s => s.name.trim()).map(s => ({kind: s.kind, name: s.name.trim(), pid: s.pid || null, am: !!s.am, pm: !!s.pm, note: (s.note || "").trim() || null}));
+  if (!steps.length){ $("#rErr").textContent = "Add at least one step."; return; }
+  const {error} = await sb.from("mma_routines").upsert({code: rCode, steps, note: rf.note.value.trim() || null, updated_at: new Date().toISOString()});
+  if (error){ $("#rErr").textContent = "Couldn't save the routine."; return; }
+  $("#rSheet").hidden = true; toast("Saved. The client sees it next time they open My routine."); loadBookings();
+});
+$("#rDelete").addEventListener("click", async () => {
+  if (!confirm("Remove this routine? The client keeps the copy already on their phone.")) return;
+  const {error} = await sb.from("mma_routines").delete().eq("code", rCode);
+  if (error) return toast("Couldn't remove"); $("#rSheet").hidden = true; toast("Removed"); loadBookings();
+});
+
 /* bookings */
-let BOOKINGS = [];
+let BOOKINGS = [], ROUTINES = new Set();
 async function loadBookings(){
   const {data, error} = await sb.from("mma_bookings").select("*").order("day").order("hour");
   if (error){ $("#bookings").innerHTML = `<p class="err">Couldn't load bookings.</p>`; return; }
-  BOOKINGS = data; renderBookings();
+  BOOKINGS = data;
+  const r = await sb.from("mma_routines").select("code");
+  ROUTINES = new Set((r.data || []).map(x => x.code));
+  renderBookings();
 }
 function renderBookings(){
   const t = today(), view = $("#bookView").value, q = $("#bookSearch").value.trim().toLowerCase();
@@ -277,6 +352,7 @@ function renderBookings(){
           ${b.status !== "booked" ? `<span class="pill ${b.status === "done" ? "ok" : "off"}">${b.status}</span>` : ""}</div></div>
       <div class="acts">
         ${!b.paid && b.status !== "cancelled" ? `<button class="btn small" data-paid="${b.id}">Mark paid</button>` : ""}
+        ${b.paid && b.status !== "cancelled" ? `<button class="btn small ${ROUTINES.has(b.code) ? "line" : "clay"}" data-routine="${esc(b.code)}">${ROUTINES.has(b.code) ? "Edit routine" : "Set routine"}</button>` : ""}
         <select data-status="${b.id}" aria-label="Status">${["booked","done","no-show","cancelled"].map(s => `<option ${s === b.status ? "selected" : ""} value="${s}">${s === "booked" ? "Booked" : s === "done" ? "Done" : s === "no-show" ? "No-show" : "Cancelled (frees the time)"}</option>`).join("")}</select>
       </div></div>`;
   }).join("");
@@ -285,6 +361,7 @@ $("#bookView").addEventListener("change", renderBookings);
 $("#bookSearch").addEventListener("input", renderBookings);
 $("#bookReload").addEventListener("click", loadBookings);
 $("#bookings").addEventListener("click", async e => {
+  const rb = e.target.closest("[data-routine]"); if (rb) return openRoutine(rb.dataset.routine);
   const b = e.target.closest("[data-paid]"); if (!b) return;
   const {error} = await sb.from("mma_bookings").update({paid: true}).eq("id", b.dataset.paid);
   if (error) return toast("Couldn't save"); toast("Marked as paid. The code works now."); loadBookings();

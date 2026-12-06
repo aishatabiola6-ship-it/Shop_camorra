@@ -6,7 +6,7 @@ import { store, lagos, ymd, fromYmd, hr, dayShort, type Product } from "./utils"
 export type Line = { id: string; option: string | null; qty: number };
 export type MyBooking = { code: string; day: string; hour: number; mode: string; place?: string | null; paid: boolean; used: boolean; tx_ref?: string; fee?: number };
 export type MyWelcome = { code: string; value: number; name?: string | null; email: string; used: boolean };
-export type Sheet = null | "bag" | "checkout" | "book";
+export type Sheet = null | "bag" | "checkout" | "book" | "routine";
 
 type Ctx = {
   products: Product[]; loaded: boolean; settings: Settings; byId: (id: string) => Product | undefined; reloadProducts: () => Promise<void>;
