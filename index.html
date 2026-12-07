@@ -42,6 +42,7 @@
     <p class="muted">Bloom is your soft, private corner for everything period. Cramps, cravings, moods and all. No judgement, just you and your rhythm.</p>
     <button class="btn primary wide big" id="getStarted" type="button">Get started</button>
     <button class="btn wide big" id="haveAccount" type="button">I already have an account</button>
+    <p class="fine center-text"><a href="privacy.html">Privacy Policy</a></p>
   </div>
 </main>
 
@@ -117,6 +118,7 @@
           <label for="authPass">Password</label>
           <input id="authPass" type="password" autocomplete="current-password" placeholder="Your Bloom password">
         </div>
+        <label class="consent" id="consentRow" for="consentBox"><input type="checkbox" id="consentBox"><span>I agree to Bloom's <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and consent to Bloom storing the cycle and health details I enter.</span></label>
         <p class="form-error" id="authError" role="alert" hidden></p>
         <button class="btn primary wide" id="sendCode" type="submit">Send me a code</button>
         <button class="link-btn code-instead" id="codeInstead" type="button" hidden>No password yet, or forgot it? Email me a code</button>
@@ -399,6 +401,7 @@
     <section class="set-sec">
       <h3>Account</h3>
       <p class="fine" id="acctEmail"></p>
+      <p class="fine"><a href="privacy.html">Privacy Policy</a> · how Bloom protects your data</p>
       <div class="field">
         <label for="newPass">Password</label>
         <input id="newPass" type="password" autocomplete="new-password" placeholder="At least 8 characters">

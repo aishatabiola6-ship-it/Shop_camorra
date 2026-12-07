@@ -1,7 +1,7 @@
 // Bloom service worker: keeps the app shell available so it opens fast and works offline.
 // Pages and code use network-first, so updates show up straight away when online.
 // Calls to the Supabase server are never cached.
-const CACHE = "bloom-v3";
+const CACHE = "bloom-v4";
 const SHELL = ["/", "/app.js", "/styles.css", "/config.js", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
 
@@ -22,9 +22,12 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })));
     return;
   }
-  // app pages and code: network first, cached copy when offline
-  e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req.mode === "navigate" ? "/" : req, copy)); return res; })
-    .catch(() => caches.match(req.mode === "navigate" ? "/" : req).then(hit => hit || caches.match("/"))));
+  // app pages and code: network first, cached copy when offline.
+  // Opening the app (any address without a file name) is stored as "/"; other pages, like privacy.html, under their own name.
+  const isApp = req.mode === "navigate" && !/\.[a-z0-9]+$/i.test(url.pathname);
+  const key = isApp ? "/" : url.origin + url.pathname;
+  e.respondWith(fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); } return res; })
+    .catch(() => caches.match(key).then(hit => hit || caches.match("/"))));
 });
 
 // Push notifications from the bloom-reminders function

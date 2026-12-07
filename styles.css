@@ -454,3 +454,8 @@ body:has(#app:not([hidden])) .toast { bottom: calc(92px + env(safe-area-inset-bo
 .push-box { display: grid; gap: 12px; padding: 14px; border-radius: 12px; background: var(--period-soft) }
 .push-text p { font-size: .86rem; margin-top: 4px }
 .push-actions { display: flex; flex-wrap: wrap; gap: 8px }
+
+.consent { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; font-size: .86rem; color: var(--muted); line-height: 1.45 }
+.consent input { width: 18px; height: 18px; margin: 1px 0 0; padding: 0; accent-color: var(--period) }
+.consent a, .fine a { color: var(--period); font-weight: 600 }
+.center-text { text-align: center }

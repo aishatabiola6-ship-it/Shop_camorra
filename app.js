@@ -194,6 +194,7 @@ function setAuthMode(m) {
   $("passField").hidden = m !== "signin"; $("codeInstead").hidden = m !== "signin";
   const fine = document.querySelector("#authStart > p.fine"); if (fine) fine.hidden = m === "signin";
   $("authToSignin").hidden = m === "signin";
+  $("consentRow").hidden = m !== "create";
   $("sendCode").textContent = m === "create" ? "Create account" : "Sign in";
   showError("authError", "");
 }
@@ -228,6 +229,7 @@ function authErrorText(e) {
 async function requestCode() {
   const email = $("authEmail").value.trim().toLowerCase();
   const name = $("authName").value.trim();
+  if (authMode === "create" && !$("consentBox").checked) { showError("authError", "Tick the box to agree to the Privacy Policy, so Bloom can store your cycle details."); $("consentBox").focus(); return; }
   if (authMode === "create" && !name) { showError("authError", "Enter your first name."); $("authName").focus(); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError("authError", "Enter a valid email address, like name@example.com."); $("authEmail").focus(); return; }
   showError("authError", ""); $("sendCode").disabled = true; $("codeInstead").disabled = true;
