@@ -3,7 +3,7 @@
  * closes the page before giving their delivery details. It records the payment in the
  * Google Sheet so Preshy never misses a paid order.
  *
- * Webhook URL to paste in Flutterwave:  https://<your-site>.netlify.app/.netlify/functions/flutterwave-webhook
+ * Webhook URL to paste in Flutterwave:  https://<your-site>/api/flutterwave-webhook
  * Secret hash in Flutterwave must equal FLW_WEBHOOK_HASH in Netlify.
  *
  * Accepts both Flutterwave styles:
@@ -11,7 +11,7 @@
  *   - "flutterwave-signature" header = base64 HMAC-SHA256 of the body using the secret hash (newer webhooks)
  */
 import crypto from "node:crypto";
-import { verifyTransaction, sendToSheet } from "../lib/shared.mjs";
+import { verifyTransaction, sendToSheet, env } from "../lib/shared.mjs";
 
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
@@ -30,7 +30,7 @@ function authorised(req, raw, hash) {
 
 export default async (req) => {
   if (req.method !== "POST") return new Response("ok", { status: 200 }); // e.g. someone opening the URL in a browser
-  const hash = (process.env.FLW_WEBHOOK_HASH || "").trim();
+  const hash = env("FLW_WEBHOOK_HASH");
   if (!hash) { console.error("[webhook] FLW_WEBHOOK_HASH is not set in Netlify"); return new Response("not configured", { status: 401 }); }
 
   const raw = await req.text();

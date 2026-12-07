@@ -47,7 +47,7 @@ Make sure the dashboard is in **Test mode** for now.
 1. **Settings → API Keys** → copy the **Secret key** (starts with `FLWSECK_TEST-`).
    Never paste this into the website files, GitHub, WhatsApp or chat – only into Netlify (Part C).
 2. **Settings → Webhooks**:
-   - URL: `https://preshy-emporium.netlify.app/.netlify/functions/flutterwave-webhook`
+   - URL: `https://<your-site>/api/flutterwave-webhook`
    - Secret hash: make up another secret phrase (different from the sheet one), e.g. `rose-lipstick-9311`. **Write it down.**
    - Save.
 
@@ -67,7 +67,7 @@ Make sure the dashboard is in **Test mode** for now.
 
 ## Check the setup
 
-Open **https://preshy-emporium.netlify.app/.netlify/functions/check-setup** in your browser.
+Open **https://<your-site>/api/check-setup** in your browser.
 It shows a ✅ or ❌ for every part, and tells you how to fix anything that's red. No secret values are shown.
 
 ## Part D – Test it
@@ -113,4 +113,4 @@ One-time setup:
 5. Open **/admin**, log in, go to **Products** and tap **Import my current products** (once).
 
 From then on the website shows the products from the admin page (changes appear within about 2 minutes).
-Check everything with /.netlify/functions/check-setup – it should say the script is v3 and ADMIN_PASSWORD is set.
+Check everything with /api/check-setup – it should say the script is v3 and ADMIN_PASSWORD is set.

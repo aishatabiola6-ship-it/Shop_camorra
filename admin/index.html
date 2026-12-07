@@ -109,14 +109,29 @@ input:focus,textarea:focus,select:focus{outline:2px solid #c4457a;border-color:t
 
 <!-- Login -->
 <section id="loginView" class="login hidden">
-  <form class="card" id="loginForm">
+  <div class="card">
     <h1>Preshy <span>Admin</span></h1>
     <p class="muted" style="margin-top:0">Manage your products and orders.</p>
-    <label for="pw">Password</label>
-    <input id="pw" type="password" autocomplete="current-password" required>
-    <button class="btn primary block" style="margin-top:18px" type="submit">Log in</button>
+    <form id="emailForm">
+      <label for="aemail">Admin email</label>
+      <input id="aemail" type="text" inputmode="email" autocomplete="email" placeholder="you@gmail.com" required>
+      <button class="btn primary block" style="margin-top:18px" type="submit">Send me a login code</button>
+    </form>
+    <form id="codeForm" class="hidden">
+      <p class="muted" id="codeMsg" style="margin:6px 0 0"></p>
+      <label for="acode">6-digit code</label>
+      <input id="acode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" style="font-size:1.5rem;letter-spacing:.4em;text-align:center" required>
+      <button class="btn primary block" style="margin-top:18px" type="submit">Log in</button>
+      <button class="btn ghost block" style="margin-top:10px" type="button" id="resend">Send a new code</button>
+    </form>
+    <form id="loginForm" class="hidden">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button class="btn primary block" style="margin-top:18px" type="submit">Log in</button>
+    </form>
     <div class="err" id="loginErr"></div>
-  </form>
+    <p style="text-align:center;margin:14px 0 0"><button type="button" id="usePw" style="background:none;border:0;color:var(--muted);font-size:.85rem;cursor:pointer;text-decoration:underline">Log in with a password instead</button></p>
+  </div>
 </section>
 
 <!-- App -->
@@ -138,7 +153,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #c4457a;border-color:t
 <script>
 (function () {
   "use strict";
-  const API = "/.netlify/functions/admin";
+  const API = "/api/admin";
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
@@ -152,13 +167,46 @@ input:focus,textarea:focus,select:focus{outline:2px solid #c4457a;border-color:t
   async function api(action, data) {
     const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ action, token }, data || {})) });
     const j = await res.json().catch(() => ({ ok: false, message: "The server didn't answer properly. Try again." }));
-    if (res.status === 401 && action !== "login") { logout(); throw new Error("Please log in again."); }
+    if (res.status === 401 && !/^login/.test(action)) { logout(); throw new Error("Please log in again."); }
     if (!j.ok) throw new Error(j.message || j.error || "Something went wrong.");
     return j;
   }
 
   /* ---------- login ---------- */
-  function showLogin() { $("appView").classList.add("hidden"); $("loginView").classList.remove("hidden"); setTimeout(() => $("pw").focus(), 50); }
+  function showLogin() {
+    $("appView").classList.add("hidden"); $("loginView").classList.remove("hidden");
+    $("emailForm").classList.remove("hidden"); $("codeForm").classList.add("hidden"); $("loginForm").classList.add("hidden");
+    $("aemail").value = ls.get("pe_admin_email") || ""; setTimeout(() => $("aemail").focus(), 50);
+  }
+  let pending = null;
+  async function sendCode() {
+    $("loginErr").textContent = "";
+    const email = $("aemail").value.trim();
+    const j = await api("login_code", { email });
+    pending = { email, pending: j.pending, expires: j.expires };
+    ls.set("pe_admin_email", email);
+    $("emailForm").classList.add("hidden"); $("codeForm").classList.remove("hidden");
+    $("codeMsg").textContent = "We emailed a code to " + email + ". Check your inbox (and spam).";
+    $("acode").value = ""; setTimeout(() => $("acode").focus(), 50);
+  }
+  $("emailForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const btn = e.target.querySelector("button"); btn.disabled = true; btn.textContent = "Sending…";
+    try { await sendCode(); } catch (err) { $("loginErr").textContent = err.message; }
+    btn.disabled = false; btn.textContent = "Send me a login code";
+  });
+  $("resend").addEventListener("click", async () => { try { await sendCode(); toast("New code sent"); } catch (err) { $("loginErr").textContent = err.message; } });
+  $("codeForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const btn = e.target.querySelector("button"); btn.disabled = true; $("loginErr").textContent = "";
+    try {
+      const j = await api("login_verify", Object.assign({ code: $("acode").value.trim() }, pending));
+      token = j.token; ls.set("pe_admin_token", token); startApp();
+    } catch (err) { $("loginErr").textContent = err.message; }
+    btn.disabled = false;
+  });
+  $("usePw").addEventListener("click", () => {
+    $("emailForm").classList.add("hidden"); $("codeForm").classList.add("hidden"); $("loginForm").classList.remove("hidden");
+    $("usePw").classList.add("hidden"); setTimeout(() => $("pw").focus(), 50);
+  });
   function logout() { token = null; ls.del("pe_admin_token"); products = orders = null; showLogin(); }
   $("logout").addEventListener("click", logout);
   $("loginForm").addEventListener("submit", async (e) => {

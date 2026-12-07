@@ -1,14 +1,18 @@
 /*
  * Admin page backend (password protected).
- * Netlify environment variable needed: ADMIN_PASSWORD (the password the owner types on /admin).
+ * Login: a 6-digit code emailed to the admin email (config.js adminEmail, or ADMIN_EMAIL setting).
+ * Optional backup: ADMIN_PASSWORD setting.
  * Data lives in the Google Sheet (Products + Orders tabs) through the Apps Script; photos go to Google Drive.
  */
 import crypto from "node:crypto";
-import { json, clip, callScript, sheetProducts, clearProductCache, loadSite } from "../lib/shared.mjs";
+import { json, clip, callScript, sheetProducts, clearProductCache, loadSite, env, sendEmail, emailLayout } from "../lib/shared.mjs";
 
 const STATUSES = ["PAID ✓ – arrange delivery", "Delivery arranged", "Delivered ✓", "Cancelled / refunded", "⚠ CHECK PAYMENT", "PAID – waiting for delivery details"];
-const pw = () => (process.env.ADMIN_PASSWORD || "").trim();
-const secret = () => (process.env.SHEET_TOKEN || "").trim() + "|" + pw();
+const pw = () => env("ADMIN_PASSWORD");
+const adminEmail = () => (env("ADMIN_EMAIL") || (globalThis.window && globalThis.window.STORE_CONFIG && globalThis.window.STORE_CONFIG.adminEmail) || "").toLowerCase();
+const secret = () => env("SHEET_TOKEN") + "|" + adminEmail() + "|" + pw();
+const codeSig = (email, code, exp) => crypto.createHmac("sha256", secret()).update(`admin-code|${email}|${code}|${exp}`).digest("hex");
+let lastCodeAt = 0; // simple cooldown so the login can't be used to flood the inbox
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const sign = (exp) => crypto.createHmac("sha256", secret()).update("admin|" + exp).digest("hex");
 const makeToken = () => { const exp = Date.now() + 7 * 24 * 3600 * 1000; return exp + "." + sign(exp); };
@@ -43,15 +47,46 @@ function toRow(p) {
 
 export default async (req) => {
   if (req.method !== "POST") return fail(405, "method_not_allowed");
-  if (!pw()) return fail(503, "not_configured", "Add ADMIN_PASSWORD in Netlify → Environment variables, then redeploy.");
-  if (!(process.env.SHEET_WEBHOOK_URL || "").trim()) return fail(503, "not_configured", "The Google Sheet automation isn't set up yet (SHEET_WEBHOOK_URL).");
+  if (!env("SHEET_WEBHOOK_URL") || !env("SHEET_TOKEN")) return fail(503, "not_configured", "The Google Sheet automation isn't set up yet (SHEET_WEBHOOK_URL / SHEET_TOKEN).");
+  if (!adminEmail() && !pw()) return fail(503, "not_configured", "Set adminEmail in config.js (or ADMIN_PASSWORD).");
 
   let b;
   try { b = await req.json(); } catch (e) { return fail(400, "bad_request"); }
   const action = clip(b.action, 30);
 
+  if (action === "login_code") {
+    const email = clip(b.email, 120).trim().toLowerCase();
+    if (!adminEmail() || email !== adminEmail()) {
+      await new Promise((r) => setTimeout(r, 600));
+      return fail(403, "not_admin", "That email isn't the admin email for this shop.");
+    }
+    if (Date.now() - lastCodeAt < 30000) return fail(429, "too_soon", "A code was just sent. Please wait 30 seconds and check your inbox (and spam).");
+    lastCodeAt = Date.now();
+    const code = String(crypto.randomInt(100000, 1000000));
+    const exp = Date.now() + 10 * 60 * 1000;
+    const config = (globalThis.window && globalThis.window.STORE_CONFIG) || {};
+    const sent = await sendEmail({
+      to: email,
+      subject: `${code} is your Preshy Admin login code`,
+      text: `Your admin login code is ${code}. It expires in 10 minutes. If you didn't try to log in, ignore this email.`,
+      html: emailLayout(config, "Admin login code", `<p>Use this code to log in to your shop's admin page:</p>
+        <p style="font-size:34px;letter-spacing:8px;font-weight:bold;color:#c2185b;margin:18px 0">${code}</p>
+        <p style="color:#7a6070">It expires in 10 minutes. If you didn't try to log in, you can ignore this email.</p>`)
+    });
+    if (!sent) { lastCodeAt = 0; return fail(502, "send_failed", "Couldn't send the code. Check the Google script setup and try again."); }
+    return json(200, { ok: true, pending: codeSig(email, code, exp), expires: exp });
+  }
+  if (action === "login_verify") {
+    const email = clip(b.email, 120).trim().toLowerCase();
+    const code = clip(b.code, 6).trim(), exp = Number(b.expires) || 0, pending = clip(b.pending, 64);
+    if (email !== adminEmail() || !/^\d{6}$/.test(code) || !pending) return fail(401, "wrong_code", "That code is not correct.");
+    if (Date.now() > exp) return fail(401, "expired", "That code has expired. Tap \"Send a new code\".");
+    if (!same(codeSig(email, code, exp), pending)) { await new Promise((r) => setTimeout(r, 800)); return fail(401, "wrong_code", "That code is not correct."); }
+    return json(200, { ok: true, token: makeToken() });
+  }
+
   if (action === "login") {
-    if (same(clip(b.password, 200).trim(), pw())) return json(200, { ok: true, token: makeToken() });
+    if (pw() && same(clip(b.password, 200).trim(), pw())) return json(200, { ok: true, token: makeToken() });
     await new Promise((r) => setTimeout(r, 800)); // slow down guessing
     return fail(401, "wrong_password", "That password is not correct.");
   }

@@ -1,9 +1,9 @@
 /*
- * Setup checker – open https://<your-site>.netlify.app/.netlify/functions/check-setup
+ * Setup checker – open https://<your-site>/api/check-setup
  * Shows which parts of the automation are working. Never shows the secret values.
  */
 import crypto from "node:crypto";
-import { loadSite, callScript, emailLayout } from "../lib/shared.mjs";
+import { loadSite, callScript, emailLayout, env } from "../lib/shared.mjs";
 
 const escape = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
@@ -14,7 +14,7 @@ async function testEmail(req, config) {
   const form = new URLSearchParams(await req.text());
   const phrase = (form.get("phrase") || "").trim();
   const to = (form.get("to") || "").trim();
-  const token = (process.env.SHEET_TOKEN || "").trim();
+  const token = env("SHEET_TOKEN");
   if (!token || !phrase || !same(phrase, token)) return `<div class="row"><span class="bad">❌</span> Test email not sent – the secret phrase is wrong.</div>`;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return `<div class="row"><span class="bad">❌</span> Test email not sent – that email address doesn't look right.</div>`;
   const r = await callScript({
@@ -29,30 +29,31 @@ async function testEmail(req, config) {
 }
 
 export default async (req) => {
-  const env = (k) => !!(process.env[k] && process.env[k].trim());
+  const has = (k) => !!env(k);
   const rows = [];
   const add = (ok, label, help = "") => rows.push({ ok, label, help });
 
   // 1. Netlify environment variables
-  add(env("SHEET_WEBHOOK_URL"), "Netlify has SHEET_WEBHOOK_URL", "Add it in Netlify → Environment variables, then redeploy.");
-  add(env("SHEET_TOKEN"), "Netlify has SHEET_TOKEN", "Add it in Netlify → Environment variables, then redeploy.");
-  add(env("FLW_SECRET_KEY"), "Netlify has FLW_SECRET_KEY", "Add it in Netlify → Environment variables, then redeploy.");
-  add(env("FLW_WEBHOOK_HASH"), "Netlify has FLW_WEBHOOK_HASH", "Add it in Netlify → Environment variables, then redeploy.");
-  add(env("ADMIN_PASSWORD"), "Netlify has ADMIN_PASSWORD (for the /admin page)", "Add ADMIN_PASSWORD in Netlify → Environment variables (the password for /admin), then redeploy.");
+  add(has("SHEET_WEBHOOK_URL"), "Has setting SHEET_WEBHOOK_URL", "Add it in your hosting settings (Cloudflare: Settings → Variables and Secrets), then redeploy.");
+  add(has("SHEET_TOKEN"), "Has setting SHEET_TOKEN", "Add it in your hosting settings (Cloudflare: Settings → Variables and Secrets), then redeploy.");
+  add(has("FLW_SECRET_KEY"), "Has setting FLW_SECRET_KEY", "Add it in your hosting settings (Cloudflare: Settings → Variables and Secrets), then redeploy.");
+  add(has("FLW_WEBHOOK_HASH"), "Has setting FLW_WEBHOOK_HASH", "Add it in your hosting settings (Cloudflare: Settings → Variables and Secrets), then redeploy.");
+  { const ae = (globalThis.window && globalThis.window.STORE_CONFIG && globalThis.window.STORE_CONFIG.adminEmail) || env("ADMIN_EMAIL");
+    add(!!ae, "Admin page login goes to " + (ae ? ae.replace(/^(.).*(@.*)$/, "$1***$2") : "(no admin email)"), "Set adminEmail in config.js."); }
 
-  const url = (process.env.SHEET_WEBHOOK_URL || "").trim();
+  const url = env("SHEET_WEBHOOK_URL");
   if (url) {
     add(/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url), "SHEET_WEBHOOK_URL looks like a Google Web app URL (…/exec)",
       "It should start with https://script.google.com/macros/s/ and end with /exec – copy it again from Deploy → Manage deployments.");
   }
 
   // 2. Google Apps Script
-  if (url && env("SHEET_TOKEN")) {
+  if (url && has("SHEET_TOKEN")) {
     let reply = null, text = "";
     try {
       const r = await fetch(url, {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "ping", token: process.env.SHEET_TOKEN.trim() }), redirect: "follow"
+        body: JSON.stringify({ action: "ping", token: env("SHEET_TOKEN") }), redirect: "follow"
       });
       text = await r.text();
       try { reply = JSON.parse(text); } catch (e) { reply = null; }
@@ -78,8 +79,8 @@ export default async (req) => {
   }
 
   // 3. Flutterwave secret key
-  if (env("FLW_SECRET_KEY")) {
-    const key = process.env.FLW_SECRET_KEY.trim();
+  if (has("FLW_SECRET_KEY")) {
+    const key = env("FLW_SECRET_KEY");
     add(/^FLWSECK(_TEST)?-/.test(key), "FLW_SECRET_KEY looks like a Flutterwave secret key", "It should start with FLWSECK_TEST- (test) or FLWSECK- (live). Don't use the public or encryption key.");
     try {
       const r = await fetch("https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref=setup-check", { headers: { Authorization: "Bearer " + key } });
@@ -94,7 +95,7 @@ export default async (req) => {
   try {
     const { config, products, source } = await loadSite(new URL(req.url).origin);
     siteConfig = config;
-    add(products.length > 0, `Prices &amp; settings load (${products.length} products, from ${source.startsWith("disk") ? "function files" : "website"})`);
+    add(products.length > 0, `Prices &amp; settings load (${products.length} products, from ${source === "admin" ? "the admin page" : source === "sheet" ? "the products sheet" : "the built-in list"})`);
     add(/^FLWPUBK/.test((config.flutterwave && config.flutterwave.publicKey) || ""), "Flutterwave public key is on the website");
   } catch (e) {
     add(false, "Prices &amp; settings load", "Could not read config.js / products.js. Send a screenshot of this line to your developer. Details: "

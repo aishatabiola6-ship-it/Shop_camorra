@@ -9,6 +9,8 @@ window.STORE_CONFIG = {
   name: "Preshy Emporium",
   location: "Abraka, Delta State, Nigeria",
   email: "egwuenuprecious18@gmail.com",
+  // Only this email can log in to the admin page (/admin) – a code is emailed to it.
+  adminEmail: "egwuenuprecious18@gmail.com",
   currency: "₦",
 
   // WhatsApp number for customer questions and order messages (international format, digits only)

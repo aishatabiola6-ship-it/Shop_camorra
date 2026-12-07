@@ -1,0 +1,5 @@
+# Cloudflare Pages settings for Preshy Emporium (no build step).
+name = "preshy-emporium"
+pages_build_output_dir = "."
+compatibility_date = "2025-07-01"
+compatibility_flags = ["nodejs_compat"]

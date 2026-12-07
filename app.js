@@ -119,7 +119,7 @@
   // Calls a Netlify function; returns { status, body } (status 0 = network error).
   async function callFn(name, payload) {
     try {
-      const res = await fetch("/.netlify/functions/" + name, {
+      const res = await fetch("/api/" + name, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
       });
       return { status: res.status, body: await res.json().catch(() => ({})) };
@@ -870,7 +870,7 @@
         // saves the order to Google Sheets and emails Preshy.
         if (!PAY_DEMO) {
           try {
-            const res = await fetch("/.netlify/functions/submit-order", {
+            const res = await fetch("/api/submit-order", {
               method: "POST", headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ txRef: o.txRef, transactionId: o.transactionId, items: o.items,
                 name: o.name, whatsapp: o.whatsapp, address: o.address, note: o.note, email: o.email || u.email })
@@ -990,7 +990,7 @@
   });
 
   /* ---------------- products ----------------
-     1) products edited on the admin page (/.netlify/functions/products)
+     1) products edited on the admin page (/api/products)
      2) a published Google Sheet CSV (config.js productsSheetCsv), if set
      3) the built-in products.js list
      The last good list is kept in the browser so the shop opens instantly. */
@@ -1002,7 +1002,7 @@
     const cached = store.get("sheet_products", null);
     if (cached && cached.length) PRODUCTS = cached;
     try {
-      const r = await getWithTimeout("/.netlify/functions/products", 7000);
+      const r = await getWithTimeout("/api/products", 7000);
       if (r.ok) {
         const j = await r.json();
         if (j.ok && Array.isArray(j.products) && j.products.length) { PRODUCTS = j.products; store.set("sheet_products", j.products); return; }
