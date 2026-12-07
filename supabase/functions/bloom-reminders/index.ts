@@ -27,6 +27,30 @@ function localNow(tz: string) {
   return { date: `${g("year")}-${g("month")}-${g("day")}`, hour: +g("hour") };
 }
 
+// ---------- daily love notes (same text as the app) ----------
+const LOVE: Record<string, { notes: string[]; tips: string[] }> = {
+  period: {
+    notes: ["Rest is productive too. Your body is doing real work today.", "You don't have to do it all today. Gentle counts.", "Cramps don't make you weak. You're handling a lot, and you're handling it.", "Cancel plans if you need to. The people who love you will understand."],
+    tips: ["Try a warm water bottle on your tummy or lower back for cramps.", "Iron-rich food like beans, spinach or red meat helps replace what you lose.", "Sip something warm. Ginger or peppermint tea can ease cramps and bloating.", "Light stretching or a slow walk can loosen up cramps more than lying still."],
+  },
+  follicular: {
+    notes: ["New week energy. Say yes to the thing you've been putting off.", "You're glowing back up. Let yourself enjoy it.", "Your ideas are good. Write them down before they float away.", "This is a great time to try something new, just because you want to."],
+    tips: ["Energy is rising, so it's a lovely time for a harder workout or dance class.", "Plan your big tasks this week while focus comes easily.", "Fresh fruit and veg help your body as estrogen rises.", "Book that catch-up with friends. You'll probably feel social."],
+  },
+  fertile: {
+    notes: ["You walk in and the room notices. Own it.", "Your voice matters. Speak up in that meeting or group chat.", "Confidence looks good on you, and you've got plenty right now.", "You are magnetic, and you don't need anyone to confirm it."],
+    tips: ["Clear, stretchy discharge is normal around now. It's a sign of ovulation.", "Drink plenty of water. You may feel warmer than usual.", "Some people feel a twinge on one side when they ovulate. That's normal.", "If you don't want to get pregnant, now's when protection matters most."],
+  },
+  luteal: {
+    notes: ["Feeling extra? That's hormones, not a flaw. Be soft with yourself.", "You're allowed to say no and go home early.", "Craving chocolate is your body asking for magnesium. Permission granted.", "Your feelings are valid even when they're loud."],
+    tips: ["Complex carbs and dark chocolate can steady moods and cravings.", "Cut back on salt and caffeine if you're bloated or tender.", "Wind down earlier. Sleep can feel lighter in this phase.", "Journal for five minutes. Naming a feeling makes it smaller."],
+  },
+  none: {
+    notes: ["Welcome in. This is your space, at your pace.", "Getting to know your body is a gift to future you."],
+    tips: ["Log your last period to get notes that match your phase.", "Even a quick daily mood check helps you spot patterns."],
+  },
+};
+
 // ---------- the same prediction rules as the app ----------
 type Day = { flow?: string; bbt?: number; mucus?: string; lh?: string };
 const HORMONAL = new Set(["pill", "hormonal_iud", "implant", "injection", "ring_patch"]);
@@ -46,14 +70,18 @@ function detectOvulation(days: Record<string, Day>, start: string, end: string) 
 }
 // deno-lint-ignore no-explicit-any
 function remindersFor(profile: any, days: Record<string, Day>, today: string) {
-  const r = Object.assign({ period: true, periodDays: 2, check: true, fertile: true, ovulation: false, lhTest: false, discreet: true }, profile.reminders || {});
+  const r = Object.assign({ period: true, periodDays: 2, check: true, fertile: true, ovulation: false, lhTest: false, loveNote: true, discreet: true }, profile.reminders || {});
   const fert = !HORMONAL.has(profile.birth_control);
   const flowDays = Object.keys(days).filter(k => ["light", "medium", "heavy"].includes(days[k].flow || "")).sort();
   const runs: { start: string; end: string }[] = [];
   for (const k of flowDays) { const last = runs[runs.length - 1]; if (last && diff(k, last.end) <= 2) last.end = k; else runs.push({ start: k, end: k }); }
   const lp = profile.last_period_start;
   if (lp && !runs.some(x => Math.abs(diff(x.start, lp)) < 15)) { runs.push({ start: lp, end: lp }); runs.sort((a, b) => a.start < b.start ? -1 : 1); }
-  if (!runs.length) return [];
+  if (!runs.length) {
+    if (r.loveNote === false) return [];
+    const set = LOVE.none, seed = [...today].reduce((x, c) => x + c.charCodeAt(0), 0);
+    return [{ kind: "love", date: today, title: "Today's love note 🌸", body: set.notes[seed % set.notes.length] }];
+  }
   const lens = runs.slice(0, -1).map((x, i) => diff(runs[i + 1].start, x.start)).filter(n => n >= 15 && n <= 60).slice(-6);
   const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
   const cycleLen = lens.length ? Math.round(avg(lens)) : (profile.cycle_len || 28);
@@ -79,7 +107,31 @@ function remindersFor(profile: any, days: Record<string, Day>, today: string) {
       if (r.check) out.push({ kind: "check", date: cs, title: "Period due today", body: "Log it in Bloom when it starts so your predictions stay accurate." });
     }
   });
-  return out.filter(x => x.date === today).map(x => r.discreet ? { ...x, title: "Bloom", body: "You have a new reminder. Open Bloom to see it 🌸" } : x);
+  const due = out.filter(x => x.date === today).map(x => r.discreet ? { ...x, title: "Bloom", body: "You have a new reminder. Open Bloom to see it 🌸" } : x);
+
+  // today's phase, the same way the app picks its love note
+  const periodLen = (() => { const done = runs.slice(-6).map(x => diff(x.end, x.start) + 1).filter(n => n > 1); return done.length ? Math.round(avg(done)) : (profile.period_len || 5); })();
+  const starts = [...runs.map(x => ({ start: x.start, plen: diff(x.end, x.start) + 1 })), ...preds.map(p => ({ start: p, plen: periodLen }))];
+  let key = "none";
+  const idx = starts.map(x => x.start).filter(x => x <= today).length - 1;
+  if (late > 0) key = "luteal";
+  else if (idx >= 0) {
+    const cur = starts[idx], next = starts[idx + 1];
+    let L = next ? diff(next.start, cur.start) : cycleLen; if (L > 60 || L < 15) L = cycleLen;
+    const day = diff(today, cur.start) + 1, det = ovBy[cur.start], ovDay = det ? diff(det.ov, cur.start) + 1 : L - LUTEAL;
+    const P = Math.min(Math.max(cur.plen, idx === runs.length - 1 && diff(today, cur.start) < periodLen ? periodLen : 1), L);
+    if (day <= L) {
+      if (day <= P) key = "period";
+      else if (fert && day >= ovDay - 5 && day <= ovDay + 1) key = "fertile";
+      else key = day < ovDay - 5 || (!fert && day < ovDay) ? "follicular" : "luteal";
+    }
+  }
+  if (r.loveNote !== false) {
+    const set = LOVE[key] || LOVE.none, seed = [...today].reduce((x, c) => x + c.charCodeAt(0), 0);
+    const note = set.notes[seed % set.notes.length], tip = set.tips[(seed + 1) % set.tips.length];
+    due.push({ kind: "love", date: today, title: "Today's love note 🌸", body: r.discreet ? note : `${note}\n💕 ${tip}` });
+  }
+  return due;
 }
 
 // ---------- sending ----------

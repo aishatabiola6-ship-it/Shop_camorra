@@ -34,7 +34,7 @@ const BACKGROUNDS = [
   ["sunset", "Sunset", "Warm peach to rose", "linear-gradient(165deg,#fdddcc,#fbe6e4 45%,#f6dcea)"],
   ["midnight", "Midnight", "Always dark", "radial-gradient(circle at 20% 0%,#3a1a33,transparent 60%),radial-gradient(circle at 100% 0%,#241d45,transparent 60%),#16111a"],
 ];
-const remDefaults = () => ({ period: true, periodDays: 2, check: true, fertile: true, ovulation: false, lhTest: false, time: "09:00", discreet: true });
+const remDefaults = () => ({ period: true, periodDays: 2, check: true, fertile: true, ovulation: false, lhTest: false, loveNote: true, time: "09:00", discreet: true });
 const MUCUS = [["dry", "Dry"], ["sticky", "Sticky"], ["creamy", "Creamy"], ["watery", "Watery"], ["eggwhite", "Egg white"]];
 
 // ---------- dates (UTC-normalised YYYY-MM-DD keys) ----------
@@ -1168,6 +1168,7 @@ function reminderToggles(r, onChange, compact) {
   const cb = (key, label) => el("label", { class: "toggle cb" }, el("input", { type: "checkbox", checked: r[key], onchange: e => { r[key] = e.target.checked; onChange(); } }), label);
   const daysBefore = el("input", { type: "number", min: "1", max: "7", value: r.periodDays, "aria-label": "Days before", onchange: e => { const v = Math.round(+e.target.value); if (v >= 1 && v <= 7) { r.periodDays = v; onChange(); } else { e.target.value = r.periodDays; toast("Enter 1 to 7 days"); } } });
   wrap.append(el("label", { class: "toggle" }, el("input", { type: "checkbox", checked: r.period, onchange: e => { r.period = e.target.checked; onChange(); } }), "Period is coming up,", daysBefore, "days before"));
+  wrap.append(cb("loveNote", "A love note and self-care tip every morning"));
   wrap.append(cb("check", "Check-in on the day my period is due"));
   if (!profile || fertileShown() || compact) wrap.append(cb("lhTest", "When to start ovulation tests"));
   if (!profile || fertileShown() || compact) { wrap.append(cb("fertile", "Fertile window starts")); wrap.append(cb("ovulation", "Estimated ovulation day")); }
