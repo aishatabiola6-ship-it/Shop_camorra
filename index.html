@@ -10,6 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bloom">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -162,6 +168,12 @@
     </header>
     <div class="week" id="week" role="group" aria-label="This week"></div>
 
+    <div class="install-card" id="installCard" hidden>
+      <img src="icons/icon-192.png" alt="" width="44" height="44">
+      <div class="install-text"><strong>Add Bloom to your home screen</strong><span id="installHow">Open it like an app, in one tap.</span></div>
+      <button class="btn primary small" id="installBtn" type="button">Install</button>
+      <button class="icon-btn install-x" id="installDismiss" type="button" aria-label="Not now">×</button>
+    </div>
     <div class="alert" id="alertBanner" role="status" hidden>
       <p id="alertText"></p>
       <button class="btn" id="alertDismiss" type="button">Dismiss</button>
@@ -336,6 +348,11 @@
     <button class="icon-btn" id="closeSettings" type="button" aria-label="Close settings">×</button>
   </div>
   <div class="drawer-body">
+    <section class="set-sec" id="installSec" hidden>
+      <h3>Get the app</h3>
+      <p class="fine" id="installSecHow">Add Bloom to your home screen so it opens like an app.</p>
+      <button class="btn primary" id="installBtn2" type="button">Install Bloom</button>
+    </section>
     <section class="set-sec">
       <h3>Background</h3>
       <div class="bg-grid" id="bgGridSettings"></div>

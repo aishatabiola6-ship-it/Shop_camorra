@@ -441,3 +441,10 @@ body:has(#app:not([hidden])) .toast { bottom: calc(92px + env(safe-area-inset-bo
 .cond-opt[aria-pressed="true"] { border-color: var(--period); background: var(--period-soft) }
 .cond-opt[aria-pressed="true"] .tick { background: var(--period); border-color: var(--period) }
 .cond-opt[aria-pressed="true"] .tick::after { content: ""; width: 9px; height: 5px; border: 2px solid var(--on-period); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px) }
+
+.install-card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 30px; gap: 12px; align-items: center; padding: 12px 10px 12px 14px; border-radius: 18px; background: var(--surface-solid); border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(60,30,60,.06) }
+.install-card img { border-radius: 11px; display: block }
+.install-text { display: grid; gap: 2px; min-width: 0 }
+.install-text strong { font-size: .92rem }
+.install-text span { font-size: .8rem; color: var(--muted) }
+.install-x { width: 30px; height: 30px; font-size: 1rem; border: 0; background: transparent; color: var(--muted) }

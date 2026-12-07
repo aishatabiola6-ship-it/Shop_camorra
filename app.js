@@ -655,6 +655,7 @@ function openApp() {
   show("app");
   $("hello").textContent = profile.name ? `Hi, ${profile.name}` : "Hi there";
   $("dateLine").textContent = fmt(today, { weekday: "long", day: "numeric", month: "long" });
+  updateInstallUI();
   showTab("today");
   render();
 }
@@ -1218,6 +1219,44 @@ $("deleteYes").addEventListener("click", async () => {
   try { await Backend.deleteAccount(); closeSettings(); profile = null; days = {}; setAuthMode("create"); $("authCode").hidden = true; $("authStart").hidden = false; show("auth"); toast("Your account and data were deleted"); }
   catch (e) { toast("Couldn't delete your account. Try again in a moment."); }
 });
+
+// =====================================================================
+// Install as an app (home screen)
+// =====================================================================
+const UA = navigator.userAgent;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isInApp = /Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance|Snapchat|Twitter|Line\//i.test(UA);
+let installEvt = null, iosStepsShown = false;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; updateInstallUI(); });
+addEventListener("appinstalled", () => { installEvt = null; toast("Bloom is on your home screen 🌸"); updateInstallUI(); });
+const installDismissed = () => { try { return localStorage.getItem("bloom-install-dismissed") === "1"; } catch { return false; } };
+function installCopy() {
+  if (installEvt) return { how: "Open it like an app, in one tap.", btn: "Install", set: "Add Bloom to your home screen so it opens like an app." };
+  if (isInApp) return { how: isIOS ? "Open this page in Safari first, then tap Share → Add to Home Screen." : "Open this page in Chrome first (⋮ → Open in browser), then install.", btn: "Got it",
+    set: isIOS ? "You're in an in-app browser. Tap ⋯ and choose “Open in Safari”, then Share → Add to Home Screen." : "You're in an in-app browser. Tap ⋮ and choose “Open in browser”, then install from Chrome." };
+  if (isIOS) return { how: iosStepsShown ? "1. Tap the Share button (square with an arrow) at the bottom of Safari. 2. Choose “Add to Home Screen”." : "Open it like an app from your home screen.",
+    btn: iosStepsShown ? "Got it" : "Show me", set: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”." };
+  return null;
+}
+function updateInstallUI() {
+  const c = isStandalone() ? null : installCopy();
+  $("installCard").hidden = !c || installDismissed();
+  $("installSec").hidden = !c;
+  if (!c) return;
+  $("installHow").textContent = c.how; $("installBtn").textContent = c.btn;
+  $("installSecHow").textContent = c.set; $("installBtn2").hidden = !installEvt;
+}
+async function doInstall() {
+  if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; updateInstallUI(); return; }
+  if (isIOS && !isInApp && !iosStepsShown) { iosStepsShown = true; updateInstallUI(); return; }
+  dismissInstall();
+}
+function dismissInstall() { try { localStorage.setItem("bloom-install-dismissed", "1"); } catch {} $("installCard").hidden = true; }
+$("installBtn").addEventListener("click", doInstall);
+$("installBtn2").addEventListener("click", doInstall);
+$("installDismiss").addEventListener("click", dismissInstall);
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
 // =====================================================================
 // Boot
