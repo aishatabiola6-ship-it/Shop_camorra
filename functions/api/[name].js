@@ -9,6 +9,7 @@ import submitOrder from "../../netlify/functions/submit-order.mjs";
 import authEmail from "../../netlify/functions/auth-email.mjs";
 import flutterwaveWebhook from "../../netlify/functions/flutterwave-webhook.mjs";
 import checkSetup from "../../netlify/functions/check-setup.mjs";
+import orderStart from "../../netlify/functions/order-start.mjs";
 
 const HANDLERS = {
   "admin": admin,
@@ -16,7 +17,8 @@ const HANDLERS = {
   "submit-order": submitOrder,
   "auth-email": authEmail,
   "flutterwave-webhook": flutterwaveWebhook,
-  "check-setup": checkSetup
+  "check-setup": checkSetup,
+  "order-start": orderStart
 };
 
 export async function onRequest(context) {

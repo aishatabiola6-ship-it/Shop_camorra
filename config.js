@@ -11,6 +11,11 @@ window.STORE_CONFIG = {
   email: "egwuenuprecious18@gmail.com",
   // Only this email can log in to the admin page (/admin) – a code is emailed to it.
   adminEmail: "egwuenuprecious18@gmail.com",
+
+  // Database (customer accounts, orders, products). These two are public by design –
+  // the database rules protect the data. Never put the service_role key here.
+  supabaseUrl: "https://tjwqiamhgqngfihkapho.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRqd3FpYW1oZ3FuZ2ZpaGthcGhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTAyMDIsImV4cCI6MjExMjIyNjIwMn0.BWxeX9HrTwxqlg51h7c9Y8fbm6EHJ-7z1HIeBLII84A",
   currency: "₦",
 
   // WhatsApp number for customer questions and order messages (international format, digits only)

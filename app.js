@@ -9,6 +9,14 @@
   const TEST_MODE = PAY_DEMO || /_TEST-/.test(CFG.flutterwave.publicKey);
   const WA = CFG.whatsapp;
   const WA_DISPLAY = "+" + WA.replace(/^(\d{3})(\d{3})(\d{3})(\d+)$/, "$1 $2 $3 $4");
+  // Real customer accounts + order history (Supabase). Without it the shop keeps its simple in-browser accounts.
+  const SB = CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase
+    ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { storageKey: "preshyAuth", persistSession: true, autoRefreshToken: true } })
+    : null;
+  async function sbSession() { if (!SB) return null; try { const { data } = await SB.auth.getSession(); return data && data.session ? data.session : null; } catch (e) { return null; } }
+  const stockOf = (p) => (p && typeof p.stock === "number" ? p.stock : Infinity);
+  const inBag = (id) => Object.entries(store.get("cart", {})).reduce((n, [k, q]) => n + (k === id || k.startsWith(id + "|") ? q : 0), 0);
+  const lowStock = (p) => (stockOf(p) > 0 && stockOf(p) <= 3 ? `<span class="lowstock">Only ${stockOf(p)} left</span>` : "");
   const waLink = (text) => "https://wa.me/" + WA + (text ? "?text=" + encodeURIComponent(text) : "");
 
   /* ---------------- storage helpers ---------------- */
@@ -103,6 +111,14 @@
     signIn(email) { store.set("session", email); updateAccountLink(); },
     signOut() { store.del("session"); updateAccountLink(); }
   };
+
+  function mirrorUser(u, name) {
+    if (!u) return;
+    const email = String(u.email || "").toLowerCase();
+    const ex = auth.users()[email] || {};
+    auth.saveUser({ ...ex, email, name: name || ex.name || (u.user_metadata && u.user_metadata.name) || "", provider: ex.provider || "email", passwordHash: "account", sb: true, uid: u.id });
+    auth.signIn(email);
+  }
 
   function updateAccountLink() {
     const u = auth.current();
@@ -208,7 +224,7 @@
           <div class="card-body">
             <h3>${esc(p.name)}</h3>
             <p class="card-sub">${esc(p.category)}${p.options ? " · " + p.options.values.length + " " + esc(p.options.label.toLowerCase()) + "s" : ""}</p>
-            <p class="price">${money(p.price)}${p.inStock === false ? ' <span class="soldout">Sold out</span>' : ""}</p>
+            <p class="price">${money(p.price)}${p.inStock === false ? ' <span class="soldout">Sold out</span>' : ""}</p>${lowStock(p)}
           </div>
         </a>
         ${heartBtn(p)}
@@ -292,7 +308,7 @@
         </div>
         <div>
           <p class="eyebrow">${esc(p.category)}</p>
-          <div class="title-row"><h1>${esc(p.name)}</h1><p class="price big">${money(p.price)}</p></div>
+          <div class="title-row"><h1>${esc(p.name)}</h1><p class="price big">${money(p.price)}</p></div>${lowStock(p)}
           <p class="lead">${esc(p.description)}</p>
 
           ${p.options ? `
@@ -482,6 +498,25 @@
   /* ----- auth views ----- */
   function viewAccount() {
     const u = auth.current();
+    if (u && SB && u.sb) {
+      return `<section class="container narrow">
+        <div class="page-title"><h1>My account</h1><button class="link" id="signOut">Sign out</button></div>
+        <div class="panel">
+          <p style="margin:0"><strong>${esc(u.name || "Customer")}</strong></p>
+          <p class="muted" style="margin:2px 0 0">${esc(u.email)}</p>
+          <form id="profileForm" class="form">
+            <label>Full name<input name="name" autocomplete="name" value="${esc(u.name || "")}"></label>
+            <label>WhatsApp number<input name="phone" type="tel" autocomplete="tel" placeholder="e.g. 0803 123 4567"></label>
+            <label>Delivery address<textarea name="address" rows="3" placeholder="House number, street, area, town/city and a nearby landmark"></textarea></label>
+            <button class="btn primary" type="submit">Save my details</button>
+          </form>
+          <p class="muted small" style="margin:10px 0 0">Saved details fill in automatically at checkout.</p>
+        </div>
+        <h2 class="section-title">My orders</h2>
+        <div id="myOrders"><p class="muted">Loading your orders…</p></div>
+        <p style="margin-top:20px"><a class="btn ghost" href="#/set-password">Change password</a></p>
+      </section>`;
+    }
     if (u) {
       return `<section class="container narrow">
         <h1>My account</h1>
@@ -555,6 +590,19 @@
 
   function viewSetPassword() {
     const u = auth.current();
+    const pend = pending.get();
+    if (SB && pend && pend.code) {
+      return `
+    <section class="container auth">
+      <h1>Create your password</h1>
+      <p class="muted">You're verified! 🎉 Choose a password for <strong>${esc(pend.email)}</strong>. You'll use it to log in on any phone.</p>
+      <form id="passwordForm" class="form">
+        <label>Password<input name="pw" type="password" minlength="6" autocomplete="new-password" required></label>
+        <label>Confirm password<input name="pw2" type="password" minlength="6" autocomplete="new-password" required></label>
+        <button class="btn primary block" type="submit">Save and continue</button>
+      </form>
+    </section>`;
+    }
     if (!u) { location.hash = "#/account"; return ""; }
     const fresh = store.get("just_verified", false);
     return `
@@ -744,6 +792,8 @@
   function bind(route) {
     // Add-to-cart buttons on cards
     app.querySelectorAll("button.add").forEach((b) => b.addEventListener("click", () => {
+      const prod = findProduct(b.dataset.id);
+      if (prod && inBag(prod.id) + 1 > stockOf(prod)) return toast(`Only ${stockOf(prod)} in stock`);
       cart.add(b.dataset.id, 1);
       toast("👜 Added to bag · <a href='#/cart'>View</a>");
     }));
@@ -790,6 +840,7 @@
       document.getElementById("addBtn").addEventListener("click", (e) => {
         const n = Math.max(1, parseInt(qty.value, 10) || 1);
         const p = findProduct(e.target.dataset.id);
+        if (inBag(p.id) + n > stockOf(p)) return toast(stockOf(p) - inBag(p.id) > 0 ? `Only ${stockOf(p) - inBag(p.id)} more available` : "You already have all we have in stock in your bag");
         cart.add(p.options && chosen ? p.id + "|" + chosen : p.id, n);
         toast(`👜 ${esc(p.name)}${p.options && chosen ? " (" + esc(chosen) + ")" : ""} added to bag · <a href='#/cart'>View</a>`);
       });
@@ -798,7 +849,10 @@
     if (route === "cart") {
       app.querySelectorAll("[data-cart]").forEach((b) => b.addEventListener("click", () => {
         const id = b.dataset.cart;
-        cart.setQty(id, (cart.items()[id] || 0) + parseInt(b.dataset.step, 10));
+        const step = parseInt(b.dataset.step, 10);
+        const prod = findProduct(id.split("|")[0]);
+        if (step > 0 && prod && inBag(prod.id) + 1 > stockOf(prod)) return toast(`Only ${stockOf(prod)} in stock`);
+        cart.setQty(id, (cart.items()[id] || 0) + step);
         render();
       }));
       app.querySelectorAll("[data-cartinput]").forEach((i) => i.addEventListener("change", () => {
@@ -814,12 +868,23 @@
 
     if (route === "checkout") {
       const btn = document.getElementById("payBtn");
-      if (btn) btn.addEventListener("click", () => {
+      if (btn) btn.addEventListener("click", async () => {
         const u = auth.current();
         const order = {
           txRef: "PE-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
           items: cart.items(), total: cart.total(), email: u.email, createdAt: new Date().toISOString()
         };
+        if (SB) {
+          // Create the order first: this reserves the stock and fixes the price on the server.
+          btn.disabled = true; btn.textContent = "Getting your order ready…";
+          const session = await sbSession();
+          const r = await callFn("order-start", { items: order.items, token: session ? session.access_token : "" });
+          btn.disabled = false; btn.textContent = "Pay " + money(cart.total());
+          if (r.status === 401) { store.set("after_login", "#/checkout"); toast("Please sign in again to check out"); location.hash = "#/account"; return; }
+          if (r.status === 409) { toast(r.body.message || "Something in your bag just sold out", 6000); await loadProducts(); location.hash = "#/cart"; render(); return; }
+          if (r.status === 200 && r.body.no) { order.txRef = r.body.no; order.total = r.body.total; }
+          else if (!(r.status === 200 && r.body.mode === "legacy")) return toast((r.body && r.body.message) || "We couldn't start your order. Please try again.", 5000);
+        }
         const paid = (resp) => {
           store.set("paid_order", { ...order, transactionId: resp && resp.transaction_id, paidAt: new Date().toISOString() });
           cart.clear();
@@ -857,6 +922,14 @@
 
     if (route === "delivery") {
       const f = document.getElementById("deliveryForm");
+      if (f && SB) sbSession().then(async (s) => {
+        if (!s) return;
+        const { data } = await SB.from("profiles").select("name,phone,address").eq("id", s.user.id).maybeSingle();
+        if (!data) return;
+        if (data.phone && !f.elements.whatsapp.value) f.elements.whatsapp.value = data.phone;
+        if (data.address && !f.elements.address.value) f.elements.address.value = data.address;
+        if (data.name && !f.elements.name.value) f.elements.name.value = data.name;
+      });
       if (f) f.addEventListener("submit", async (e) => {
         e.preventDefault();
         const btn = f.querySelector("button[type=submit]");
@@ -888,7 +961,44 @@
 
     if (route === "account") {
       const so = document.getElementById("signOut");
-      if (so) so.addEventListener("click", () => { auth.signOut(); toast("Signed out"); render(); });
+      if (so) so.addEventListener("click", async () => { if (SB) { try { await SB.auth.signOut(); } catch (e) {} } auth.signOut(); toast("Signed out"); render(); });
+      const pf = document.getElementById("profileForm");
+      if (pf && SB) {
+        sbSession().then(async (sess) => {
+          if (!sess) { auth.signOut(); render(); return; }
+          const uid = sess.user.id;
+          const prof = await SB.from("profiles").select("name,phone,address").eq("id", uid).maybeSingle();
+          if (prof.data) {
+            if (prof.data.name) pf.elements.name.value = prof.data.name;
+            pf.elements.phone.value = prof.data.phone || "";
+            pf.elements.address.value = prof.data.address || "";
+          }
+          pf.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const vals = { name: pf.elements.name.value.trim(), phone: pf.elements.phone.value.trim(), address: pf.elements.address.value.trim() };
+            const { error } = await SB.from("profiles").update(vals).eq("id", uid);
+            if (error) return toast("Couldn't save. Please try again.");
+            const cur = auth.current(); if (cur) { cur.name = vals.name; auth.saveUser(cur); }
+            toast("Details saved ✓");
+          });
+          const box = document.getElementById("myOrders");
+          const { data, error } = await SB.from("orders").select("no,created_at,status,payment,total,items").order("created_at", { ascending: false }).limit(30);
+          if (!box) return;
+          if (error) { box.innerHTML = `<p class="muted">Couldn't load your orders right now.</p>`; return; }
+          const fresh = (o) => Date.now() - new Date(o.created_at).getTime() < 3 * 3600 * 1000;
+          const list = (data || []).filter((o) => o.payment !== "pending" || (o.status === "Awaiting payment" && fresh(o)));
+          box.innerHTML = list.length ? list.map((o) => `
+            <div class="panel order-card">
+              <div class="row between" style="align-items:flex-start;flex-wrap:nowrap">
+                <div><strong>${esc(o.no)}</strong><div class="muted small">${esc(new Date(o.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }))}</div></div>
+                <span class="status-pill s-${esc(o.status.toLowerCase().replace(/[^a-z]+/g, "-"))}">${esc(o.status)}</span>
+              </div>
+              <div class="order-items">${(o.items || []).map((it) => `<div class="row between" style="flex-wrap:nowrap"><span>${esc(it.name)}${it.opt ? ` <span class="muted">(${esc(it.opt)})</span>` : ""} × ${it.qty}</span><span>${money(it.price * it.qty)}</span></div>`).join("")}</div>
+              <div class="row between"><span class="muted">Total</span><strong>${money(o.total)}</strong></div>
+              ${o.payment === "check" ? `<p class="small warn" style="margin:8px 0 0">We're checking your payment – we'll message you on WhatsApp.</p>` : ""}
+            </div>`).join("") : `<div class="empty" style="padding:24px 10px"><p class="muted">No orders yet.</p><a class="btn primary" href="#/shop">Start shopping</a></div>`;
+        });
+      }
     }
 
     if (route === "signin") {
@@ -904,7 +1014,7 @@
         const existing = users[email];
         auth.saveUser({ ...(existing || {}), email, name: name || (existing && existing.name), provider: (existing && existing.provider) || method });
 
-        if (method === "apple") {
+        if (method === "apple" && !SB) {
           auth.signIn(email);
           sendLoginEmail(email, "apple");
           return finishLogin(greet(email, !!(existing && existing.welcomed)));
@@ -931,6 +1041,12 @@
         if (result === "expired") return toast("Code expired – tap resend for a new one");
         if (result === "wrong") return toast("That code is incorrect");
         if (result === "error") return toast("Couldn't check the code. Please try again.");
+        if (SB && p.server) {
+          pending.set({ ...p, code: f.code.value.trim() });
+          store.set("just_verified", true);
+          location.hash = "#/set-password";
+          return;
+        }
         pending.clear();
         auth.signIn(p.email);
         sendLoginEmail(p.email, p.method);
@@ -953,12 +1069,31 @@
       f.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (f.pw.value !== f.pw2.value) return toast("Passwords don't match");
+        const pend = pending.get();
+        if (SB && pend && pend.code) {
+          const btn = f.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Saving…";
+          const local = auth.users()[pend.email] || {};
+          const r = await callFn("auth-email", { action: "set_password", email: pend.email, name: local.name || "", code: pend.code, token: pend.token, expires: pend.expires, password: f.pw.value });
+          if (!(r.status === 200 && r.body.ok)) { btn.disabled = false; btn.textContent = "Save and continue"; return toast((r.body && r.body.message) || "Couldn't save your password. Please try again.", 5000); }
+          const { data, error } = await SB.auth.signInWithPassword({ email: pend.email, password: f.pw.value });
+          if (error || !data || !data.user) { btn.disabled = false; btn.textContent = "Save and continue"; return toast("Password saved – please log in.", 5000); }
+          pending.clear();
+          mirrorUser(data.user, local.name);
+          sendLoginEmail(pend.email, pend.method);
+          return done(greet(pend.email, !r.body.created));
+        }
+        if (SB && auth.current() && auth.current().sb) {
+          const { error } = await SB.auth.updateUser({ password: f.pw.value });
+          if (error) return toast("Couldn't change your password. Please try again.");
+          toast("Password changed ✓"); location.hash = "#/account"; return;
+        }
         const u = auth.current();
         u.passwordHash = await hash(u.email + ":" + f.pw.value);
         auth.saveUser(u);
         done("Password saved · " + greet(u.email, false));
       });
-      document.getElementById("skipPw").addEventListener("click", () => {
+      const skip = document.getElementById("skipPw");
+      if (skip) skip.addEventListener("click", () => {
         if (store.get("just_verified", false)) done(greet(auth.current().email, false));
         else location.hash = "#/account";
       });
@@ -969,6 +1104,15 @@
       f.addEventListener("submit", async (e) => {
         e.preventDefault();
         const email = f.elements.email.value.trim().toLowerCase();
+        if (SB) {
+          const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+          const { data, error } = await SB.auth.signInWithPassword({ email, password: f.pw.value });
+          btn.disabled = false;
+          if (error || !data || !data.user) return toast("Incorrect email or password. Forgot it? Get a code by email instead.", 5000);
+          mirrorUser(data.user);
+          sendLoginEmail(email, "password");
+          return finishLogin(greet(email, true));
+        }
         const u = auth.users()[email];
         if (!u || !u.passwordHash) return toast("No password set for this email. Use a code instead.");
         if ((await hash(email + ":" + f.pw.value)) !== u.passwordHash) return toast("Incorrect password");
@@ -1018,6 +1162,15 @@
         if (list.length) { PRODUCTS = list; store.set("sheet_products", list); }
       } catch (e) { /* keep cached / built-in list */ }
     }
+  }
+
+  if (SB) {
+    sbSession().then((sess) => {
+      const cur = auth.current();
+      if (sess) { if (!cur || cur.email !== String(sess.user.email).toLowerCase()) { mirrorUser(sess.user); render(); } }
+      else if (cur) { auth.signOut(); if (["account", "checkout"].includes(parse().parts[0] || "")) render(); }
+    });
+    SB.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") { auth.signOut(); } });
   }
 
   window.addEventListener("hashchange", render);

@@ -371,3 +371,13 @@ code { background: var(--soft); padding: 1px 6px; border-radius: 6px; }
   .banner h2 { font-size: 2rem; }
 }
 .soldout { display:inline-block; margin-left:6px; font-size:.7rem; font-weight:700; color:#fff; background:#8c7382; padding:2px 8px; border-radius:999px; vertical-align:middle; }
+
+/* ---------- stock + customer orders ---------- */
+.lowstock { display:inline-block; margin-top:4px; font-size:.72rem; font-weight:700; color:#b26a00; background:#fff3e0; padding:2px 8px; border-radius:999px; }
+.order-card { margin-top: 10px; }
+.order-items { margin: 10px 0; padding: 8px 0; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); font-size: .9rem; display: grid; gap: 4px; }
+.status-pill { flex: none; font-size: .72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--rose-soft); color: var(--rose); white-space: nowrap; }
+.status-pill.s-delivered { background: #e6f7ec; color: var(--ok); }
+.status-pill.s-out-for-delivery, .status-pill.s-packed { background: #e8f0fe; color: #1a56c4; }
+.status-pill.s-cancelled { background: #eee; color: #666; }
+.status-pill.s-awaiting-payment { background: #fff3e0; color: #b26a00; }

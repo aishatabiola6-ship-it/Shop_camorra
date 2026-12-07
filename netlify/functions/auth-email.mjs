@@ -3,16 +3,17 @@
  *   action "code"   – email a 6-digit code (valid 10 minutes) and return a signed token
  *   action "verify" – check the code the customer typed against that token
  *   action "login"  – email a "Welcome" (first time) or "New sign-in" notice
+ *   action "set_password" – (Supabase) after a confirmed code, create the account or set a new password
  *
  * The code itself is never sent back to the browser – only an HMAC signature of it,
  * so it can't be read from the page. Uses SHEET_TOKEN as the signing secret.
  */
 import crypto from "node:crypto";
-import { json, clip, loadSite, sendEmail, emailLayout, escHtml, env } from "../lib/shared.mjs";
+import { json, clip, loadSite, sendEmail, emailLayout, escHtml, env, supa, signingSecret, emailScriptUrl } from "../lib/shared.mjs";
 
 const isEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const sign = (email, code, expires) =>
-  crypto.createHmac("sha256", env("SHEET_TOKEN")).update(`${email}|${code}|${expires}`).digest("hex");
+  crypto.createHmac("sha256", signingSecret()).update(`${email}|${code}|${expires}`).digest("hex");
 const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 // Any unexpected crash is logged (Netlify -> Logs -> Functions -> auth-email) instead of failing silently.
@@ -27,11 +28,11 @@ export default async (req) => {
 
 async function handle(req) {
   if (req.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" });
-  if (!env("SHEET_WEBHOOK_URL") || !env("SHEET_TOKEN")) return json(503, { ok: false, error: "not_configured" });
+  if (!emailScriptUrl() || !signingSecret()) return json(503, { ok: false, error: "not_configured" });
 
   let b;
   try { b = await req.json(); } catch (e) { return json(400, { ok: false, error: "bad_request" }); }
-  const action = clip(b.action, 10);
+  const action = clip(b.action, 20);
   const email = clip(b.email, 120).toLowerCase();
   const name = clip(b.name, 80);
   if (!isEmail(email)) return json(400, { ok: false, error: "bad_email" });
@@ -43,6 +44,26 @@ async function handle(req) {
     if (!/^\d{6}$/.test(code) || !token) return json(200, { ok: false, error: "wrong_code" });
     if (Date.now() > expires) return json(200, { ok: false, error: "expired" });
     return json(200, same(sign(email, code, expires), token) ? { ok: true } : { ok: false, error: "wrong_code" });
+  }
+
+  if (action === "set_password") {
+    if (!supa.on()) return json(503, { ok: false, error: "not_configured" });
+    const code = clip(b.code, 6), expires = Number(b.expires) || 0, token = clip(b.token, 64);
+    const password = String(b.password || "");
+    if (!/^\d{6}$/.test(code) || !token || !same(sign(email, code, expires), token)) return json(200, { ok: false, error: "wrong_code", message: "Your code didn't match. Please request a new one." });
+    if (Date.now() > expires + 20 * 60 * 1000) return json(200, { ok: false, error: "expired", message: "That code has expired. Please request a new one." });
+    if (password.length < 6 || password.length > 72) return json(200, { ok: false, error: "weak_password", message: "Use at least 6 characters." });
+    const found = await supa.rest("profiles?select=id&email=eq." + encodeURIComponent(email));
+    const id = found.ok && Array.isArray(found.data) && found.data[0] ? found.data[0].id : null;
+    let r;
+    if (id) {
+      r = await supa.auth("admin/users/" + id, { method: "PUT", body: { password, email_confirm: true, ...(name ? { user_metadata: { name } } : {}) } });
+      if (r.ok && name) await supa.rest("profiles?id=eq." + id, { method: "PATCH", body: { name }, prefer: "return=minimal" });
+    } else {
+      r = await supa.auth("admin/users", { method: "POST", body: { email, password, email_confirm: true, user_metadata: { name } } });
+    }
+    if (!r.ok) return json(502, { ok: false, error: "account_error", message: "We couldn't save your account. Please try again." });
+    return json(200, { ok: true, created: !id });
   }
 
   let config = {};

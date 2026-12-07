@@ -11,7 +11,7 @@
  *   - "flutterwave-signature" header = base64 HMAC-SHA256 of the body using the secret hash (newer webhooks)
  */
 import crypto from "node:crypto";
-import { verifyTransaction, sendToSheet, env } from "../lib/shared.mjs";
+import { verifyTransaction, sendToSheet, env, supa } from "../lib/shared.mjs";
 
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
@@ -48,7 +48,20 @@ export default async (req) => {
 
   // Never trust the webhook body alone – confirm with Flutterwave.
   const v = await verifyTransaction({ transactionId: id, txRef: d.tx_ref || d.reference });
-  if (v.ok) {
+  if (v.ok && supa.on()) {
+    const t = v.data;
+    // Mark the order paid if the customer hasn't sent their details yet (submit-order does the full check).
+    const r = await supa.rest("orders?select=total,payment&no=eq." + encodeURIComponent(t.tx_ref));
+    const o = r.ok && Array.isArray(r.data) ? r.data[0] : null;
+    if (o && o.payment === "pending") {
+      const full = t.currency === "NGN" && Number(t.amount) >= Number(o.total);
+      await supa.rest("orders?no=eq." + encodeURIComponent(t.tx_ref), {
+        method: "PATCH", prefer: "return=minimal",
+        body: { payment: full ? "paid" : "check", paid: Math.round(Number(t.amount)), pay_ref: String(t.id), ...(full ? { status: "Processing" } : {}), updated_at: new Date().toISOString() }
+      });
+      console.log("[webhook] order", t.tx_ref, full ? "marked paid" : "needs checking");
+    }
+  } else if (v.ok) {
     const t = v.data;
     await sendToSheet({
       ref: t.tx_ref,

@@ -1,61 +1,78 @@
-# Deploy Preshy Emporium on Cloudflare Pages
+# Deploy Preshy Emporium (Cloudflare Pages + Supabase)
 
-The website and its backend (sign-in emails, orders, payments, admin page) run on **Cloudflare Pages** (free).
-You deploy it yourself from your Cloudflare account. No build step is needed.
+- **Cloudflare Pages** hosts the website and its small server (`/api/...`).
+- **Supabase** (project "Preshy Emporium", `tjwqiamhgqngfihkapho`) holds customer accounts, orders and products with stock.
+- **Gmail** sends every email from the admin address, **egwuenuprecious18@gmail.com**, through a tiny Google script (no spreadsheet).
 
-## 1. Create the project (one time)
+No build step. You deploy it yourself from your Cloudflare account.
 
-1. Log in at **dash.cloudflare.com** → **Workers & Pages** → **Create** → **Pages** tab → **Connect to Git**.
-2. Pick GitHub → repository **Shop_camorra**.
-3. Settings:
-   - **Production branch:** `claude/clever-keller-8zg6mw`
-   - **Framework preset:** None
-   - **Build command:** *(leave empty)*
-   - **Build output directory:** `/` (or `.`)
-4. Click **Save and Deploy**. You get an address like `preshy-emporium.pages.dev`.
+---
 
-The file `wrangler.toml` already turns on the `nodejs_compat` setting the backend needs.
+## 1. Email script (in the admin Gmail – once)
 
-## 2. Add the secret settings
+Signed in as **egwuenuprecious18@gmail.com**:
 
-**Project → Settings → Variables and Secrets → Add** (type **Secret**, environment **Production**):
+1. Go to **script.google.com** → **New project**. Delete what's there and paste all of `automation/email-script.gs`.
+2. On the line `const TOKEN = "PASTE-YOUR-SECRET-PHRASE-HERE";` put a long secret phrase you make up. Save.
+3. In the function drop-down choose **setup** → **▶ Run** → allow access.
+4. **Deploy → New deployment → ⚙ → Web app**. Execute as **Me**, Who has access **Anyone** → **Deploy**.
+5. Copy the **Web app URL** (ends in `/exec`).
+
+## 2. Supabase (already set up)
+
+The database, security rules, stock rules, photo storage and the 32 products are already loaded.
+
+1. Open **supabase.com/dashboard → Preshy Emporium → Project Settings → API Keys**.
+   Copy the **service_role / secret** key. It goes only into Cloudflare (step 4) – never into the website or chat.
+2. **Authentication → Sign In / Providers → Email**: turn **off** "Allow new users to sign up".
+   (Customers still sign up on the shop – the shop creates accounts after checking the emailed code.)
+
+## 3. Create the Cloudflare project
+
+1. **dash.cloudflare.com → Workers & Pages → Create → Pages → Connect to Git** → GitHub → **Shop_camorra**.
+2. Production branch **`claude/clever-keller-8zg6mw`**, Framework **None**, Build command *(empty)*, Build output directory **`/`**.
+3. **Save and Deploy**. You get an address like `preshy-emporium.pages.dev`.
+
+## 4. Add the secret settings
+
+**Project → Settings → Variables and Secrets → Add** (type **Secret**, Production):
 
 | Name | Value |
 |---|---|
-| `SHEET_WEBHOOK_URL` | the Google Apps Script web-app URL (ends in `/exec`) |
-| `SHEET_TOKEN` | the secret phrase from the Google script's TOKEN line |
-| `FLW_SECRET_KEY` | Flutterwave secret key (only if using Flutterwave) |
-| `FLW_WEBHOOK_HASH` | Flutterwave webhook secret hash (only if using Flutterwave) |
-| `ADMIN_PASSWORD` | *(optional)* backup password for /admin |
+| `SUPABASE_URL` | `https://tjwqiamhgqngfihkapho.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | the service_role key from step 2 |
+| `EMAIL_SCRIPT_URL` | the Web app URL from step 1 |
+| `EMAIL_TOKEN` | the secret phrase from step 1 |
+| `FLW_SECRET_KEY` | Flutterwave secret key (while using Flutterwave) |
+| `FLW_WEBHOOK_HASH` | Flutterwave webhook secret hash (while using Flutterwave) |
 
-Then **Deployments → ⋯ on the latest → Retry deployment** so the settings take effect.
+Then **Deployments → ⋯ on the latest → Retry deployment**.
 
-## 3. Update the Google script (for the admin page)
+## 5. Check
 
-Paste the newest `automation/google-apps-script.gs` into Extensions → Apps Script, put your TOKEN and
-OWNER_EMAIL back in, Save, run **setupAdmin** once (allow Google Drive), then
-**Deploy → Manage deployments → ✏️ → New version → Deploy**.
+- `https://<your-project>.pages.dev/api/check-setup` → everything ✅ (it also says which Gmail sends the emails).
+- `https://<your-project>.pages.dev/admin` → type **egwuenuprecious18@gmail.com**, enter the emailed code.
+- Place a test order and see it in the admin page and under **Account → My orders**.
 
-## 4. Check
+## What customers and the owner get
 
-- Open `https://<your-project>.pages.dev/api/check-setup` – everything should be ✅.
-- Open `https://<your-project>.pages.dev/admin`, type **egwuenuprecious18@gmail.com**, use the emailed code,
-  then **Products → Import my current products** (once).
+- **Customers:** sign up with an emailed code + password (works on any phone), saved delivery details,
+  **My orders** with live status, "Only N left" / "Sold out", stock reserved when they pay.
+- **Owner (/admin):** login by emailed code; orders with Paid / Not paid and status
+  (Processing → Packed → Out for delivery → Delivered, or Cancelled – which puts the stock back);
+  products with price, stock quantity, photos (stored in Supabase), add / edit / delete.
+- **Emails** (all from egwuenuprecious18@gmail.com): sign-in codes, welcome, new sign-in,
+  order confirmation, new-order alert to the owner, admin login codes.
 
 ## Addresses
 
-- Shop: `https://<your-project>.pages.dev`
-- Admin: `https://<your-project>.pages.dev/admin`
-- Webhooks: `https://<your-project>.pages.dev/api/flutterwave-webhook`
-- Setup check: `https://<your-project>.pages.dev/api/check-setup`
+- Shop: `/` · Admin: `/admin` · Setup check: `/api/check-setup` · Flutterwave webhook: `/api/flutterwave-webhook`
 
 ## Deploying changes
 
-Every push to the production branch redeploys automatically. To decide yourself when it goes live:
-**Settings → Builds → Branch control → turn off automatic deployments**, then use
-**Deployments → Create deployment** when you're ready.
+Every push to the production branch redeploys. To publish only when you choose:
+**Settings → Builds → Branch control → turn off automatic deployments**, then **Deployments → Create deployment**.
 
 ## Custom domain
 
-**Project → Custom domains → Set up a domain** (e.g. preshyemporium.com). Cloudflare shows no
-"powered by" badge.
+**Project → Custom domains → Set up a domain**. No "powered by" badge.

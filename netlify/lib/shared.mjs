@@ -4,8 +4,9 @@
  * Environment variables (Netlify -> Project configuration -> Environment variables):
  *   FLW_SECRET_KEY     Flutterwave SECRET key (FLWSECK_TEST-... or FLWSECK-...)
  *   FLW_WEBHOOK_HASH   Any secret phrase; the same text goes in Flutterwave -> Settings -> Webhooks -> Secret hash
- *   SHEET_WEBHOOK_URL  The Google Apps Script web-app URL (see automation/SETUP.md)
- *   SHEET_TOKEN        Any secret phrase; the same text goes in the Apps Script TOKEN line
+ *   EMAIL_SCRIPT_URL   The Gmail email script web-app URL (automation/email-script.gs) – old name SHEET_WEBHOOK_URL
+ *   EMAIL_TOKEN        Secret phrase; the same text goes in the email script's TOKEN line – old name SHEET_TOKEN
+ *   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY  Database (orders, products, accounts)
  */
 import "./win.mjs";
 import "../../config.js";        // window.STORE_CONFIG
@@ -22,6 +23,11 @@ export function env(name) {
   const v = src[name];
   return v == null ? "" : String(v).trim();
 }
+// The Gmail email script (sends every email from the admin's Gmail). Old setting names still work.
+export const emailScriptUrl = () => env("EMAIL_SCRIPT_URL") || env("SHEET_WEBHOOK_URL");
+export const emailToken = () => env("EMAIL_TOKEN") || env("SHEET_TOKEN");
+// Secret used to sign login codes and admin logins.
+export const signingSecret = () => emailToken() || env("SUPABASE_SERVICE_ROLE_KEY");
 
 export const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -36,8 +42,8 @@ export async function verifyTransaction({ transactionId, txRef }) {
   const byId = transactionId && /^\d+$/.test(String(transactionId));
   if (!byId && !txRef) return { configured: true, ok: false, reason: "no payment reference" };
   const url = byId
-    ? `https://api.flutterwave.com/v3/transactions/${transactionId}/verify`
-    : `https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref=${encodeURIComponent(txRef)}`;
+    ? `${env("FLW_API_BASE") || "https://api.flutterwave.com"}/v3/transactions/${transactionId}/verify`
+    : `${env("FLW_API_BASE") || "https://api.flutterwave.com"}/v3/transactions/verify_by_reference?tx_ref=${encodeURIComponent(txRef)}`;
   try {
     const r = await fetch(url, { headers: { Authorization: `Bearer ${key}` } });
     const body = await r.json().catch(() => ({}));
@@ -54,14 +60,73 @@ export async function verifyTransaction({ transactionId, txRef }) {
  * 1st choice: the copies shipped with the function (netlify.toml -> included_files).
  * Backup: download them from the live site.
  */
-/** Products managed on the admin page (Google Sheet "Products" tab). Cached for 60 seconds. */
+/* ===================== Supabase (database, accounts, photos) =====================
+ * Settings: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (server only – never put the service key in the website).
+ */
+export const supa = {
+  on: () => !!(env("SUPABASE_URL") && env("SUPABASE_SERVICE_ROLE_KEY")),
+  base: () => env("SUPABASE_URL").replace(/\/+$/, ""),
+  headers(extra) { const k = env("SUPABASE_SERVICE_ROLE_KEY"); return { apikey: k, Authorization: "Bearer " + k, ...extra }; },
+  async call(path, { method = "GET", body, prefer, raw, contentType } = {}) {
+    try {
+      const r = await fetch(this.base() + path, {
+        method,
+        headers: this.headers({ ...(raw ? { "Content-Type": contentType || "application/octet-stream" } : body !== undefined ? { "Content-Type": "application/json" } : {}), ...(prefer ? { Prefer: prefer } : {}) }),
+        body: raw ? raw : body !== undefined ? JSON.stringify(body) : undefined
+      });
+      const text = await r.text();
+      let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+      if (!r.ok) console.error(`[supabase] ${method} ${path.split("?")[0]} → ${r.status} ${typeof data === "string" ? data.slice(0, 200) : JSON.stringify(data).slice(0, 300)}`);
+      return { ok: r.ok, status: r.status, data };
+    } catch (e) {
+      console.error("[supabase] could not reach Supabase:", e && e.message);
+      return { ok: false, status: 0, data: null };
+    }
+  },
+  rest(path, opts) { return this.call("/rest/v1/" + path, opts); },
+  auth(path, opts) { return this.call("/auth/v1/" + path, opts); },
+  /** The signed-in customer for an access token from the website, or null. */
+  async userFromToken(token) {
+    if (!token) return null;
+    try {
+      const r = await fetch(this.base() + "/auth/v1/user", { headers: { apikey: env("SUPABASE_SERVICE_ROLE_KEY"), Authorization: "Bearer " + token } });
+      if (!r.ok) return null;
+      const u = await r.json();
+      return u && u.id ? u : null;
+    } catch (e) { return null; }
+  },
+  photoUrl(name) { return this.base() + "/storage/v1/object/public/product-photos/" + name; }
+};
+
+// Supabase row -> website product
+export const rowToProduct = (r) => ({ ...(r.data || {}), id: r.id, price: Number(r.price), stock: Number(r.stock), inStock: Number(r.stock) > 0, sort: r.sort });
+// website product -> Supabase row
+export function productToRow(p, sort) {
+  const data = {
+    name: p.name, category: p.category || "Other", color: p.color || "#9c2a56",
+    images: p.images || [], description: p.description || "", features: p.features || [], howItWorks: p.howItWorks || []
+  };
+  if (p.note) data.note = p.note;
+  if (p.options && p.options.values && p.options.values.length) data.options = p.options;
+  const stock = p.stock != null && p.stock !== "" ? Math.max(0, Math.floor(Number(p.stock) || 0)) : p.inStock === false ? 0 : 10;
+  return { id: p.id, data, price: Math.round(Number(p.price)), stock, sort: sort != null ? sort : (p.sort || 0), updated_at: new Date().toISOString() };
+}
+
+/** Products managed on the admin page: Supabase if set up, otherwise the Google Sheet "Products" tab. Cached 60s. */
 let sheetCache = { at: 0, list: null };
 export async function sheetProducts({ fresh = false } = {}) {
   if (!fresh && sheetCache.list && Date.now() - sheetCache.at < 60000) return sheetCache.list;
-  if (!env("SHEET_WEBHOOK_URL")) return null;
-  const r = await callScript({ action: "products_list" });
-  if (!r.ok || !r.body) return null;
-  const list = globalThis.parseProductRows([r.body.head || [], ...(r.body.rows || [])]);
+  let list = null;
+  if (supa.on()) {
+    const r = await supa.rest("products?select=*&order=sort.asc,id.asc");
+    if (!r.ok || !Array.isArray(r.data)) return null;
+    list = r.data.map(rowToProduct);
+  } else {
+    if (!env("SHEET_WEBHOOK_URL")) return null;
+    const r = await callScript({ action: "products_list" });
+    if (!r.ok || !r.body) return null;
+    list = globalThis.parseProductRows([r.body.head || [], ...(r.body.rows || [])]);
+  }
   sheetCache = { at: Date.now(), list };
   return list;
 }
@@ -124,14 +189,14 @@ export async function sendToSheet(payload) {
 
 /** Same as sendToSheet but returns { ok, error } with Google's error message. */
 export async function callScript(payload) {
-  const url = env("SHEET_WEBHOOK_URL");
-  if (!url) { console.error("[sheet] SHEET_WEBHOOK_URL is not set"); return { ok: false, error: "SHEET_WEBHOOK_URL is not set in Netlify" }; }
+  const url = emailScriptUrl();
+  if (!url) { console.error("[email] EMAIL_SCRIPT_URL is not set"); return { ok: false, error: "EMAIL_SCRIPT_URL is not set" }; }
   const what = payload.action === "email" ? `email "${String(payload.subject || "").slice(0, 60)}"` : payload.action ? `action ${payload.action}` : `order row ${payload.ref}`;
   try {
     const r = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...payload, token: env("SHEET_TOKEN") }),
+      body: JSON.stringify({ ...payload, token: emailToken() }),
       redirect: "follow"
     });
     const text = await r.text();

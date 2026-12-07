@@ -2,10 +2,13 @@
  * Called by the website when the customer submits their delivery details after paying.
  * 1. Recalculates the order total from the real prices.
  * 2. Asks Flutterwave whether the payment really succeeded for the right amount.
- * 3. Saves the order to the Google Sheet and emails Preshy.
+ * 3. Saves the order (Supabase: marks it paid and saves the customer's details; otherwise the Google Sheet)
+ *    and emails the shop owner.
  * 4. Emails the customer an order confirmation (only when the payment is verified).
  */
-import { json, clip, verifyTransaction, loadSite, priceOrder, waNumber, sendToSheet, sendEmail, emailLayout, escHtml } from "../lib/shared.mjs";
+import { json, clip, verifyTransaction, loadSite, priceOrder, waNumber, sendToSheet, sendEmail, emailLayout, escHtml, supa } from "../lib/shared.mjs";
+
+const naira = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
 
 export default async (req) => {
   if (req.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" });
@@ -32,7 +35,18 @@ export default async (req) => {
   let products = [], config = {};
   try { ({ products, config } = await loadSite(new URL(req.url).origin)); }
   catch (e) { /* keep defaults */ }
-  const { total, lines } = priceOrder(products, b.items);
+  let { total, lines } = priceOrder(products, b.items);
+
+  // Supabase: the order was created at checkout (order-start); use its saved items and total.
+  let dbOrder = null;
+  if (supa.on()) {
+    const r = await supa.rest("orders?select=*&no=eq." + encodeURIComponent(order.ref));
+    dbOrder = r.ok && Array.isArray(r.data) ? r.data[0] : null;
+    if (!dbOrder) return json(404, { ok: false, error: "order_not_found", message: "We couldn't find this order. Please contact us on WhatsApp." });
+    total = dbOrder.total;
+    lines = (dbOrder.items || []).map((it) => `${it.name}${it.opt ? ` (${it.label || "Option"}: ${it.opt})` : ""} x${it.qty} = ${naira(it.price * it.qty)}`);
+    if (!order.email) order.email = dbOrder.email || "";
+  }
 
   let verified = false;
   let problem = v.reason || "";
@@ -46,6 +60,28 @@ export default async (req) => {
   }
 
   const customerEmail = order.email || (v.ok && v.data.customer ? v.data.customer.email : "");
+
+  if (dbOrder) {
+    const upd = await supa.rest("orders?no=eq." + encodeURIComponent(order.ref), {
+      method: "PATCH", prefer: "return=minimal",
+      body: {
+        name: order.name, phone: order.whatsapp, address: order.address, note: order.note || null,
+        payment: verified ? "paid" : "check", paid: v.ok ? Math.round(Number(v.data.amount)) : null,
+        pay_ref: v.ok ? String(v.data.id) : order.transactionId || null,
+        ...(verified && dbOrder.status === "Awaiting payment" ? { status: "Processing" } : {}),
+        updated_at: new Date().toISOString()
+      }
+    });
+    if (dbOrder.user_id) {
+      await supa.rest("profiles?id=eq." + dbOrder.user_id, { method: "PATCH", prefer: "return=minimal", body: { name: order.name, phone: order.whatsapp, address: order.address } });
+    }
+    const ownerTo = config.adminEmail || config.email;
+    if (ownerTo) await sendEmail(ownerAlert(config, order, ownerTo, lines, total, v, verified, problem));
+    let customerEmailed = false;
+    if (verified && customerEmail) customerEmailed = await sendEmail(orderConfirmation(config, order, customerEmail, lines, v.data.amount));
+    return json(200, { ok: true, verified, saved: upd.ok, customerEmailed, problem: verified ? "" : problem });
+  }
+
   const saved = await sendToSheet({
     ref: order.ref,
     status: verified ? "PAID ✓ – arrange delivery" : "⚠ CHECK PAYMENT – " + problem,
@@ -70,6 +106,28 @@ export default async (req) => {
 
   return json(200, { ok: true, verified, saved, customerEmailed, problem: verified ? "" : problem });
 };
+
+// Email to the shop owner for every order (sent from the admin Gmail, to the admin email).
+function ownerAlert(config, order, to, lines, total, v, verified, problem) {
+  const wa = "https://wa.me/" + waNumber(order.whatsapp);
+  const paid = v.ok ? naira(v.data.amount) : "?";
+  const rows = [
+    ["Order ref", order.ref], ["Paid", paid + " (order total " + naira(total) + ")"], ["Name", order.name],
+    ["WhatsApp", order.whatsapp], ["Address", order.address], ...(order.note ? [["Note", order.note]] : [])
+  ];
+  return {
+    to,
+    subject: (verified ? "✅ New paid order " : "⚠️ Order to check ") + order.ref + " – " + order.name,
+    text: [verified ? "A new order has been PAID and verified." : "An order came in but the payment could NOT be verified: " + problem + ". Check your payment dashboard before sending.", "",
+      ...rows.map(([k, x]) => k + ": " + x), "", "Items:", ...lines, "", "Message the customer about the delivery date and fee:", wa, "", "Manage orders: your shop's /admin page"].join("\n"),
+    html: emailLayout(config, verified ? "New paid order 🎉" : "Order to check ⚠️", `
+      <p>${verified ? "A new order has been <b>paid and verified</b>." : "An order came in but the payment could <b>not</b> be verified (" + escHtml(problem) + "). Check your payment dashboard before sending anything."}</p>
+      <table style="width:100%;border-collapse:collapse;font-size:14px">${rows.map(([k, x]) => `<tr><td style="padding:6px 0;color:#7a6070;width:110px">${escHtml(k)}</td><td style="padding:6px 0">${escHtml(x)}</td></tr>`).join("")}</table>
+      <p style="margin:14px 0 4px"><b>Items</b></p>
+      <div style="background:#f6eef3;border-radius:10px;padding:10px 14px;font-size:14px">${lines.map((l) => escHtml(l)).join("<br>")}</div>
+      <p style="margin:22px 0"><a href="${escHtml(wa)}" style="background:#25d366;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">WhatsApp the customer</a></p>`)
+  };
+}
 
 function orderConfirmation(config, order, to, lines, paid) {
   const store = config.name || "Preshy Emporium";

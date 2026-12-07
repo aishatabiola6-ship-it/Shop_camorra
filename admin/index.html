@@ -246,15 +246,15 @@ input:focus,textarea:focus,select:focus{outline:2px solid #c4457a;border-color:t
   async function showOrders(fresh) {
     if (!orders || fresh) {
       loading();
-      try { const j = await api("orders"); statuses = j.statuses; orders = toObjects(j.head, j.rows).reverse(); }
+      try { const j = await api("orders"); statuses = j.statuses; orders = j.orders ? j.orders : toObjects(j.head, j.rows).reverse(); }
       catch (err) { return errorBox(err.message, () => showOrders(true)); }
     }
     if (tab !== "orders") return;
-    const isTodo = (o) => /arrange delivery|waiting for delivery|arranged|check/i.test(o.status);
+    const isTodo = (o) => o.payment ? (o.payment !== "pending" && !/delivered|cancelled/i.test(o.status)) : /arrange delivery|waiting for delivery|arranged|check/i.test(o.status);
     const today = new Date().toDateString();
-    const todays = orders.filter((o) => new Date(o.date).toDateString() === today);
+    const todays = orders.filter((o) => new Date(o.created || o.date).toDateString() === today && (!o.payment || o.payment !== "pending"));
     const paidToday = todays.reduce((s, o) => s + (Number(String(o.amount).replace(/[^\d.]/g, "")) || 0), 0);
-    const list = orders.filter((o) => orderFilter === "all" ? true : orderFilter === "todo" ? isTodo(o) : /delivered/i.test(o.status));
+    const list = orders.filter((o) => orderFilter === "all" ? !(o.payment === "pending" && o.status === "Cancelled") : orderFilter === "todo" ? isTodo(o) : orderFilter === "unpaid" ? o.payment === "pending" && o.status === "Awaiting payment" : /delivered/i.test(o.status));
     main().innerHTML = `
       <div class="pagehead"><h2>Orders</h2><button class="btn ghost sm" id="refresh">↻ Refresh</button></div>
       <div class="stats">
@@ -263,7 +263,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #c4457a;border-color:t
         <div class="stat"><b>${money(paidToday)}</b><span>Paid today</span></div>
       </div>
       <div class="filters">
-        ${[["todo", "To deliver"], ["done", "Delivered"], ["all", "All orders"]].map(([k, l]) => `<button class="chip ${orderFilter === k ? "on" : ""}" data-f="${k}">${l}</button>`).join("")}
+        ${[["todo", "To deliver"], ["done", "Delivered"], ["all", "All orders"]].concat(orders.some((o) => o.payment) ? [["unpaid", "Not paid yet"]] : []).map(([k, l]) => `<button class="chip ${orderFilter === k ? "on" : ""}" data-f="${k}">${l}</button>`).join("")}
       </div>
       ${list.length ? list.map(orderCard).join("") : `<div class="empty"><h3>No orders here yet</h3><p class="muted">New paid orders show up here automatically.</p></div>`}`;
     $("refresh").onclick = () => showOrders(true);
@@ -282,7 +282,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #c4457a;border-color:t
   function orderCard(o) {
     const opts = statuses.includes(o.status) ? statuses : [o.status, ...statuses];
     return `<div class="card order">
-      <div class="head"><div><div class="ref">${esc(o.name || "Customer")} · ${esc(o.amount ? money(String(o.amount).replace(/[^\d.]/g, "")) : "")}</div><div class="date">${esc(o.date)} · ${esc(o.ref)}</div></div><span class="pill ${statusClass(o.status)}">${esc(o.status)}</span></div>
+      <div class="head"><div><div class="ref">${esc(o.name || "Customer")} · ${esc(o.amount ? money(String(o.amount).replace(/[^\d.]/g, "")) : o.total ? money(o.total) : "")}</div><div class="date">${esc(o.date)} · ${esc(o.ref)}</div></div><div style="text-align:right"><span class="pill ${statusClass(o.status)}">${esc(o.status)}</span>${o.payment ? `<div style="margin-top:4px"><span class="pill ${o.payment === "paid" ? "ok" : o.payment === "check" ? "warn" : "grey"}">${o.payment === "paid" ? "Paid ✓" : o.payment === "check" ? "⚠ Check payment" : "Not paid"}</span></div>` : ""}</div></div>
       ${o.items ? `<div class="items">${esc(o.items)}</div>` : ""}
       ${o.address ? `<div class="kv">📍 ${esc(o.address)}</div>` : ""}
       ${o.whatsapp ? `<div class="kv">📱 ${esc(o.whatsapp)}</div>` : ""}
@@ -322,7 +322,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #c4457a;border-color:t
       <div class="plist">${list.map((p) => `
         <div class="pitem" data-id="${esc(p.id)}">
           ${p.images && p.images[0] ? `<img src="${esc(imgSrc(p.images[0]))}" alt="" loading="lazy">` : `<div class="noimg"></div>`}
-          <div class="info"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.category)}${p.inStock === false ? " · <b style='color:#b3261e'>Sold out</b>" : ""}</div><div class="pr">${money(p.price)}</div></div>
+          <div class="info"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.category)}${p.inStock === false ? " · <b style='color:#b3261e'>Sold out</b>" : typeof p.stock === "number" ? " · " + (p.stock <= 3 ? "<b style='color:#b26a00'>" + p.stock + " left</b>" : p.stock + " in stock") : ""}</div><div class="pr">${money(p.price)}</div></div>
           <label class="switch" title="In stock" onclick="event.stopPropagation()"><input type="checkbox" data-stock="${esc(p.id)}" ${p.inStock === false ? "" : "checked"}><span></span></label>
         </div>`).join("")}</div>
       <p class="hint" style="text-align:center;margin-top:14px">Green switch = in stock. Tap a product to edit it.</p>`;
@@ -331,7 +331,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #c4457a;border-color:t
     main().querySelectorAll(".pitem").forEach((el) => el.onclick = () => go("edit", el.dataset.id));
     main().querySelectorAll("[data-stock]").forEach((cb) => cb.onchange = async () => {
       const p = products.find((x) => x.id === cb.dataset.stock); cb.disabled = true;
-      try { await api("product_save", { product: Object.assign({}, p, { inStock: cb.checked }) }); p.inStock = cb.checked; toast(cb.checked ? "Back in stock ✓" : "Marked sold out"); showProducts(); }
+      try { const upd = typeof p.stock === "number" ? { stock: cb.checked ? Math.max(p.stock, 10) : 0 } : { inStock: cb.checked }; await api("product_save", { product: Object.assign({}, p, upd) }); Object.assign(p, upd, { inStock: cb.checked }); toast(cb.checked ? "Back in stock ✓" : "Marked sold out"); showProducts(); }
       catch (err) { toast(err.message, 4000); cb.checked = !cb.checked; cb.disabled = false; }
     });
   }
@@ -359,7 +359,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid #c4457a;border-color:t
           <div><label for="f-cat">Category</label><input type="text" id="f-cat" list="cats" value="${esc(d.category)}" placeholder="For Her"><datalist id="cats">${cats.map((c) => `<option value="${esc(c)}">`).join("")}</datalist></div>
         </div>
 
-        <div class="stockrow"><div><b>In stock</b><div class="hint" style="margin:0">Turn off to show "Sold out"</div></div><label class="switch"><input type="checkbox" id="f-stock" ${d.inStock === false ? "" : "checked"}><span></span></label></div>
+        ${typeof d.stock === "number" || !p ? `
+        <label for="f-qty">Quantity in stock</label>
+        <input type="number" id="f-qty" inputmode="numeric" min="0" value="${esc(typeof d.stock === "number" ? d.stock : 10)}">
+        <div class="hint">Goes down by itself when someone orders. 0 shows "Sold out"; 3 or fewer shows "Only N left".</div>` : `
+        <div class="stockrow"><div><b>In stock</b><div class="hint" style="margin:0">Turn off to show "Sold out"</div></div><label class="switch"><input type="checkbox" id="f-stock" ${d.inStock === false ? "" : "checked"}><span></span></label></div>`}
 
         <label for="f-desc">Description</label>
         <textarea id="f-desc" placeholder="What is it and why will they love it?">${esc(d.description)}</textarea>
@@ -413,7 +417,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #c4457a;border-color:t
       const optVals = $("f-opts").value.split(",").map((s) => s.trim()).filter(Boolean);
       const prod = {
         id: p ? p.id : "", name: $("f-name").value.trim(), price: Number($("f-price").value),
-        category: $("f-cat").value.trim() || "Other", inStock: $("f-stock").checked,
+        category: $("f-cat").value.trim() || "Other", inStock: $("f-qty") ? Number($("f-qty").value) > 0 : $("f-stock").checked, stock: $("f-qty") ? Math.max(0, Math.floor(Number($("f-qty").value) || 0)) : undefined,
         description: $("f-desc").value.trim(), features: lines("f-feat"), howItWorks: lines("f-how"),
         note: $("f-note").value.trim(), images: photos,
         options: optVals.length ? { label: $("f-optname").value.trim() || "Option", values: optVals } : null

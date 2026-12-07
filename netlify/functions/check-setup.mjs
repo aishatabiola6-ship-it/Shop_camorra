@@ -3,7 +3,7 @@
  * Shows which parts of the automation are working. Never shows the secret values.
  */
 import crypto from "node:crypto";
-import { loadSite, callScript, emailLayout, env } from "../lib/shared.mjs";
+import { loadSite, callScript, emailLayout, env, supa, emailScriptUrl, emailToken } from "../lib/shared.mjs";
 
 const escape = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
@@ -14,7 +14,7 @@ async function testEmail(req, config) {
   const form = new URLSearchParams(await req.text());
   const phrase = (form.get("phrase") || "").trim();
   const to = (form.get("to") || "").trim();
-  const token = env("SHEET_TOKEN");
+  const token = emailToken();
   if (!token || !phrase || !same(phrase, token)) return `<div class="row"><span class="bad">❌</span> Test email not sent – the secret phrase is wrong.</div>`;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return `<div class="row"><span class="bad">❌</span> Test email not sent – that email address doesn't look right.</div>`;
   const r = await callScript({
@@ -33,27 +33,33 @@ export default async (req) => {
   const rows = [];
   const add = (ok, label, help = "") => rows.push({ ok, label, help });
 
-  // 1. Netlify environment variables
-  add(has("SHEET_WEBHOOK_URL"), "Has setting SHEET_WEBHOOK_URL", "Add it in your hosting settings (Cloudflare: Settings → Variables and Secrets), then redeploy.");
-  add(has("SHEET_TOKEN"), "Has setting SHEET_TOKEN", "Add it in your hosting settings (Cloudflare: Settings → Variables and Secrets), then redeploy.");
-  add(has("FLW_SECRET_KEY"), "Has setting FLW_SECRET_KEY", "Add it in your hosting settings (Cloudflare: Settings → Variables and Secrets), then redeploy.");
-  add(has("FLW_WEBHOOK_HASH"), "Has setting FLW_WEBHOOK_HASH", "Add it in your hosting settings (Cloudflare: Settings → Variables and Secrets), then redeploy.");
+  // 1. Settings
+  const fix = "Add it in Cloudflare → Settings → Variables and Secrets, then retry the deployment.";
+  add(!!emailScriptUrl(), "Has setting EMAIL_SCRIPT_URL (the Gmail email script)", fix);
+  add(!!emailToken(), "Has setting EMAIL_TOKEN (the email script's secret phrase)", fix);
+  add(has("SUPABASE_URL"), "Has setting SUPABASE_URL", fix);
+  add(has("SUPABASE_SERVICE_ROLE_KEY"), "Has setting SUPABASE_SERVICE_ROLE_KEY", "Copy it from Supabase → Project Settings → API keys (service_role / secret). " + fix);
+  if (supa.on()) {
+    const r = await supa.rest("products?select=id,stock");
+    add(r.ok && Array.isArray(r.data), "Database answers" + (r.ok && Array.isArray(r.data) ? ` (${r.data.length} products, ${r.data.filter((x) => x.stock > 0).length} in stock)` : ""),
+      "Check SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are copied exactly from the same Supabase project.");
+  }
   { const ae = (globalThis.window && globalThis.window.STORE_CONFIG && globalThis.window.STORE_CONFIG.adminEmail) || env("ADMIN_EMAIL");
     add(!!ae, "Admin page login goes to " + (ae ? ae.replace(/^(.).*(@.*)$/, "$1***$2") : "(no admin email)"), "Set adminEmail in config.js."); }
 
-  const url = env("SHEET_WEBHOOK_URL");
+  const url = emailScriptUrl();
   if (url) {
-    add(/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url), "SHEET_WEBHOOK_URL looks like a Google Web app URL (…/exec)",
+    add(/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url), "EMAIL_SCRIPT_URL looks like a Google Web app URL (…/exec)",
       "It should start with https://script.google.com/macros/s/ and end with /exec – copy it again from Deploy → Manage deployments.");
   }
 
   // 2. Google Apps Script
-  if (url && has("SHEET_TOKEN")) {
+  if (url && emailToken()) {
     let reply = null, text = "";
     try {
       const r = await fetch(url, {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "ping", token: env("SHEET_TOKEN") }), redirect: "follow"
+        body: JSON.stringify({ action: "ping", token: emailToken() }), redirect: "follow"
       });
       text = await r.text();
       try { reply = JSON.parse(text); } catch (e) { reply = null; }
@@ -71,8 +77,8 @@ export default async (req) => {
       } else {
         add(reply.version >= 3, "Google script is the latest version (v" + reply.version + ")",
           "Paste the newest google-apps-script.gs, put your TOKEN and email back, Save, run setupAdmin once, then Deploy → Manage deployments → ✏️ → New version → Deploy.");
-        add(reply.ok === true, "Secret phrase matches (script TOKEN = Netlify SHEET_TOKEN)",
-          "The TOKEN line in the script and SHEET_TOKEN in Netlify must be exactly the same (no spaces, same capitals). Fix one, then redeploy that side.");
+        add(reply.ok === true, "Secret phrase matches (script TOKEN = EMAIL_TOKEN)",
+          "The TOKEN line in the script and EMAIL_TOKEN in Cloudflare must be exactly the same (no spaces, same capitals). Fix one, then redeploy that side.");
         if (reply.ok) add(reply.quota > 0, "Gmail can still send emails today (" + reply.quota + " left)", "Daily Gmail limit reached – emails resume tomorrow.");
       }
     }
@@ -115,7 +121,7 @@ ${rows.map((r) => `<div class="row"><span class="${r.ok ? "ok" : "bad"}">${r.ok 
 <h2 style="font-size:1.1rem;margin-top:28px">Send a test email</h2>
 ${testResult}
 <form method="POST" class="row" style="display:flex;flex-direction:column;gap:10px">
-  <label>Your secret phrase (the same as SHEET_TOKEN)<br><input name="phrase" type="password" required style="width:100%;padding:10px;border-radius:8px;border:1px solid #3d2238;background:#1e0f1b;color:#f6e9f1"></label>
+  <label>Your secret phrase (the same as EMAIL_TOKEN)<br><input name="phrase" type="password" required style="width:100%;padding:10px;border-radius:8px;border:1px solid #3d2238;background:#1e0f1b;color:#f6e9f1"></label>
   <label>Send the test to this email<br><input name="to" type="email" required style="width:100%;padding:10px;border-radius:8px;border:1px solid #3d2238;background:#1e0f1b;color:#f6e9f1"></label>
   <button style="padding:12px;border:0;border-radius:999px;background:#e0457b;color:#fff;font-weight:600;font-size:1rem">Send test email</button>
 </form>
