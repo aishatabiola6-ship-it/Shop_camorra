@@ -10,6 +10,9 @@ import authEmail from "../../netlify/functions/auth-email.mjs";
 import flutterwaveWebhook from "../../netlify/functions/flutterwave-webhook.mjs";
 import checkSetup from "../../netlify/functions/check-setup.mjs";
 import orderStart from "../../netlify/functions/order-start.mjs";
+import bachsCheckout from "../../netlify/functions/bachs-checkout.mjs";
+import bachsVerify from "../../netlify/functions/bachs-verify.mjs";
+import bachsWebhook from "../../netlify/functions/bachs-webhook.mjs";
 
 const HANDLERS = {
   "admin": admin,
@@ -18,7 +21,10 @@ const HANDLERS = {
   "auth-email": authEmail,
   "flutterwave-webhook": flutterwaveWebhook,
   "check-setup": checkSetup,
-  "order-start": orderStart
+  "order-start": orderStart,
+  "bachs-checkout": bachsCheckout,
+  "bachs-verify": bachsVerify,
+  "bachs-webhook": bachsWebhook
 };
 
 export async function onRequest(context) {

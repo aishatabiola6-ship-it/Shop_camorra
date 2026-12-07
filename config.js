@@ -44,6 +44,11 @@ window.STORE_CONFIG = {
    * While empty, checkout runs in DEMO MODE (payment is simulated, no money moves).
    * Never put the SECRET key here.
    */
+  // Which payment company the checkout uses: "bachs" or "flutterwave".
+  paymentProvider: "bachs",
+  // true while using the Bachs sandbox (shows a "Test mode" note). Set to false when going live.
+  bachsSandbox: true,
+
   flutterwave: {
     publicKey: "FLWPUBK_TEST-898a4a29e06abf6a3167fb6c45eafdb4-X"   // TEST key – replace with the LIVE key when going live
   }

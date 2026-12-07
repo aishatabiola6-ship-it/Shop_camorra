@@ -6,7 +6,9 @@
   let PRODUCTS = window.PRODUCTS; // replaced by the Google Sheet list when one is set up (see loadProducts)
   const app = document.getElementById("app");
   const PAY_DEMO = !(CFG.flutterwave && CFG.flutterwave.publicKey);
-  const TEST_MODE = PAY_DEMO || /_TEST-/.test(CFG.flutterwave.publicKey);
+  const BACHS = CFG.paymentProvider === "bachs";
+  const PAYCO = BACHS ? "Bachs" : "Flutterwave";
+  const TEST_MODE = BACHS ? !!CFG.bachsSandbox : (PAY_DEMO || /_TEST-/.test(CFG.flutterwave.publicKey));
   const WA = CFG.whatsapp;
   const WA_DISPLAY = "+" + WA.replace(/^(\d{3})(\d{3})(\d{3})(\d+)$/, "$1 $2 $3 $4");
   // Real customer accounts + order history (Supabase). Without it the shop keeps its simple in-browser accounts.
@@ -325,7 +327,7 @@
           <ol class="steps">${p.howItWorks.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
           ${p.note ? `<div class="note"><strong>Important:</strong> ${esc(p.note)}</div>` : ""}
 
-          <div class="assure"><span>🔒 Secure payment · Flutterwave</span><span>📦 Discreet packaging</span><span>💬 Delivery info on WhatsApp</span></div>
+          <div class="assure"><span>🔒 Secure payment · ${PAYCO}</span><span>📦 Discreet packaging</span><span>💬 Delivery info on WhatsApp</span></div>
 
           <div class="buy sticky">
             <div class="qty">
@@ -413,10 +415,10 @@
       <p class="sec-label">Delivery</p>
       <div class="info-row"><div class="ic">📦</div><div><p>Delivery date &amp; fee sent to you on WhatsApp</p><p class="muted">You'll add your address right after paying · Discreet packaging</p></div></div>
       <p class="sec-label">Payment</p>
-      <div class="info-row"><div class="ic">💳</div><div><p>Card, bank transfer or USSD</p><p class="muted">Processed securely by Flutterwave</p></div></div>
+      <div class="info-row"><div class="ic">💳</div><div><p>Card, bank transfer or USSD</p><p class="muted">Processed securely by ${PAYCO}</p></div></div>
       <button class="btn primary block pay-btn" id="payBtn">Pay ${money(cart.total())}</button>
-      <p class="muted small center-text">🔒 Secured by Flutterwave</p>
-      ${PAY_DEMO ? `<p class="demo-note">Demo mode: no Flutterwave key is set in <code>config.js</code>, so payment is simulated and no money moves.</p>` : ""}
+      <p class="muted small center-text">🔒 Secured by ${PAYCO}</p>
+      ${PAY_DEMO && !BACHS ? `<p class="demo-note">Demo mode: no Flutterwave key is set in <code>config.js</code>, so payment is simulated and no money moves.</p>` : ""}
     </section>`;
   }
 
@@ -465,7 +467,7 @@
     return [
       "Hello Preshy Emporium, I just paid for an order.", "",
       "Order ref: " + o.txRef,
-      o.transactionId ? "Flutterwave ID: " + o.transactionId : "",
+      o.transactionId && o.provider !== "bachs" ? "Payment ID: " + o.transactionId : "",
       "Name: " + o.name, "WhatsApp: " + o.whatsapp, "Address: " + o.address,
       o.note ? "Note: " + o.note : "", "",
       "Items:", ...cartLines(o.items).map((l) => `- ${l.p.name}${optLabel(l)} x${l.q} = ${money(l.p.price * l.q)}`), "",
@@ -482,7 +484,7 @@
         <p>We deliver across Nigeria. Delivery fees depend on your location and are not included at checkout. After you pay, we'll message you on WhatsApp with your delivery date and fee.</p>
         <p>Every parcel is packed discreetly – there are no product names or store branding on the outside.</p></div>
       <div class="panel"><h3>Payments</h3>
-        <p>Payments are processed securely by Flutterwave (card, bank transfer or USSD). We never see or store your card details.</p></div>
+        <p>Payments are processed securely by ${PAYCO} (card, bank transfer and more). We never see or store your card details.</p></div>
       <div class="panel"><h3>Returns &amp; refunds</h3>
         <p>For hygiene reasons, intimate products, lingerie, creams and opened items cannot be returned unless they are faulty or we sent the wrong item.</p>
         <p>If your item arrives faulty or wrong, message us on WhatsApp within 48 hours of delivery with a photo and your order reference, and we'll replace it or refund you.</p>
@@ -695,13 +697,14 @@
       case "login": html = viewLogin(); break;
       case "about": html = viewAbout(); break;
       case "delivery": html = viewDelivery(); break;
+      case "pay-return": html = `<section class="container narrow"><div class="empty"><div class="spinner-lg"></div><h2>Confirming your payment…</h2><p class="muted" id="payMsg">Please don't close this page.</p><div id="payActions"></div></div></section>`; break;
       case "policies": html = viewPolicies(); break;
       case "saved": html = viewSaved(); break;
       default: html = viewShop(params);
     }
     if (html === "") return;
     if (TEST_MODE && route !== "") {
-      html = `<div class="test-banner">Test mode – payments are not real. Use a Flutterwave test card.</div>` + html;
+      html = `<div class="test-banner">Test mode – payments are not real.</div>` + html;
     }
     if (store.get("paid_order", null) && route !== "delivery") {
       html = `<a class="pending-banner" href="#/delivery">✓ Payment received – tap here to add your delivery details</a>` + html;
@@ -884,6 +887,14 @@
           if (r.status === 409) { toast(r.body.message || "Something in your bag just sold out", 6000); await loadProducts(); location.hash = "#/cart"; render(); return; }
           if (r.status === 200 && r.body.no) { order.txRef = r.body.no; order.total = r.body.total; }
           else if (!(r.status === 200 && r.body.mode === "legacy")) return toast((r.body && r.body.message) || "We couldn't start your order. Please try again.", 5000);
+          if (BACHS && r.body.no) {
+            btn.disabled = true; btn.textContent = "Opening secure payment…";
+            const c = await callFn("bachs-checkout", { no: order.txRef, token: session ? session.access_token : "" });
+            if (!(c.status === 200 && c.body.url)) { btn.disabled = false; btn.textContent = "Pay " + money(order.total); return toast((c.body && c.body.message) || "We couldn't open the payment page. Please try again.", 5000); }
+            store.set("pending_pay", { ...order, provider: "bachs" });
+            window.location.href = c.body.url;
+            return;
+          }
         }
         const paid = (resp) => {
           store.set("paid_order", { ...order, transactionId: resp && resp.transaction_id, paidAt: new Date().toISOString() });
@@ -918,6 +929,30 @@
           onclose: () => {}
         });
       });
+    }
+
+    if (route === "pay-return") {
+      const q = new URLSearchParams(location.search);
+      const pend = store.get("pending_pay", null);
+      const no = q.get("no") || (pend && pend.txRef);
+      let tries = 0;
+      const check = async () => {
+        tries++;
+        const sess = await sbSession();
+        const r = await callFn("bachs-verify", { no, token: sess ? sess.access_token : "" });
+        if (r.status === 200 && (r.body.paid || r.body.check)) {
+          store.set("paid_order", { ...(pend || {}), txRef: no, total: r.body.total, provider: "bachs", transactionId: "", paidAt: new Date().toISOString() });
+          store.del("pending_pay"); cart.clear();
+          history.replaceState(null, "", location.pathname + "#/delivery"); render();
+          return;
+        }
+        if (tries < 6) return setTimeout(check, 3000);
+        const msg = document.getElementById("payMsg"), act = document.getElementById("payActions");
+        if (msg) msg.textContent = "We haven't received confirmation from the payment page yet. If you paid, tap Check again in a minute – or message us on WhatsApp with your order ref " + no + ".";
+        if (act) { act.innerHTML = `<button class="btn primary" id="payAgain">Check again</button> <a class="btn ghost" href="${waLink("Hello, I paid for order " + no + " but the page didn't confirm it.")}" target="_blank" rel="noopener">WhatsApp us</a>`; document.getElementById("payAgain").onclick = () => { tries = 0; check(); }; }
+      };
+      if (!no) { location.hash = "#/shop"; return; }
+      check();
     }
 
     if (route === "delivery") {
@@ -1171,6 +1206,12 @@
       else if (cur) { auth.signOut(); if (["account", "checkout"].includes(parse().parts[0] || "")) render(); }
     });
     SB.auth.onAuthStateChange((event) => { if (event === "SIGNED_OUT") { auth.signOut(); } });
+  }
+
+  // Back from the payment page without paying
+  if (/[?&]pay=cancelled/.test(location.search)) {
+    history.replaceState(null, "", location.pathname + location.hash);
+    setTimeout(() => toast("Payment cancelled – you have not been charged.", 4000), 300);
   }
 
   window.addEventListener("hashchange", render);

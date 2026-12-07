@@ -127,3 +127,16 @@ revoke execute on function public.handle_new_user(), public.take_stock(), public
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('product-photos', 'product-photos', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+-- ===== Payments provider + quick restock (admin "+ Add stock") =====
+alter table public.orders add column if not exists provider text;
+create or replace function public.add_stock(pid text, n integer) returns integer
+language plpgsql security definer set search_path = public as $$
+declare s integer;
+begin
+  update public.products set stock = greatest(stock + n, 0), updated_at = now() where id = pid returning stock into s;
+  if s is null then raise exception 'not_found:%', pid using errcode = 'P0002'; end if;
+  return s;
+end $$;
+revoke execute on function public.add_stock(text, integer) from public, anon, authenticated;
+grant execute on function public.add_stock(text, integer) to service_role;

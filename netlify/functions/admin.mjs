@@ -235,6 +235,14 @@ async function supabaseAdmin(action, b, req) {
       clearProductCache();
       return json(200, { ok: true, id, created: !existing });
     }
+    case "stock_add": {
+      const n = Math.trunc(Number(b.n));
+      if (!n || Math.abs(n) > 10000) return fail(400, "bad_number", "Enter how many items to add.");
+      const r = await supa.rest("rpc/add_stock", { method: "POST", body: { pid: clip(b.id, 60), n } });
+      if (!r.ok) throw dbErr("Couldn't update the stock.");
+      clearProductCache();
+      return json(200, { ok: true, stock: Number(r.data) });
+    }
     case "product_delete": {
       const r = await supa.rest("products?id=eq." + encodeURIComponent(clip(b.id, 60)), { method: "DELETE", prefer: "return=minimal" });
       if (!r.ok) throw dbErr("Couldn't delete the product.");

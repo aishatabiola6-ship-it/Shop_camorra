@@ -33,6 +33,10 @@ export default async (req) => {
   }
   if (!items.length || !(total > 0)) return json(400, { ok: false, error: "empty", message: "Your bag is empty." });
 
+  // Release this customer's earlier unpaid checkout (e.g. they went back from the payment page) so stock isn't held twice.
+  await supa.rest("orders?user_id=eq." + user.id + "&status=eq." + encodeURIComponent("Awaiting payment") + "&payment=eq.pending",
+    { method: "PATCH", body: { status: "Cancelled", updated_at: new Date().toISOString() }, prefer: "return=minimal" });
+
   // Same product in two options -> stock is per product, so the trigger checks each line.
   const no = "PE-" + Date.now().toString(36).toUpperCase() + "-" + crypto.randomBytes(3).toString("hex").toUpperCase();
   const r = await supa.rest("orders", {

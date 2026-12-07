@@ -7,6 +7,7 @@
  * 4. Emails the customer an order confirmation (only when the payment is verified).
  */
 import { json, clip, verifyTransaction, loadSite, priceOrder, waNumber, sendToSheet, sendEmail, emailLayout, escHtml, supa } from "../lib/shared.mjs";
+import { confirmBachsOrder } from "./bachs-verify.mjs";
 
 const naira = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
 
@@ -29,7 +30,20 @@ export default async (req) => {
     return json(400, { ok: false, error: "missing_fields" });
   }
 
-  const v = await verifyTransaction({ transactionId: order.transactionId, txRef: order.ref });
+  // Bachs orders are confirmed with Bachs (and may already be marked paid by the return page or webhook).
+  let v = null;
+  if (supa.on()) {
+    const pre = await supa.rest("orders?select=provider,payment,paid,total,pay_ref&no=eq." + encodeURIComponent(order.ref));
+    const po = pre.ok && Array.isArray(pre.data) ? pre.data[0] : null;
+    if (po && po.provider === "bachs") {
+      const res = await confirmBachsOrder(order.ref);
+      const fresh = res.order || po;
+      v = res.paid
+        ? { configured: true, ok: true, data: { tx_ref: order.ref, currency: "NGN", amount: fresh.paid || fresh.total, id: fresh.pay_ref || "bachs" } }
+        : { configured: true, ok: false, reason: res.reason || "payment not confirmed by Bachs yet" };
+    }
+  }
+  if (!v) v = await verifyTransaction({ transactionId: order.transactionId, txRef: order.ref });
   if (!v.configured) return json(503, { ok: false, error: "not_configured" });
 
   let products = [], config = {};

@@ -43,8 +43,19 @@ The database, security rules, stock rules, photo storage and the 32 products are
 | `SUPABASE_SERVICE_ROLE_KEY` | the service_role key from step 2 |
 | `EMAIL_SCRIPT_URL` | the Web app URL from step 1 |
 | `EMAIL_TOKEN` | the secret phrase from step 1 |
-| `FLW_SECRET_KEY` | Flutterwave secret key (while using Flutterwave) |
-| `FLW_WEBHOOK_HASH` | Flutterwave webhook secret hash (while using Flutterwave) |
+| `BACHS_SECRET_KEY` | Bachs secret key – `sk_sandbox_…` to test, the live `sk_…` key to go live |
+| `BACHS_WEBHOOK_SECRET` | Bachs webhook signing secret `whsec_…` (step 4b) |
+
+(The old `FLW_…` settings are only needed if you switch back to Flutterwave.)
+
+### 4b. Bachs webhook
+
+Bachs → **Developer Portal → Webhooks → Add endpoint**:
+- URL: `https://<your-project>.pages.dev/api/bachs-webhook`
+- Events: `collection.succeeded` (and `payment.failed` if offered)
+- Copy the signing secret (`whsec_…`) into `BACHS_WEBHOOK_SECRET`.
+
+The webhook means an order is still marked paid even if the customer closes the page after paying.
 
 Then **Deployments → ⋯ on the latest → Retry deployment**.
 
@@ -52,21 +63,30 @@ Then **Deployments → ⋯ on the latest → Retry deployment**.
 
 - `https://<your-project>.pages.dev/api/check-setup` → everything ✅ (it also says which Gmail sends the emails).
 - `https://<your-project>.pages.dev/admin` → type **egwuenuprecious18@gmail.com**, enter the emailed code.
-- Place a test order and see it in the admin page and under **Account → My orders**.
+- Place a test order: you're sent to the Bachs sandbox page → **simulate a successful transfer** → you come back to
+  the delivery-details page. The order shows **Paid ✓** in the admin page and under **Account → My orders**.
+- If the payment page doesn't open: **Cloudflare → Deployments → latest → Functions → Real-time logs**, try again,
+  and send a screenshot of the `[bachs]` lines.
+
+## Going live with real money
+
+1. Bachs: switch to live and copy the **live** secret key → replace `BACHS_SECRET_KEY`. Add the webhook again in live mode and replace `BACHS_WEBHOOK_SECRET`.
+2. In `config.js` set `bachsSandbox: false` (removes the "test mode" note at checkout) and push.
+3. Retry the deployment, then do one small real order.
 
 ## What customers and the owner get
 
 - **Customers:** sign up with an emailed code + password (works on any phone), saved delivery details,
-  **My orders** with live status, "Only N left" / "Sold out", stock reserved when they pay.
+  **My orders** with live status, "Only N left" / "Sold out", stock reserved when they pay, payment by bank transfer through Bachs.
 - **Owner (/admin):** login by emailed code; orders with Paid / Not paid and status
   (Processing → Packed → Out for delivery → Delivered, or Cancelled – which puts the stock back);
-  products with price, stock quantity, photos (stored in Supabase), add / edit / delete.
+  products with price, stock quantity (goes down by itself with each order; **＋ Stock** adds new arrivals), photos (stored in Supabase), add / edit / delete.
 - **Emails** (all from egwuenuprecious18@gmail.com): sign-in codes, welcome, new sign-in,
   order confirmation, new-order alert to the owner, admin login codes.
 
 ## Addresses
 
-- Shop: `/` · Admin: `/admin` · Setup check: `/api/check-setup` · Flutterwave webhook: `/api/flutterwave-webhook`
+- Shop: `/` · Admin: `/admin` · Setup check: `/api/check-setup` · Bachs webhook: `/api/bachs-webhook`
 
 ## Deploying changes
 

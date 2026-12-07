@@ -96,13 +96,23 @@ export default async (req) => {
     }
   }
 
+  // 3b. Bachs
+  if (has("BACHS_SECRET_KEY")) {
+    const key = env("BACHS_SECRET_KEY");
+    add(/^sk_/.test(key), "BACHS_SECRET_KEY looks like a Bachs secret key (" + (/^sk_sandbox/.test(key) ? "sandbox / test" : "live") + ")",
+      "It should start with sk_sandbox_ (test) or sk_ (live). Don't paste the public key or the webhook secret here.");
+    add(has("BACHS_WEBHOOK_SECRET") && /^whsec_/.test(env("BACHS_WEBHOOK_SECRET")), "BACHS_WEBHOOK_SECRET is set",
+      "In Bachs → Developer → Webhooks, add https://<your-site>/api/bachs-webhook, then copy its signing secret (whsec_…) into BACHS_WEBHOOK_SECRET.");
+  }
+
   // 4. Site files
   let siteConfig = {};
   try {
     const { config, products, source } = await loadSite(new URL(req.url).origin);
     siteConfig = config;
     add(products.length > 0, `Prices &amp; settings load (${products.length} products, from ${source === "admin" ? "the admin page" : source === "sheet" ? "the products sheet" : "the built-in list"})`);
-    add(/^FLWPUBK/.test((config.flutterwave && config.flutterwave.publicKey) || ""), "Flutterwave public key is on the website");
+    if (config.paymentProvider === "bachs") add(has("BACHS_SECRET_KEY"), "Payments: Bachs is switched on and BACHS_SECRET_KEY is set", "Add BACHS_SECRET_KEY in Cloudflare → Settings → Variables and Secrets.");
+    else add(/^FLWPUBK/.test((config.flutterwave && config.flutterwave.publicKey) || ""), "Flutterwave public key is on the website");
   } catch (e) {
     add(false, "Prices &amp; settings load", "Could not read config.js / products.js. Send a screenshot of this line to your developer. Details: "
       + String(e && e.message).replace(/[<>&]/g, "").slice(0, 400));

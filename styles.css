@@ -381,3 +381,5 @@ code { background: var(--soft); padding: 1px 6px; border-radius: 6px; }
 .status-pill.s-out-for-delivery, .status-pill.s-packed { background: #e8f0fe; color: #1a56c4; }
 .status-pill.s-cancelled { background: #eee; color: #666; }
 .status-pill.s-awaiting-payment { background: #fff3e0; color: #b26a00; }
+.spinner-lg{width:46px;height:46px;border:4px solid var(--rose-soft);border-top-color:var(--rose);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 18px}
+@keyframes spin{to{transform:rotate(360deg)}}
