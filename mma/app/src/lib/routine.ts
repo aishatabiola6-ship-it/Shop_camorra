@@ -14,6 +14,7 @@ export type Routine = {
   times: { am: string; pm: string };
   pro?: { code: string; at: string } | null;   // the esthetician routine this one came from
   bought: string[];                     // product ids from orders on this phone
+  begun?: string | null;                // "2026-12-07|pm": when this routine started, so a routine set up at night doesn't ask for that morning
 };
 
 export const KINDS: { id: Kind; label: string; hint: string; life: number }[] = [
@@ -55,13 +56,14 @@ export function stepFromProduct(p: Product): Step {
   const night = kind === "treat" && /retin|aha|bha|glycolic|lactic|exfoliat|peel/i.test(p.name + " " + (p.description ?? ""));
   return { id: uid(), kind, name: p.name, pid: p.id, am: kind !== "protect" ? !night : true, pm: kind !== "protect", started: today() };
 }
+const begin = (r: Routine) => (r.steps.length ? r.begun ?? null : `${today()}|${nowWhen()}`);
 export function addProduct(p: Product) {
   if (state.steps.some((s) => s.pid === p.id)) return false;
-  routine.update((r) => ({ steps: [...r.steps, stepFromProduct(p)] }));
+  routine.update((r) => ({ steps: [...r.steps, stepFromProduct(p)], begun: begin(r) }));
   return true;
 }
 export function addCustom(name: string, kind: Kind) {
-  routine.update((r) => ({ steps: [...r.steps, { id: uid(), kind, name: name.trim(), pid: null, am: kind !== "other", pm: kind !== "protect", started: today() }] }));
+  routine.update((r) => ({ steps: [...r.steps, { id: uid(), kind, name: name.trim(), pid: null, am: kind !== "other", pm: kind !== "protect", started: today() }], begun: begin(r) }));
 }
 export const removeStep = (id: string) => routine.update((r) => ({ steps: r.steps.filter((s) => s.id !== id) }));
 export const patchStep = (id: string, p: Partial<Step>) => routine.update((r) => ({ steps: r.steps.map((s) => (s.id === id ? { ...s, ...p } : s)) }));
@@ -80,9 +82,10 @@ export function toggleDone(id: string, w: When, day = today()) {
 }
 export const isDone = (r: Routine, id: string, w: When, day = today()) => (r.done[`${day}|${w}`] ?? []).includes(id);
 
-/** 0..1 for one day: share of today's steps ticked, morning and night together */
+/** 0..1 for one day: share of that day's steps ticked, morning and night together (on the first day, only from when the routine began) */
 export function dayScore(r: Routine, day: string) {
-  const am = stepsFor(r, "am"), pm = stepsFor(r, "pm"), total = am.length + pm.length;
+  const late = r.begun === `${day}|pm`;
+  const am = late ? [] : stepsFor(r, "am"), pm = stepsFor(r, "pm"), total = am.length + pm.length;
   if (!total) return 0;
   const n = am.filter((s) => isDone(r, s.id, "am", day)).length + pm.filter((s) => isDone(r, s.id, "pm", day)).length;
   return n / total;
@@ -110,10 +113,10 @@ export const STARTER: { kind: Kind; name: string; am: boolean; pm: boolean }[] =
   { kind: "protect", name: "Sunscreen SPF 30+", am: true, pm: false },
 ];
 export function addStarter() {
-  routine.update((r) => ({ steps: [...r.steps, ...STARTER.map((s) => ({ ...s, id: uid(), pid: null, started: today() }))] }));
+  routine.update((r) => ({ steps: [...r.steps, ...STARTER.map((s) => ({ ...s, id: uid(), pid: null, started: today() }))], begun: begin(r) }));
 }
 export function applyPro(code: string, at: string, steps: { kind: Kind; name: string; pid?: string | null; am: boolean; pm: boolean; note?: string | null }[]) {
-  routine.update(() => ({ steps: steps.map((s) => ({ ...s, id: uid(), started: today() })), pro: { code, at } }));
+  routine.update(() => ({ steps: steps.map((s) => ({ ...s, id: uid(), started: today() })), pro: { code, at }, begun: `${today()}|${nowWhen()}` }));
 }
 
 /* ===== reminders: a calendar file with two daily events ===== */
