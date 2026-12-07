@@ -459,3 +459,6 @@ body:has(#app:not([hidden])) .toast { bottom: calc(92px + env(safe-area-inset-bo
 .consent input { width: 18px; height: 18px; margin: 1px 0 0; padding: 0; accent-color: var(--period) }
 .consent a, .fine a { color: var(--period); font-weight: 600 }
 .center-text { text-align: center }
+
+.install-welcome { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--bg); font-size: .84rem; color: var(--muted) }
+.install-welcome img { border-radius: 9px; display: block }

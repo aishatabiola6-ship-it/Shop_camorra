@@ -1298,30 +1298,57 @@ let installEvt = null, iosStepsShown = false;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; updateInstallUI(); });
 addEventListener("appinstalled", () => { installEvt = null; toast("Bloom is on your home screen 🌸"); updateInstallUI(); });
 const installDismissed = () => { try { return localStorage.getItem("bloom-install-dismissed") === "1"; } catch { return false; } };
+const isAndroid = /Android/i.test(UA);
+const isSamsung = /SamsungBrowser/i.test(UA), isFirefoxA = /Firefox/i.test(UA) && isAndroid;
+let androidStepsShown = false;
 function installCopy() {
-  if (installEvt) return { how: "Open it like an app, in one tap.", btn: "Install", set: "Add Bloom to your home screen so it opens like an app." };
-  if (isInApp) return { how: isIOS ? "Open this page in Safari first, then tap Share → Add to Home Screen." : "Open this page in Chrome first (⋮ → Open in browser), then install.", btn: "Got it",
-    set: isIOS ? "You're in an in-app browser. Tap ⋯ and choose “Open in Safari”, then Share → Add to Home Screen." : "You're in an in-app browser. Tap ⋮ and choose “Open in browser”, then install from Chrome." };
+  if (installEvt) return { how: "Open it like an app, in one tap.", btn: "Install", set: "Add Bloom to your home screen so it opens like an app.", action: "prompt" };
+  if (isInApp && isAndroid) return { how: "TikTok, Instagram and WhatsApp can't install apps. Open Bloom in Chrome, then install it there.", btn: "Open in Chrome",
+    set: "You're in an in-app browser. Tap “Open in Chrome”, or tap ⋮ and choose “Open in browser”, then install.", action: "chrome" };
+  if (isInApp) return { how: isIOS ? "Open this page in Safari first, then tap Share → Add to Home Screen." : "Open this page in your phone's browser first, then install.", btn: "Got it",
+    set: isIOS ? "You're in an in-app browser. Tap ⋯ and choose “Open in Safari”, then Share → Add to Home Screen." : "You're in an in-app browser. Open this page in your phone's browser, then install.", action: "dismiss" };
   if (isIOS) return { how: iosStepsShown ? "1. Tap the Share button (square with an arrow) at the bottom of Safari. 2. Choose “Add to Home Screen”." : "Open it like an app from your home screen.",
-    btn: iosStepsShown ? "Got it" : "Show me", set: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”." };
+    btn: iosStepsShown ? "Got it" : "Show me", set: "On iPhone: tap the Share button at the bottom of Safari, then “Add to Home Screen”.", action: "ios" };
+  if (isAndroid) {
+    const steps = isSamsung ? "Tap ☰ (bottom right), then “Add page to” → “Home screen”."
+      : isFirefoxA ? "Tap ⋮ (top right), then “Install” or “Add to Home screen”."
+      : "Tap ⋮ (top right in Chrome), then “Install app” or “Add to Home screen”.";
+    return { how: androidStepsShown ? steps : "Open it like an app from your home screen.", btn: androidStepsShown ? "Got it" : "Show me", set: "On Android: " + steps.charAt(0).toLowerCase() + steps.slice(1), action: "android" };
+  }
   return null;
 }
 function updateInstallUI() {
   const c = isStandalone() ? null : installCopy();
   $("installCard").hidden = !c || installDismissed();
   $("installSec").hidden = !c;
+  $("installWelcome").hidden = !c;
   if (!c) return;
   $("installHow").textContent = c.how; $("installBtn").textContent = c.btn;
-  $("installSecHow").textContent = c.set; $("installBtn2").hidden = !installEvt;
+  $("installSecHow").textContent = c.set; $("installBtn2").hidden = !installEvt; $("installBtn2").textContent = "Install Bloom";
+  $("installWelcomeHow").textContent = c.action === "prompt" ? "Add Bloom to your home screen in one tap." : c.set;
+  $("installWelcomeBtn").textContent = c.action === "prompt" ? "Install" : c.action === "chrome" ? "Open in Chrome" : "";
+  $("installWelcomeBtn").hidden = !(c.action === "prompt" || c.action === "chrome");
+}
+function openInChrome() {
+  const target = location.host + location.pathname;
+  location.href = "intent://" + target + "#Intent;scheme=https;package=com.android.chrome;end";
 }
 async function doInstall() {
-  if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; updateInstallUI(); return; }
-  if (isIOS && !isInApp && !iosStepsShown) { iosStepsShown = true; updateInstallUI(); return; }
+  const c = installCopy(); if (!c) return;
+  if (c.action === "prompt") {
+    const evt = installEvt; installEvt = null;
+    try { evt.prompt(); const choice = await evt.userChoice; if (choice && choice.outcome === "dismissed") toast("No problem. You can install Bloom later from ⋮ → Install app."); } catch {}
+    updateInstallUI(); return;
+  }
+  if (c.action === "chrome") { openInChrome(); return; }
+  if (c.action === "ios" && !iosStepsShown) { iosStepsShown = true; updateInstallUI(); return; }
+  if (c.action === "android" && !androidStepsShown) { androidStepsShown = true; updateInstallUI(); return; }
   dismissInstall();
 }
 function dismissInstall() { try { localStorage.setItem("bloom-install-dismissed", "1"); } catch {} $("installCard").hidden = true; }
 $("installBtn").addEventListener("click", doInstall);
 $("installBtn2").addEventListener("click", doInstall);
+$("installWelcomeBtn").addEventListener("click", doInstall);
 $("installDismiss").addEventListener("click", dismissInstall);
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
@@ -1405,6 +1432,7 @@ const arrival = (() => {
   await splashDone;
   hideSplash();
   const saved = cacheLoad();
+  updateInstallUI();
   if (user) await afterSignIn();
   else if (saved && saved.profile && !navigator.onLine) openFromCache(saved);
   else show("welcome");

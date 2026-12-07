@@ -1,7 +1,7 @@
 // Bloom service worker: keeps the app shell available so it opens fast and works offline.
 // Pages and code use network-first, so updates show up straight away when online.
 // Calls to the Supabase server are never cached.
-const CACHE = "bloom-v4";
+const CACHE = "bloom-v5";
 const SHELL = ["/", "/app.js", "/styles.css", "/config.js", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
 
