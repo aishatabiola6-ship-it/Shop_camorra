@@ -589,13 +589,20 @@ const SHOP = {
 const AREAS = ["Ikeja GRA", "Allen Avenue", "Opebi", "Alausa", "Oregun", "Computer Village", "Adeniyi Jones", "Toyin Street",
   "Obafemi Awolowo Way", "Airport Road", "Onigbongbo", "Agidingbi", "Omole Phase 1", "Omole Phase 2", "Ogba", "Ojodu", "Maryland", "Magodo", "Other Ikeja area"];
 
+/* Price of a regular cup with tapioca pearls, per flavour. Large and popping pearls add the extras below,
+   so every drink costs between ₦8,500 and ₦12,000. */
+const PRICES = {
+  classic: 8500, black: 8500, thai: 9000, brownsugar: 9500, honeydew: 9500, chocolate: 9500, peach: 9500,
+  strawberry: 10000, taro: 10000, mango: 10000, matcha: 10500, blueberry: 10500, lavender: 10500,
+  "peach-oolong": 10500, pistachio: 10500, cookies: 10500, sesame: 10500,
+};
 const SIZES = [
-  { id: "reg", label: "Regular", price: 3500 },
-  { id: "lg",  label: "Large",   price: 4500 },
+  { id: "reg", label: "Regular", extra: 0 },
+  { id: "lg",  label: "Large",   extra: 1000 },
 ];
 const PEARLS = [
   { id: "tap", label: "Tapioca", extra: 0 },
-  { id: "pop", label: "Popping", extra: 300 },
+  { id: "pop", label: "Popping", extra: 500 },
 ];
 
 /* Each flavour: pal = the palette it matches (used when SHOP.match is "hero" or "page"). img = photo file in img/ (a cut-out cup, with a small copy in img/thumb/).
@@ -756,16 +763,16 @@ const fields = ["name", "phone", "area", "addr"];
 const cleanPhone = v => v.replace(/[\s-()]/g, "");
 const phoneOk = v => /^(\+?234|0)[789][01]\d{8}$/.test(cleanPhone(v));
 const save = () => { try { localStorage.setItem("pearlpop-cart", JSON.stringify(cart)); } catch (e) {} };
-const unit = (size, pearl) => SIZES.find(s => s.id === size).price + PEARLS.find(p => p.id === pearl).extra;
+const unit = (fid, size, pearl) => (PRICES[fid] || 9500) + SIZES.find(s => s.id === size).extra + PEARLS.find(p => p.id === pearl).extra;
 
 function buildMenu() {
   $("#menuGrid").innerHTML = FLAVOURS.map((f, k) => `
     <article class="card" style="--c:${f.letter}" data-k="${k}" data-size="${SIZES[0].id}" data-pearl="${PEARLS[0].id}">
       <div class="art" style="--k:${k % 5};background:radial-gradient(circle at 50% 35%,#fff,${f.bg})"><span class="tag">${f.tag}</span><span class="beg"></span>${cupImg(f)}</div>
       <h3>${f.name}</h3><p>${f.desc}</p>
-      <div class="opts" data-o="size">${SIZES.map((s, i) => `<button class="${i ? "" : "on"}" data-v="${s.id}">${s.label}</button>`).join("")}</div>
+      <div class="opts" data-o="size">${SIZES.map((s, i) => `<button class="${i ? "" : "on"}" data-v="${s.id}">${s.label}${s.extra ? " +" + money(s.extra) : ""}</button>`).join("")}</div>
       <div class="opts" data-o="pearl">${PEARLS.map((p, i) => `<button class="${i ? "" : "on"}" data-v="${p.id}">${p.label}${p.extra ? " +" + money(p.extra) : ""}</button>`).join("")}</div>
-      <div class="row"><span class="price">${money(unit(SIZES[0].id, PEARLS[0].id))}</span><button class="add">+ Add</button></div>
+      <div class="row"><span class="price">${money(unit(f.id, SIZES[0].id, PEARLS[0].id))}</span><button class="add">+ Add</button></div>
     </article>`).join("");
   $("#menuGrid").addEventListener("click", e => {
     const card = e.target.closest(".card"); if (!card) return;
@@ -774,7 +781,7 @@ function buildMenu() {
       const grp = opt.parentElement;
       grp.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === opt));
       card.dataset[grp.dataset.o] = opt.dataset.v;
-      card.querySelector(".price").textContent = money(unit(card.dataset.size, card.dataset.pearl));
+      card.querySelector(".price").textContent = money(unit(FLAVOURS[+card.dataset.k].id, card.dataset.size, card.dataset.pearl));
     }
     if (e.target.closest(".add")) {
       addItem(+card.dataset.k, card.dataset.size, card.dataset.pearl);
@@ -831,14 +838,14 @@ function renderCart() {
   const n = cart.reduce((a, c) => a + c.qty, 0);
   $("#cartN").textContent = n;
   $("#cartBtn").classList.toggle("hide", n === 0);
-  const sub = cart.reduce((a, c) => a + unit(c.size, c.pearl) * c.qty, 0), fee = cart.length ? SHOP.deliveryFee : 0;
+  const sub = cart.reduce((a, c) => a + unit(c.f, c.size, c.pearl) * c.qty, 0), fee = cart.length ? SHOP.deliveryFee : 0;
   $("#sub").textContent = money(sub); $("#fee").textContent = money(fee);
   $("#total").textContent = $("#payAmt").textContent = money(sub + fee);
   $("#payBtn").classList.toggle("off", !cart.length);
   $("#items").innerHTML = cart.length ? cart.map((c, i) => {
     const f = FLAVOURS.find(x => x.id === c.f);
     return `<div class="item"><span class="ic" style="background:${f.bg}">${cupImg(f, true)}</span>
-      <div class="t"><b>${f.name}</b><small>${SIZES.find(s => s.id === c.size).label} · ${PEARLS.find(p => p.id === c.pearl).label} pearls · ${money(unit(c.size, c.pearl))}</small></div>
+      <div class="t"><b>${f.name}</b><small>${SIZES.find(s => s.id === c.size).label} · ${PEARLS.find(p => p.id === c.pearl).label} pearls · ${money(unit(c.f, c.size, c.pearl))}</small></div>
       <div class="qty"><button data-i="${i}" data-d="-1" aria-label="Less">−</button>${c.qty}<button data-i="${i}" data-d="1" aria-label="More">+</button></div></div>`;
   }).join("") : `<div class="empty">Your order is empty.<br>Pick a flavour from the menu to start.</div>`;
   $("#feeNote").textContent = SHOP.deliveryNote;
@@ -849,9 +856,9 @@ function renderCart() {
 function orderText() {
   const lines = cart.map(c => {
     const f = FLAVOURS.find(x => x.id === c.f);
-    return `• ${c.qty} × ${f.name} (${SIZES.find(s => s.id === c.size).label}, ${PEARLS.find(p => p.id === c.pearl).label} pearls) – ${money(unit(c.size, c.pearl) * c.qty)}`;
+    return `• ${c.qty} × ${f.name} (${SIZES.find(s => s.id === c.size).label}, ${PEARLS.find(p => p.id === c.pearl).label} pearls) – ${money(unit(c.f, c.size, c.pearl) * c.qty)}`;
   });
-  const total = cart.reduce((a, c) => a + unit(c.size, c.pearl) * c.qty, 0);
+  const total = cart.reduce((a, c) => a + unit(c.f, c.size, c.pearl) * c.qty, 0);
   const v = id => $("#" + id).value.trim();
   return [`Hi ${SHOP.name}! I'd like to order:`, ...lines, ``, `Total: ${money(total + SHOP.deliveryFee)} (incl. ${money(SHOP.deliveryFee)} delivery)`, ``,
     `Name: ${v("name")}`, `Phone: ${v("phone")}`, `Deliver to: ${[v("addr"), v("area")].filter(Boolean).join(", ")} (Ikeja)`,
@@ -876,7 +883,7 @@ function checkDetails() {
 const DEMO = /[?&#]demo\b/.test(location.href);     // add #demo to the address for screen recordings
 const TRACK_KEY = "pearlpop-track";
 let payWith = "card", tracking = null;
-const subtotal = () => cart.reduce((a, c) => a + unit(c.size, c.pearl) * c.qty, 0);
+const subtotal = () => cart.reduce((a, c) => a + unit(c.f, c.size, c.pearl) * c.qty, 0);
 const cartLines = () => cart.map(c => { const f = FLAVOURS.find(x => x.id === c.f);
   return `${c.qty} × ${f.name} (${SIZES.find(s => s.id === c.size).label}, ${PEARLS.find(p => p.id === c.pearl).label})`; });
 
@@ -930,7 +937,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 /* ======================================================================
    Track my order (the rider's route is drawn and timed in the browser; there is no live GPS)
    ====================================================================== */
-const PHASE = DEMO ? { mix: 3500, out: 6500, ride: 16000, drop: 2500 } : { mix: 8000, out: 15000, ride: 60000, drop: 3000 };
+const PHASE = DEMO ? { mix: 2500, out: 4500, ride: 11000, drop: 2000 } : { mix: 8000, out: 15000, ride: 60000, drop: 3000 };
 const ROUTE = "M44 172 L120 172 L120 112 L214 112 L214 54 L292 54";
 const ROUTE_KM = 3.6, ROUTE_MIN = 15;
 

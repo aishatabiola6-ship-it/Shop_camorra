@@ -26,7 +26,8 @@ At the top of the `<script>`:
 - `deliveryNote`: the line shown under the order total
 - `AREAS`: the delivery areas in the checkout list (Ikeja only)
 - `BEG` / `BEG_ANY` / `YAY`: the "pick me" lines the menu cups say, and what they say when added
-- `SIZES` / `PEARLS`: prices and the popping-pearl extra
+- `PRICES`: each flavour's price for a regular cup with tapioca (₦8,500–₦10,500)
+- `SIZES` / `PEARLS`: the Large (+₦1,000) and popping-pearl (+₦500) extras, so every drink costs ₦8,500–₦12,000
 - `FLAVOURS`: each drink's photo (`img`), name, big title word, description, and colours (`letter`/`letterD` title, `bg` glow, `splash`/`splashD` splash, `bit` floating bits)
 
 To add a flavour, add a cut-out cup photo as `img/<name>.webp` (about 760px tall) plus a 180px-tall copy in `img/thumb/`, then add a line to `FLAVOURS`. Photos of the same angle and lighting look best side by side.
