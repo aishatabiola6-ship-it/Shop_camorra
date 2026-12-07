@@ -101,7 +101,8 @@ Deno.serve(async req => {
     const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     const { data } = await db.auth.getUser(token);
     if (!data?.user) return json({ error: "Sign in to send a test notification." }, 401);
-    const { data: subs } = await db.from("push_subscriptions").select("*").eq("user_id", data.user.id);
+    const { data: subs, error: subErr } = await db.from("push_subscriptions").select("*").eq("user_id", data.user.id);
+    if (subErr) return json({ error: "Bloom couldn't check your notification settings. Try again in a moment." }, 500);
     if (!subs?.length) return json({ error: "Notifications aren't turned on for this phone yet." }, 400);
     const n = await send(subs as Sub[], "Bloom", "Notifications are on 🌸 Your reminders will arrive here.");
     return json({ sent: n });
@@ -112,7 +113,8 @@ Deno.serve(async req => {
     try { const r = await webpush.sendNotification(body.probe, JSON.stringify({ title: "Bloom", body: "probe" }), { TTL: 60 }); return json({ status: r.statusCode }); }
     catch (e) { const x = e as { statusCode?: number; body?: string }; return json({ status: x.statusCode, body: String(x.body || "").slice(0, 200) }); }
   }
-  const { data: subs } = await db.from("push_subscriptions").select("*");
+  const { data: subs, error: listErr } = await db.from("push_subscriptions").select("*");
+  if (listErr) { console.error("push_subscriptions:", listErr.message); return json({ error: listErr.message }, 500); }
   const byUser = new Map<string, Sub[]>();
   for (const s of (subs || []) as Sub[]) { if (!byUser.has(s.user_id)) byUser.set(s.user_id, []); byUser.get(s.user_id)!.push(s); }
   let total = 0, checked = 0;

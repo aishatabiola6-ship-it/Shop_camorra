@@ -117,3 +117,6 @@ begin
 end $$;
 revoke all on function public.claim_push_subscription(text, text, text, text) from public, anon;
 grant execute on function public.claim_push_subscription(text, text, text, text) to authenticated;
+
+-- The reminders function runs as service_role and needs table access
+grant select, insert, update, delete on public.profiles, public.day_logs, public.push_subscriptions, public.notifications_sent to service_role;
