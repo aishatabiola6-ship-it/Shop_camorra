@@ -6,39 +6,27 @@ This branch (`bloom`) holds only the Bloom app. Your shop code is on the other b
 
 ## Screenshots
 
-Taken with example data (a sample user called Amina), not real users.
+Taken with example data (a sample user called Fateema), not real users.
 
-| Splash | Welcome: home | Welcome: phases | Welcome: privacy |
+| Splash | Welcome | Goal | Last period |
 |---|---|---|---|
-| <img src="screenshots/01-splash.png" width="200" alt="Splash"> | <img src="screenshots/02-welcome-home.png" width="200" alt="Welcome: home"> | <img src="screenshots/03-welcome-phases.png" width="200" alt="Welcome: phases"> | <img src="screenshots/04-welcome-private.png" width="200" alt="Welcome: privacy"> |
+| <img src="screenshots/01-splash.png" width="200" alt="Splash"> | <img src="screenshots/02-welcome.png" width="200" alt="Welcome"> | <img src="screenshots/03-goal.png" width="200" alt="Goal"> | <img src="screenshots/04-calendar-pick.png" width="200" alt="Last period"> |
 
-| Create account | Sign in with password | Enter email code | Setup: password |
+| Cycle length | Health conditions | Name | Setting things up |
 |---|---|---|---|
-| <img src="screenshots/05-create-account.png" width="200" alt="Create account"> | <img src="screenshots/06-sign-in.png" width="200" alt="Sign in with password"> | <img src="screenshots/07-enter-code.png" width="200" alt="Enter email code"> | <img src="screenshots/08-setup-password.png" width="200" alt="Setup: password"> |
+| <img src="screenshots/05-wheels.png" width="200" alt="Cycle length"> | <img src="screenshots/06-conditions.png" width="200" alt="Health conditions"> | <img src="screenshots/07-name.png" width="200" alt="Name"> | <img src="screenshots/08-prep.png" width="200" alt="Setting things up"> |
 
-| Setup: goal | Setup: cycle | Setup: about you | Setup: conditions |
+| Keep your cycle private | Today | Daily insights | Chance of pregnancy |
 |---|---|---|---|
-| <img src="screenshots/09-setup-goal.png" width="200" alt="Setup: goal"> | <img src="screenshots/10-setup-cycle.png" width="200" alt="Setup: cycle"> | <img src="screenshots/11-setup-about-you.png" width="200" alt="Setup: about you"> | <img src="screenshots/12-setup-conditions.png" width="200" alt="Setup: conditions"> |
+| <img src="screenshots/09-account.png" width="200" alt="Keep your cycle private"> | <img src="screenshots/10-home.png" width="200" alt="Today"> | <img src="screenshots/11-home-insights.png" width="200" alt="Daily insights"> | <img src="screenshots/12-fertility.png" width="200" alt="Chance of pregnancy"> |
 
-| Setup: reminders | Setup: background | Welcome to Bloom | Today |
+| Calendar | Log a day | Fertility signs | My cycle |
 |---|---|---|---|
-| <img src="screenshots/13-setup-reminders.png" width="200" alt="Setup: reminders"> | <img src="screenshots/14-setup-background.png" width="200" alt="Setup: background"> | <img src="screenshots/15-welcome-to-bloom.png" width="200" alt="Welcome to Bloom"> | <img src="screenshots/16-today.png" width="200" alt="Today"> |
+| <img src="screenshots/13-calendar.png" width="200" alt="Calendar"> | <img src="screenshots/14-log-day.png" width="200" alt="Log a day"> | <img src="screenshots/15-signs.png" width="200" alt="Fertility signs"> | <img src="screenshots/16-cycle.png" width="200" alt="My cycle"> |
 
-| Chance of pregnancy | Temperature chart | Love note and phases | Calendar |
-|---|---|---|---|
-| <img src="screenshots/17-fertility-today.png" width="200" alt="Chance of pregnancy"> | <img src="screenshots/18-temperature-chart.png" width="200" alt="Temperature chart"> | <img src="screenshots/19-love-note-and-phases.png" width="200" alt="Love note and phases"> | <img src="screenshots/20-calendar.png" width="200" alt="Calendar"> |
-
-| Log a day | Fertility signs | Reminders | Settings |
-|---|---|---|---|
-| <img src="screenshots/21-log-a-day.png" width="200" alt="Log a day"> | <img src="screenshots/22-fertility-signs.png" width="200" alt="Fertility signs"> | <img src="screenshots/23-reminders.png" width="200" alt="Reminders"> | <img src="screenshots/24-settings.png" width="200" alt="Settings"> |
-
-| Dark mode |
-|---|
-| <img src="screenshots/25-today-dark.png" width="200" alt="Dark mode"> |
-
-**Desktop**
-
-<img src="screenshots/26-desktop.png" width="820" alt="Desktop">
+| Settings | Dark mode |
+|---|---|
+| <img src="screenshots/17-settings.png" width="200" alt="Settings"> | <img src="screenshots/18-home-dark.png" width="200" alt="Dark mode"> |
 
 ## How to change words on the site (no coding needed)
 
