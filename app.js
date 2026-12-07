@@ -175,6 +175,7 @@ function setAuthMode(m) {
   if (knownName && !$("authName").value) $("authName").value = sdraft.name;
   $("nameField").hidden = m !== "create" || !!knownName;
   $("passField").hidden = m !== "signin"; $("codeInstead").hidden = m !== "signin";
+  const fine = document.querySelector("#authStart > p.fine"); if (fine) fine.hidden = m === "signin";
   $("sendCode").textContent = m === "create" ? "Create account" : "Sign in";
   showError("authError", "");
 }
@@ -186,6 +187,11 @@ $("authBack").addEventListener("click", () => {
 });
 $("tabSignin").addEventListener("click", () => setAuthMode("signin"));
 $("previewNote").hidden = !PREVIEW;
+// Only show sign-in options that are switched on
+$("googleBtn").hidden = !CFG.GOOGLE_ENABLED;
+$("appleBtn").hidden = !CFG.APPLE_ENABLED;
+document.querySelector("#authStart .social").hidden = !CFG.GOOGLE_ENABLED && !CFG.APPLE_ENABLED;
+document.querySelector("#authStart .divider").hidden = !CFG.GOOGLE_ENABLED && !CFG.APPLE_ENABLED;
 
 function authErrorText(e) {
   const m = (e && (e.message || "")).toLowerCase();
