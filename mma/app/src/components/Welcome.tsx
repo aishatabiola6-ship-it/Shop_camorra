@@ -27,6 +27,7 @@ export default function Welcome() {
   const [err, setErr] = useState("");
   const [demo, setDemo] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [login, setLogin] = useState(false);
   const [wait, setWait] = useState(0);
   const [result, setResult] = useState<{ code: string; value: number; name?: string | null; used?: boolean; returning?: boolean } | null>(null);
   const timer = useRef<number>(0);
@@ -56,7 +57,7 @@ export default function Welcome() {
   async function start(resend = false) {
     const e = email.trim().toLowerCase();
     if (!resend) {
-      if (name.trim().length < 2) { setErr("Please tell us your first name."); return; }
+      if (!login && name.trim().length < 2) { setErr("Please tell us your first name."); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) { setErr("Please check your email address."); return; }
     }
     setBusy(true); setErr("");
@@ -167,17 +168,26 @@ export default function Welcome() {
 
                   {step === 2 && (
                     <form onSubmit={(e) => { e.preventDefault(); start(); }} noValidate>
-                      <span className="kicker">Join Mma</span>
-                      <h2 className="mt-3 text-[clamp(2.2rem,5.5vw,3.6rem)]">Get <em className="text-clay">{money(settings.welcome_value)} off</em> your first order.</h2>
-                      <p className="mt-4 leading-relaxed text-muted">Sign up with your email. We'll send you a 6-digit code to confirm it's you, then your welcome gift.</p>
+                      {login ? <>
+                        <span className="kicker">Welcome back</span>
+                        <h2 className="mt-3 text-[clamp(2.2rem,5.5vw,3.6rem)]">Log in to <em className="text-clay">Mma.</em></h2>
+                        <p className="mt-4 leading-relaxed text-muted">Enter the email you joined with. We'll send you a 6-digit code. No password needed.</p>
+                      </> : <>
+                        <span className="kicker">Join Mma</span>
+                        <h2 className="mt-3 text-[clamp(2.2rem,5.5vw,3.6rem)]">Get <em className="text-clay">{money(settings.welcome_value)} off</em> your first order.</h2>
+                        <p className="mt-4 leading-relaxed text-muted">Sign up with your email. We'll send you a 6-digit code to confirm it's you, then your welcome gift.</p>
+                      </>}
                       <div className="mt-7 grid gap-4">
-                        <Field label="First name"><Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" placeholder="e.g. Amaka" autoFocus /></Field>
-                        <Field label="Email"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" inputMode="email" /></Field>
+                        {!login && <Field label="First name"><Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" placeholder="e.g. Amaka" autoFocus /></Field>}
+                        <Field label="Email"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" inputMode="email" autoFocus={login} /></Field>
                       </div>
+                      {login
+                        ? <p className="mt-3 text-sm text-muted">New here? <button type="button" className="font-semibold text-clay underline underline-offset-4" onClick={() => { setLogin(false); setErr(""); }}>Join and get {money(settings.welcome_value)} off</button></p>
+                        : <p className="mt-3 text-sm text-muted">Already a member? <button type="button" className="font-semibold text-clay underline underline-offset-4" onClick={() => { setLogin(true); setErr(""); }}>Log in</button></p>}
                       {err && <p role="alert" className="mt-4 text-sm font-medium text-red-700">{err}</p>}
                       <div className="mt-7 flex items-center gap-3">
-                        <Button type="button" variant="ghost" size="icon" onClick={() => go(1)} aria-label="Back"><ArrowLeft /></Button>
-                        <ShimmerButton type="submit" disabled={busy}>{busy ? <Spinner /> : <Mail />} Send my code</ShimmerButton>
+                        <Button type="button" variant="ghost" size="icon" onClick={() => go(login ? 0 : 1)} aria-label="Back"><ArrowLeft /></Button>
+                        <ShimmerButton type="submit" disabled={busy}>{busy ? <Spinner /> : <Mail />} {login ? "Send my login code" : "Send my code"}</ShimmerButton>
                       </div>
                       <p className="mt-5 text-xs text-muted">We only email you about your orders and offers. No spam.</p>
                     </form>
@@ -250,8 +260,8 @@ export default function Welcome() {
                     <h1 key="h" className="mt-4 text-[clamp(3rem,13vw,5.4rem)] text-white">Skin that feels like <em className="text-clay-2">you</em> again.</h1>,
                     <p key="p" className="mt-4 max-w-[460px] text-[1.02rem] leading-relaxed text-cream/85">A Lagos skin studio. A licensed esthetician. A routine made for your skin.</p>,
                     <div key="b" className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-                      <button onClick={() => go(1)} data-testid="welcome-begin" className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-white px-9 text-base font-bold text-ink shadow-[0_18px_40px_-16px_rgba(0,0,0,.6)] transition hover:bg-cream active:scale-[.98]">Let's begin <ArrowRight className="size-5" /></button>
-                      <span className="text-center text-sm text-cream/70 sm:text-left">Takes under a minute</span>
+                      <button onClick={() => { setLogin(false); go(1); }} data-testid="welcome-begin" className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-white px-9 text-base font-bold text-ink shadow-[0_18px_40px_-16px_rgba(0,0,0,.6)] transition hover:bg-cream active:scale-[.98]">Let's begin <ArrowRight className="size-5" /></button>
+                      <span className="text-center text-sm text-cream/75 sm:text-left">Already a member? <button onClick={() => { setLogin(true); go(2); }} data-testid="welcome-login" className="font-bold text-white underline underline-offset-4">Log in</button></span>
                     </div>,
                   ].map((el, i) => <m.div key={i} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.12, duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}>{el}</m.div>)}
                 </div>
