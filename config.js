@@ -7,4 +7,6 @@ window.BLOOM_CONFIG = {
   // Turn on after you enable each provider in Supabase → Authentication → Providers.
   GOOGLE_ENABLED: false,
   APPLE_ENABLED: false,
+  // Public key for push notifications (the private half is a Supabase secret)
+  VAPID_PUBLIC_KEY: "BPOJfVX3Wm5DzOae-p2n8sjDDJSqd6EWwxFtO9L9JBrrIWT7Ra-6fTC8ivLdStbD-BJiKkTjSw9FOL40mMsS5NA",
 };

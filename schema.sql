@@ -68,3 +68,40 @@ as $$
 $$;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+
+-- Push notifications: one row per phone/browser that allowed notifications
+create table if not exists public.push_subscriptions (
+  endpoint text primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  p256dh text not null,
+  auth text not null,
+  tz text not null default 'Africa/Lagos',
+  created_at timestamptz not null default now()
+);
+alter table public.push_subscriptions enable row level security;
+drop policy if exists "own push subscriptions" on public.push_subscriptions;
+create policy "own push subscriptions" on public.push_subscriptions
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update, delete on public.push_subscriptions to authenticated;
+revoke all on public.push_subscriptions from anon;
+
+-- Which reminders were already sent, so nobody gets the same one twice
+create table if not exists public.notifications_sent (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  kind text not null,
+  for_date date not null,
+  sent_at timestamptz not null default now(),
+  primary key (user_id, kind, for_date)
+);
+alter table public.notifications_sent enable row level security;
+revoke all on public.notifications_sent from anon, authenticated;
+
+create extension if not exists pg_net;
+create extension if not exists pg_cron;
+
+-- The hourly schedule is created separately (it contains a secret):
+--   select cron.schedule('bloom-reminders-hourly', '2 * * * *', $$ select net.http_post(
+--     url := 'https://<project>.supabase.co/functions/v1/bloom-reminders',
+--     headers := jsonb_build_object('Content-Type','application/json','x-cron-secret','<CRON_SECRET>'),
+--     body := '{}'::jsonb) $$);

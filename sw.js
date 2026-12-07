@@ -1,7 +1,7 @@
 // Bloom service worker: keeps the app shell available so it opens fast and works offline.
 // Pages and code use network-first, so updates show up straight away when online.
 // Calls to the Supabase server are never cached.
-const CACHE = "bloom-v2";
+const CACHE = "bloom-v3";
 const SHELL = ["/", "/app.js", "/styles.css", "/config.js", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
 
@@ -25,4 +25,20 @@ self.addEventListener("fetch", e => {
   // app pages and code: network first, cached copy when offline
   e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req.mode === "navigate" ? "/" : req, copy)); return res; })
     .catch(() => caches.match(req.mode === "navigate" ? "/" : req).then(hit => hit || caches.match("/"))));
+});
+
+// Push notifications from the bloom-reminders function
+self.addEventListener("push", e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "Bloom", {
+    body: d.body || "You have a new reminder 🌸", icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", tag: d.tag || "bloom", data: { url: d.url || "/" },
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || "/";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) if ("focus" in c) { c.navigate && c.navigate(url); return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
 });

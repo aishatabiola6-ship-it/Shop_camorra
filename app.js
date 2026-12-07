@@ -62,7 +62,7 @@ const Backend = PREVIEW ? previewBackend() : LIB_MISSING ? offlineBackend() : su
 
 function offlineBackend() {
   const fail = async () => { throw new Error("Bloom can't reach the sign-in server. Check your connection, then refresh the page."); };
-  return { session: async () => null, onAuth() {}, email: () => null, uid: () => null, sendCode: fail, verify: fail, oauth: fail, signInPassword: fail, setPassword: fail, signOut: async () => {},
+  return { session: async () => null, onAuth() {}, email: () => null, uid: () => null, sendCode: fail, verify: fail, oauth: fail, signInPassword: fail, setPassword: fail, savePush: fail, deletePush: async () => {}, testPush: fail, signOut: async () => {},
     loadProfile: fail, saveProfile: fail, loadDays: fail, saveDay: fail, deleteAccount: fail, userMeta: () => ({}) };
 }
 
@@ -112,6 +112,19 @@ function supabaseBackend() {
       if (error) throw error;
     },
     async deleteAccount() { const { error } = await sb.rpc("delete_my_account"); if (error) throw error; await sb.auth.signOut(); },
+    async savePush(sub, tz) {
+      const j = sub.toJSON();
+      const { error } = await sb.from("push_subscriptions").upsert({ endpoint: j.endpoint, user_id: user.id, p256dh: j.keys.p256dh, auth: j.keys.auth, tz });
+      if (error) throw error;
+    },
+    async deletePush(endpoint) { await sb.from("push_subscriptions").delete().eq("endpoint", endpoint); },
+    async testPush() {
+      const { data } = await sb.auth.getSession();
+      const res = await fetch(CFG.SUPABASE_URL + "/functions/v1/bloom-reminders", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (data.session && data.session.access_token), apikey: CFG.SUPABASE_ANON_KEY }, body: "{}" });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || "The test notification couldn't be sent.");
+      return out;
+    },
     userMeta() { return (user && user.user_metadata) || {}; },
   };
 }
@@ -140,6 +153,7 @@ function previewBackend() {
     async oauth(provider) { const e = new Error(provider + " sign-in isn't available in preview mode."); e.code = "preview"; throw e; },
     async signInPassword(email, password) { const acc = st.accounts && st.accounts[email]; if (!acc || acc.password !== password) throw new Error("Invalid login credentials"); st.user = { email, id: email, user_metadata: { name: acc.name } }; write(st); return st.user; },
     async setPassword(password) { st.accounts[st.user.email].password = password; write(st); },
+    async savePush() {}, async deletePush() {}, async testPush() { return { sent: 0 }; },
     async signOut() { st.user = null; write(st); },
     async loadProfile() { return st.accounts[st.user.email].profile; },
     async saveProfile(p) { const a = st.accounts[st.user.email]; a.profile = Object.assign(a.profile || {}, p); write(st); },
@@ -701,7 +715,7 @@ function openApp() {
   show("app");
   $("hello").textContent = profile.name ? `Hi, ${profile.name}` : "Hi there";
   $("dateLine").textContent = fmt(today, { weekday: "long", day: "numeric", month: "long" });
-  updateInstallUI();
+  updateInstallUI(); renderPush();
   showTab("today");
   render();
 }
@@ -1156,7 +1170,7 @@ function reminderToggles(r, onChange, compact) {
   if (!profile || fertileShown() || compact) wrap.append(cb("lhTest", "When to start ovulation tests"));
   if (!profile || fertileShown() || compact) { wrap.append(cb("fertile", "Fertile window starts")); wrap.append(cb("ovulation", "Estimated ovulation day")); }
   wrap.append(el("label", { class: "toggle" }, "Remind me at", el("input", { type: "time", value: r.time, onchange: e => { if (/^\d{2}:\d{2}$/.test(e.target.value)) { r.time = e.target.value; onChange(); } } })));
-  wrap.append(cb("discreet", "Discreet titles in my calendar (just “Bloom reminder”)"));
+  wrap.append(cb("discreet", "Keep reminders discreet (notifications and calendar just say “Bloom”)"));
   return wrap;
 }
 
@@ -1305,6 +1319,57 @@ $("installBtn").addEventListener("click", doInstall);
 $("installBtn2").addEventListener("click", doInstall);
 $("installDismiss").addEventListener("click", dismissInstall);
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+// =====================================================================
+// Push notifications
+// =====================================================================
+const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const b64ToBytes = s => { const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function currentPushSub() {
+  if (!pushSupported()) return null;
+  try { const reg = await navigator.serviceWorker.getRegistration(); return reg ? await reg.pushManager.getSubscription() : null; } catch { return null; }
+}
+async function renderPush() {
+  const btn = $("pushBtn"), test = $("pushTest"), st = $("pushStatus");
+  if (!btn) return;
+  const time = (profile && profile.reminders && profile.reminders.time) || "09:00";
+  if (!pushSupported()) {
+    btn.hidden = true; test.hidden = true;
+    st.textContent = isIOS && !isStandalone() ? "On iPhone, add Bloom to your home screen first, then open it from there to turn on notifications." : "This browser can't show notifications. Try Chrome on Android, or Bloom from your iPhone home screen.";
+    return;
+  }
+  if (Notification.permission === "denied") { btn.hidden = true; test.hidden = true; st.textContent = "Notifications are blocked for Bloom. Allow them in your phone or browser settings, then come back."; return; }
+  const sub = await currentPushSub();
+  btn.hidden = false;
+  if (sub && Notification.permission === "granted") { btn.textContent = "Turn off"; btn.classList.remove("primary"); test.hidden = false; st.textContent = `On. Your reminders arrive at ${time} on this phone.`; }
+  else { btn.textContent = "Turn on notifications"; btn.classList.add("primary"); test.hidden = true; st.textContent = `Get your reminders as notifications on this phone, at ${time}.`; }
+}
+$("pushBtn").addEventListener("click", async () => {
+  const btn = $("pushBtn"); btn.disabled = true;
+  try {
+    const existing = await currentPushSub();
+    if (existing && Notification.permission === "granted") {
+      await Backend.deletePush(existing.endpoint).catch(() => {}); await existing.unsubscribe().catch(() => {});
+      toast("Notifications turned off on this phone");
+    } else {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { toast(perm === "denied" ? "Notifications are blocked. You can allow them in your phone settings." : "Notifications weren't turned on."); }
+      else {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = existing || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(CFG.VAPID_PUBLIC_KEY) });
+        await Backend.savePush(sub, Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Lagos");
+        toast("Notifications are on 🌸");
+      }
+    }
+  } catch (e) { toast("Couldn't change notifications. Check your connection and try again."); }
+  btn.disabled = false; renderPush();
+});
+$("pushTest").addEventListener("click", async () => {
+  const t = $("pushTest"); t.disabled = true; t.textContent = "Sending…";
+  try { await Backend.testPush(); toast("Test sent. It should arrive in a few seconds."); }
+  catch (e) { toast(e.message || "The test notification couldn't be sent."); }
+  t.disabled = false; t.textContent = "Send me a test";
+});
 
 // =====================================================================
 // Boot
