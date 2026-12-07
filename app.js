@@ -62,7 +62,7 @@ const Backend = PREVIEW ? previewBackend() : LIB_MISSING ? offlineBackend() : su
 
 function offlineBackend() {
   const fail = async () => { throw new Error("Bloom can't reach the sign-in server. Check your connection, then refresh the page."); };
-  return { session: async () => null, onAuth() {}, email: () => null, sendCode: fail, verify: fail, oauth: fail, signInPassword: fail, setPassword: fail, signOut: async () => {},
+  return { session: async () => null, onAuth() {}, email: () => null, uid: () => null, sendCode: fail, verify: fail, oauth: fail, signInPassword: fail, setPassword: fail, signOut: async () => {},
     loadProfile: fail, saveProfile: fail, loadDays: fail, saveDay: fail, deleteAccount: fail, userMeta: () => ({}) };
 }
 
@@ -73,6 +73,7 @@ function supabaseBackend() {
     async session() { const { data } = await sb.auth.getSession(); user = data.session ? data.session.user : null; return user; },
     onAuth(fn) { sb.auth.onAuthStateChange((_e, s) => { user = s ? s.user : null; fn(user); }); },
     email() { return user && user.email; },
+    uid() { return user && user.id; },
     async sendCode(email, create, name) {
       const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: create, data: create && name ? { name } : undefined } });
       if (error) throw error;
@@ -124,6 +125,7 @@ function previewBackend() {
     async session() { return st.user || null; },
     onAuth() {},
     email() { return st.user && st.user.email; },
+    uid() { return st.user && st.user.id; },
     async sendCode(email, create, name) {
       const exists = st.accounts && st.accounts[email];
       if (!create && !exists) { const e = new Error("Signups not allowed for otp"); e.code = "otp_disabled"; throw e; }
@@ -159,6 +161,7 @@ function hideSplash() { const s = $("splash"); s.classList.add("gone"); setTimeo
 // 1b. Welcome: get started, or sign in
 // =====================================================================
 $("getStarted").addEventListener("click", () => startSetup(false));
+$("authToSignin").addEventListener("click", () => { setAuthMode("signin"); $("authPass").focus(); });
 $("haveAccount").addEventListener("click", () => { setAuthMode("signin"); $("authCode").hidden = true; $("authStart").hidden = false; show("auth"); });
 
 // =====================================================================
@@ -176,6 +179,7 @@ function setAuthMode(m) {
   $("nameField").hidden = m !== "create" || !!knownName;
   $("passField").hidden = m !== "signin"; $("codeInstead").hidden = m !== "signin";
   const fine = document.querySelector("#authStart > p.fine"); if (fine) fine.hidden = m === "signin";
+  $("authToSignin").hidden = m === "signin";
   $("sendCode").textContent = m === "create" ? "Create account" : "Sign in";
   showError("authError", "");
 }
@@ -307,6 +311,38 @@ function normProfile(p) {
   };
 }
 
+// ---------- on-device copy, so Bloom opens on a bad signal or offline ----------
+const CACHE_KEY = "bloom-cache", PENDING_KEY = "bloom-pending";
+let offlineMode = false;
+function cacheSave() { try { if (profile) localStorage.setItem(CACHE_KEY, JSON.stringify({ uid: Backend.uid() || (cacheLoad() || {}).uid || null, profile, days, at: Date.now() })); } catch {} }
+function cacheLoad() { try { return JSON.parse(localStorage.getItem(CACHE_KEY)) || null; } catch { return null; } }
+function cacheClear() { try { localStorage.removeItem(CACHE_KEY); localStorage.removeItem(PENDING_KEY); } catch {} }
+const pending = () => { try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || { days: [], profile: false }; } catch { return { days: [], profile: false }; } };
+const writePending = p => { try { localStorage.setItem(PENDING_KEY, JSON.stringify(p)); } catch {} };
+function markPending(k) { const p = pending(); if (k === "profile") p.profile = true; else if (!p.days.includes(k)) p.days.push(k); writePending(p); }
+function clearPending(k) { const p = pending(); if (k === "profile") p.profile = false; else p.days = p.days.filter(d => d !== k); writePending(p); }
+const profilePayload = () => ({ name: profile.name, goal: profile.goal, cycle_len: profile.cycle_len, period_len: profile.period_len, reminders: profile.reminders, theme: profile.theme, temp_unit: profile.temp_unit, birth_control: profile.birth_control, regularity: profile.regularity, conditions: profile.conditions, onboarded: true });
+async function flushPending() {
+  const p = pending();
+  for (const k of p.days) { try { await Backend.saveDay(k, days[k] || null); clearPending(k); } catch { return false; } }
+  if (p.profile) { try { await Backend.saveProfile(profilePayload()); clearPending("profile"); } catch { return false; } }
+  return true;
+}
+function setOffline(on) {
+  offlineMode = on; const bar = $("offlineBar"); if (bar) bar.hidden = !on;
+}
+function openFromCache(c) {
+  profile = normProfile(c.profile); days = c.days || {}; applyTheme(profile.theme);
+  setOffline(true); openApp();
+}
+addEventListener("online", async () => {
+  if (!profile) return;
+  let user = null; try { user = await Backend.session(); } catch {}
+  if (user) { if (offlineMode) await afterSignIn(); else if (await flushPending()) setSave("Synced"); }
+  else if (offlineMode) toast("You're back online. Sign in to sync your changes.");
+});
+addEventListener("offline", () => { if (profile) setOffline(true); });
+
 let signingIn = false;
 async function afterSignIn() {
   if (signingIn) return;
@@ -326,12 +362,22 @@ async function afterSignIn() {
       for (const f of ["mucus", "lh", "sex", "preg_test"]) if (r[f]) e[f] = r[f];
       days[r.day] = e;
     }
+    // keep changes made on this phone while offline, then send them
+    const c = cacheLoad(), pend = pending();
+    if (c && c.uid === Backend.uid()) {
+      for (const k of pend.days) { if (c.days && c.days[k]) days[k] = c.days[k]; else delete days[k]; }
+      if (pend.profile && c.profile) Object.assign(profile, normProfile(c.profile));
+    } else writePending({ days: [], profile: false });
+    setOffline(false);
+    flushPending();
     applyTheme(profile.theme);
     if (!profile.onboarded) {
       const d = loadDraft();
       if (d && d.goal && d.name) { sdraft = d; await finishSetup(); } else startSetup(true);
-    } else { clearDraft(); openApp(); }
+    } else { clearDraft(); cacheSave(); openApp(); }
   } catch (e) {
+    const c = cacheLoad();
+    if (c && c.profile && (!c.uid || c.uid === Backend.uid())) { openFromCache(c); return; }
     show("auth"); $("authCode").hidden = true; $("authStart").hidden = false;
     showError("authError", "Signed in, but Bloom couldn't load your data. " + authErrorText(e));
   } finally { signingIn = false; }
@@ -486,7 +532,7 @@ async function finishSetup() {
   };
   try {
     await Backend.saveProfile(p);
-    profile = normProfile(Object.assign({}, profile || {}, p)); clearDraft();
+    profile = normProfile(Object.assign({}, profile || {}, p)); clearDraft(); cacheSave();
     openApp(); toast(`Welcome to Bloom, ${profile.name}`);
   } catch (e) { show("setup"); setupStep = SETUP.length - 1; renderSetup(); showError("setupError", "Bloom couldn't save your answers. " + authErrorText(e)); }
 }
@@ -809,8 +855,8 @@ function queueDay(k) { clearTimeout(dayTimers[k]); setSave("Saving…"); dayTime
 async function flushDay(k) {
   if (dayBusy[k]) { dayAgain[k] = true; return; }
   dayBusy[k] = true;
-  try { await Backend.saveDay(k, days[k] || null); setSave("Saved"); }
-  catch (e) { setSave("Couldn't save. Check your connection; your next change will try again."); }
+  try { await Backend.saveDay(k, days[k] || null); clearPending(k); setSave("Saved"); }
+  catch (e) { markPending(k); setSave("Saved on this phone. It will sync when you're back online."); }
   dayBusy[k] = false;
   if (dayAgain[k]) { dayAgain[k] = false; flushDay(k); }
 }
@@ -818,6 +864,7 @@ function entry(k) { return days[k] ? Object.assign({}, days[k]) : {}; }
 function put(k, e) {
   const empty = !e.flow && !(e.symptoms && e.symptoms.length) && !e.mood && !e.note && e.bbt == null && !e.mucus && !e.lh && !e.sex && !e.preg_test;
   if (empty) delete days[k]; else days[k] = e;
+  cacheSave();
   queueDay(k);
 }
 function chip(label, pressed, onClick, cls, disabled) {
@@ -1157,8 +1204,9 @@ let profTimer;
 function saveProfileSoon() {
   clearTimeout(profTimer);
   profTimer = setTimeout(async () => {
-    try { await Backend.saveProfile({ name: profile.name, goal: profile.goal, cycle_len: profile.cycle_len, period_len: profile.period_len, reminders: profile.reminders, theme: profile.theme, temp_unit: profile.temp_unit, birth_control: profile.birth_control, regularity: profile.regularity, conditions: profile.conditions, onboarded: true }); }
-    catch (e) { toast("Couldn't save your settings. Check your connection."); }
+    cacheSave();
+    try { await Backend.saveProfile(profilePayload()); clearPending("profile"); }
+    catch (e) { markPending("profile"); toast("Saved on this phone. It will sync when you're back online."); }
   }, 500);
 }
 function openSettings() {
@@ -1210,13 +1258,13 @@ $("exportBtn").addEventListener("click", () => {
   download(`bloom-data-${today}.json`, JSON.stringify(data, null, 2), "application/json");
 });
 $("signOutBtn").addEventListener("click", async () => {
-  await Backend.signOut(); closeSettings(); profile = null; days = {};
+  await Backend.signOut(); cacheClear(); closeSettings(); profile = null; days = {};
   setAuthMode("signin"); $("authCode").hidden = true; $("authStart").hidden = false; show("auth"); toast("Signed out");
 });
 $("deleteBtn").addEventListener("click", () => { $("deleteConfirm").hidden = false; });
 $("deleteNo").addEventListener("click", () => { $("deleteConfirm").hidden = true; });
 $("deleteYes").addEventListener("click", async () => {
-  try { await Backend.deleteAccount(); closeSettings(); profile = null; days = {}; setAuthMode("create"); $("authCode").hidden = true; $("authStart").hidden = false; show("auth"); toast("Your account and data were deleted"); }
+  try { await Backend.deleteAccount(); cacheClear(); closeSettings(); profile = null; days = {}; setAuthMode("create"); $("authCode").hidden = true; $("authStart").hidden = false; show("auth"); toast("Your account and data were deleted"); }
   catch (e) { toast("Couldn't delete your account. Try again in a moment."); }
 });
 
@@ -1281,7 +1329,10 @@ const arrival = (() => {
   }
   await splashDone;
   hideSplash();
-  if (user) await afterSignIn(); else show("welcome");
+  const saved = cacheLoad();
+  if (user) await afterSignIn();
+  else if (saved && saved.profile && !navigator.onLine) openFromCache(saved);
+  else show("welcome");
   Backend.onAuth(u => { if (u && !holdAuth && $("app").hidden && $("setup").hidden && $("prep").hidden) afterSignIn(); });
 })();
 })();

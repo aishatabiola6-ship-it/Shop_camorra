@@ -448,3 +448,5 @@ body:has(#app:not([hidden])) .toast { bottom: calc(92px + env(safe-area-inset-bo
 .install-text strong { font-size: .92rem }
 .install-text span { font-size: .8rem; color: var(--muted) }
 .install-x { width: 30px; height: 30px; font-size: 1rem; border: 0; background: transparent; color: var(--muted) }
+
+.offline-bar { padding: 10px 14px; border-radius: 14px; background: var(--follic-soft); color: var(--ink); font-size: .86rem; text-align: center }

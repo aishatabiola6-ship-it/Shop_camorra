@@ -41,7 +41,7 @@
     <h1>Hey you, welcome home</h1>
     <p class="muted">Bloom is your soft, private corner for everything period. Cramps, cravings, moods and all. No judgement, just you and your rhythm.</p>
     <button class="btn primary wide big" id="getStarted" type="button">Get started</button>
-    <button class="link-btn center-link" id="haveAccount" type="button">I already have an account</button>
+    <button class="btn wide big" id="haveAccount" type="button">I already have an account</button>
   </div>
 </main>
 
@@ -122,6 +122,7 @@
         <button class="link-btn code-instead" id="codeInstead" type="button" hidden>No password yet, or forgot it? Email me a code</button>
       </form>
       <p class="fine">We'll email you a 6-digit code. No password to remember.</p>
+      <button class="link-btn center-link" id="authToSignin" type="button">Already have a Bloom account? Sign in with your password</button>
     </section>
 
     <section id="authCode" hidden>
@@ -168,6 +169,7 @@
     </header>
     <div class="week" id="week" role="group" aria-label="This week"></div>
 
+    <div class="offline-bar" id="offlineBar" role="status" hidden>You're offline. Showing what's saved on this phone; changes will sync when you're back online.</div>
     <div class="install-card" id="installCard" hidden>
       <img src="icons/icon-192.png" alt="" width="44" height="44">
       <div class="install-text"><strong>Add Bloom to your home screen</strong><span id="installHow">Open it like an app, in one tap.</span></div>
