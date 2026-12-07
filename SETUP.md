@@ -1,6 +1,6 @@
 # Connecting Bloom to real sign-in (Supabase)
 
-Bloom is live at https://bloom-cycle.aishatabiola6.workers.dev, currently in **preview mode**: no emails are sent and data stays in each browser. These steps switch on real accounts.
+Bloom is live at https://bloomcycle.pages.dev, currently in **preview mode**: no emails are sent and data stays in each browser. These steps switch on real accounts.
 
 ## 1. Create the project (about 5 minutes)
 1. Go to supabase.com, sign up (free), and click **New project**. Pick a region close to your users (for Nigeria: *West EU (London)* or *Central EU (Frankfurt)*).
@@ -15,7 +15,7 @@ Bloom is live at https://bloom-cycle.aishatabiola6.workers.dev, currently in **p
    <p>It expires in 1 hour. If you didn't ask for it, ignore this email.</p>
    ```
    Do the same for the **Confirm signup** template.
-3. **Authentication → URL Configuration**: set Site URL to `https://bloom-cycle.aishatabiola6.workers.dev`.
+3. **Authentication → URL Configuration**: set Site URL to `https://bloomcycle.pages.dev`.
 4. Supabase's built-in email sender only allows a few emails an hour. Before real launch, add your own sender under **Authentication → Emails → SMTP Settings** (Resend, Brevo or Postmark all have free tiers).
 
 ## 3. Google sign-in
