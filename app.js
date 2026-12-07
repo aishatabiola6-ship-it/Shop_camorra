@@ -48,7 +48,7 @@ const short = k => fmt(k, { month: "short", day: "numeric" });
 const today = todayKey();
 
 // ---------- small helpers ----------
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), msg.length > 60 ? 4200 : 2600); }
 function el(tag, props, ...kids) { const e = document.createElement(tag); if (props) for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? "" : v); } for (const c of kids) if (c != null) e.append(c); return e; }
 function showError(id, msg) { const e = $(id); e.textContent = msg || ""; e.hidden = !msg; }
 function show(screen) { for (const s of ["welcome", "auth", "setup", "prep", "app"]) $(s).hidden = s !== screen; window.scrollTo(0, 0); }
@@ -860,7 +860,7 @@ function renderCalendar(a) {
     let lbl = fmt(k, { weekday: "long", month: "long", day: "numeric" });
     if (isFlow) lbl += `, period, ${d.flow} flow`; else if (setupDay) lbl += ", period (from setup)"; else if (b.classList.contains("pred")) lbl += ", predicted period"; else if (b.classList.contains("ovu")) lbl += ", estimated ovulation"; else if (b.classList.contains("fertile")) lbl += ", fertile window"; else if (po && po.phase !== "period") lbl += `, ${po.phase} phase`;
     b.setAttribute("aria-label", lbl);
-    b.addEventListener("click", () => { selected = k; if (k.slice(0, 7) !== viewMonth) viewMonth = k.slice(0, 7); render(); });
+    b.addEventListener("click", () => { selected = k; if (k.slice(0, 7) !== viewMonth) viewMonth = k.slice(0, 7); render(); if (moveFrom) setTimeout(() => $("periodActions").scrollIntoView({ block: "center", behavior: "smooth" }), 60); });
     box.append(b);
   }
 }
@@ -964,27 +964,64 @@ const fromUnit = v => profile.temp_unit === "F" ? Math.round(((v - 32) * 5 / 9) 
 const unitLabel = () => profile.temp_unit === "F" ? "°F" : "°C";
 function runContaining(a, k) { return a.runs.find(r => !r.fromSetup && k >= r.start && k <= r.end) || null; }
 let removeArmed = "";
+// Move a logged period so it starts on a new day, keeping each day's flow in order
+function movePeriod(run, newStart) {
+  const flows = [];
+  for (let d = run.start; d <= run.end; d = addDays(d, 1)) flows.push(days[d] && days[d].flow ? days[d].flow : null);
+  for (let d = run.start; d <= run.end; d = addDays(d, 1)) if (days[d] && days[d].flow) { const e = entry(d); delete e.flow; put(d, e); }
+  flows.forEach((f, i) => { const d = addDays(newStart, i); if (!f || d > today) return; const e = entry(d); e.flow = f; put(d, e); });
+}
+function afterPeriodChange(msg) {
+  render();
+  const a2 = analyse();
+  const next = a2.nextStart ? (a2.late > 0 ? "Your period is marked late." : `Next period now expected ${fmt(a2.nextStart, { weekday: "short", month: "short", day: "numeric" })}.`) : "";
+  toast(`${msg} ${next}`.trim());
+}
+let moveFrom = null; // a period waiting for its new start day
 function renderPeriodActions(a, k, future) {
   const box = $("periodActions"); box.replaceChildren();
   if (future) return;
   const run = runContaining(a, k);
+  // finishing a "change start date"
+  if (moveFrom && (!run || run.start === moveFrom.start) && k !== moveFrom.start) {
+    box.append(el("button", { type: "button", class: "btn small primary", onclick: () => {
+      const from = moveFrom; moveFrom = null; movePeriod(from, k); selected = k; afterPeriodChange(`Period moved to start ${short(k)}.`);
+    } }, `Make ${short(k)} the first day`));
+    box.append(el("button", { type: "button", class: "btn small", onclick: () => { moveFrom = null; render(); } }, "Cancel"));
+    box.append(el("span", { class: "fine", text: "Or tap a different day on the calendar." }));
+    return;
+  }
   if (run) {
     const label = run.start === run.end ? short(run.start) : `${short(run.start)} – ${short(run.end)}`;
     const armed = removeArmed === run.start;
+    box.append(el("button", { type: "button", class: "btn small", onclick: () => {
+      moveFrom = run; toast("Now tap the day your period actually started");
+      showTab("calendar"); $("monthTitle").scrollIntoView({ block: "start" });
+    } }, "Change start date"));
     box.append(el("button", { type: "button", class: "btn small danger", onclick: () => {
       if (!armed) { removeArmed = run.start; renderPeriodActions(a, k, future); return; }
-      removeArmed = "";
+      removeArmed = ""; moveFrom = null;
       for (let d = run.start; d <= run.end; d = addDays(d, 1)) { if (days[d] && days[d].flow) { const e = entry(d); delete e.flow; put(d, e); } }
-      render(); toast(`Removed the period from ${label}`);
+      afterPeriodChange(`Removed the period from ${label}.`);
     } }, armed ? "Tap again to remove it" : "Remove this period"));
-    box.append(el("span", { class: "fine", text: `This period: ${label}. To change its dates, remove it and mark the right start day, or set flow on single days.` }));
-  } else {
-    box.append(el("button", { type: "button", class: "btn small", onclick: () => {
-      const len = a.periodLen;
-      for (let i = 0; i < len; i++) { const d = addDays(k, i); if (d > today) break; if (days[d] && days[d].flow) continue; const e = entry(d); e.flow = i < 2 ? "medium" : "light"; put(d, e); }
-      render(); toast(`Marked a ${len}-day period from ${short(k)}. Adjust any day's flow if needed.`);
-    } }, "My period started this day"));
+    box.append(el("span", { class: "fine", text: `This period: ${label}. Change its start date, or set the flow on single days.` }));
+    return;
   }
+  // a logged period close by: offer to move it here instead of adding a second one
+  const near = a.runs.filter(r => !r.fromSetup && Math.abs(diff(k, r.start)) <= 10).sort((x, y) => Math.abs(diff(k, x.start)) - Math.abs(diff(k, y.start)))[0];
+  if (near) {
+    box.append(el("button", { type: "button", class: "btn small primary", onclick: () => { movePeriod(near, k); afterPeriodChange(`Period moved to start ${short(k)}.`); } },
+      `Move my period to start ${short(k)}`));
+    box.append(el("button", { type: "button", class: "btn small", onclick: () => { markPeriodFrom(a, k); } }, "This is a new period"));
+    box.append(el("span", { class: "fine", text: `You have a period logged from ${short(near.start)}. Move it here if that date was wrong.` }));
+    return;
+  }
+  box.append(el("button", { type: "button", class: "btn small", onclick: () => markPeriodFrom(a, k) }, "My period started this day"));
+}
+function markPeriodFrom(a, k) {
+  const len = a.periodLen;
+  for (let i = 0; i < len; i++) { const d = addDays(k, i); if (d > today) break; if (days[d] && days[d].flow) continue; const e = entry(d); e.flow = i < 2 ? "medium" : "light"; put(d, e); }
+  afterPeriodChange(`Marked a ${len}-day period from ${short(k)}.`);
 }
 function renderSigns(k, d, future) {
   const fert = fertileShown();
