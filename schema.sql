@@ -105,3 +105,15 @@ create extension if not exists pg_cron;
 --     url := 'https://<project>.supabase.co/functions/v1/bloom-reminders',
 --     headers := jsonb_build_object('Content-Type','application/json','x-cron-secret','<CRON_SECRET>'),
 --     body := '{}'::jsonb) $$);
+-- A phone's notification address belongs to whoever is signed in on it now.
+-- Runs with owner rights so it can move the address from a previous account on the same phone.
+create or replace function public.claim_push_subscription(p_endpoint text, p_p256dh text, p_auth text, p_tz text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  insert into public.push_subscriptions (endpoint, user_id, p256dh, auth, tz)
+  values (p_endpoint, auth.uid(), p_p256dh, p_auth, coalesce(nullif(p_tz, ''), 'Africa/Lagos'))
+  on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth, tz = excluded.tz, created_at = now();
+end $$;
+revoke all on function public.claim_push_subscription(text, text, text, text) from public, anon;
+grant execute on function public.claim_push_subscription(text, text, text, text) to authenticated;

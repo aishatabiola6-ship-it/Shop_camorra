@@ -114,7 +114,7 @@ function supabaseBackend() {
     async deleteAccount() { const { error } = await sb.rpc("delete_my_account"); if (error) throw error; await sb.auth.signOut(); },
     async savePush(sub, tz) {
       const j = sub.toJSON();
-      const { error } = await sb.from("push_subscriptions").upsert({ endpoint: j.endpoint, user_id: user.id, p256dh: j.keys.p256dh, auth: j.keys.auth, tz });
+      const { error } = await sb.rpc("claim_push_subscription", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_tz: tz });
       if (error) throw error;
     },
     async deletePush(endpoint) { await sb.from("push_subscriptions").delete().eq("endpoint", endpoint); },
@@ -1274,6 +1274,8 @@ $("exportBtn").addEventListener("click", () => {
   download(`bloom-data-${today}.json`, JSON.stringify(data, null, 2), "application/json");
 });
 $("signOutBtn").addEventListener("click", async () => {
+  const psub = await currentPushSub();
+  if (psub) { await Backend.deletePush(psub.endpoint).catch(() => {}); await psub.unsubscribe().catch(() => {}); }
   await Backend.signOut(); cacheClear(); closeSettings(); profile = null; days = {};
   setAuthMode("signin"); $("authCode").hidden = true; $("authStart").hidden = false; show("auth"); toast("Signed out");
 });
@@ -1343,6 +1345,10 @@ async function renderPush() {
   if (Notification.permission === "denied") { btn.hidden = true; test.hidden = true; st.textContent = "Notifications are blocked for Bloom. Allow them in your phone or browser settings, then come back."; return; }
   const sub = await currentPushSub();
   btn.hidden = false;
+  if (sub && Notification.permission === "granted" && profile && !offlineMode) {
+    // make sure the server has this phone for the account signed in now
+    Backend.savePush(sub, Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Lagos").catch(() => {});
+  }
   if (sub && Notification.permission === "granted") { btn.textContent = "Turn off"; btn.classList.remove("primary"); test.hidden = false; st.textContent = `On. Your reminders arrive at ${time} on this phone.`; }
   else { btn.textContent = "Turn on notifications"; btn.classList.add("primary"); test.hidden = true; st.textContent = `Get your reminders as notifications on this phone, at ${time}.`; }
 }
@@ -1359,7 +1365,8 @@ $("pushBtn").addEventListener("click", async () => {
       else {
         const reg = await navigator.serviceWorker.ready;
         const sub = existing || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(CFG.VAPID_PUBLIC_KEY) });
-        await Backend.savePush(sub, Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Lagos");
+        try { await Backend.savePush(sub, Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Lagos"); }
+        catch (e) { await sub.unsubscribe().catch(() => {}); throw e; }
         toast("Notifications are on 🌸");
       }
     }
