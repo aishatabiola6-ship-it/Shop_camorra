@@ -14,6 +14,7 @@ const ProductModal = lazy(() => import("@/components/Product").then((m) => ({ de
 const BagSheet = lazy(() => import("@/components/Product").then((m) => ({ default: m.BagSheet })));
 const CheckoutSheet = lazy(() => import("@/components/Checkout").then((m) => ({ default: m.CheckoutSheet })));
 const BookSheet = lazy(() => import("@/components/Book").then((m) => ({ default: m.BookSheet })));
+const WelcomeBack = lazy(() => import("@/components/WelcomeBack"));
 const RoutineSheet = lazy(() => import("@/components/Routine").then((m) => ({ default: m.RoutineSheet })));
 
 /** Mounts its child the first time `on` becomes true, then keeps it (so closing animations still run). */
@@ -25,6 +26,8 @@ function Once({ on, children }: { on: boolean; children: React.ReactNode }) {
 
 function Overlays() {
   const { sheet, setSheet, product, welcomeOpen, setWelcomeOpen, welcome } = useApp();
+  // members coming back: a short "Good evening, Amara" screen, once per visit
+  const [hello] = useState(() => !!welcome?.name && !sessionStorage.getItem("mmaHello"));
   // first visit: open the welcome pages once
   useEffect(() => {
     if (!store.get("mmaSeenWelcome", false) && !welcome) {
@@ -45,6 +48,7 @@ function Overlays() {
       <Once on={sheet === "book"}><BookSheet /></Once>
       <Once on={sheet === "routine"}><RoutineSheet /></Once>
       <Once on={welcomeOpen}><Welcome /></Once>
+      {hello && <Suspense fallback={null}><WelcomeBack /></Suspense>}
     </>
   );
 }

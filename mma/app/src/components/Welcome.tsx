@@ -84,7 +84,7 @@ export default function Welcome() {
       return;
     }
     const w = { code: r.code!, value: r.value ?? settings.welcome_value, name: r.name ?? name, email: email.trim().toLowerCase(), used: !!r.used };
-    saveWelcome(w); store.set("mmaSeenWelcome", true);
+    saveWelcome(w); store.set("mmaSeenWelcome", true); sessionStorage.setItem("mmaHello", "1");
     const a = store.get<Record<string, string>>("mmaAddr", {});
     store.set("mmaAddr", { ...a, name: a.name || name.trim(), email: a.email || w.email });
     setResult({ ...w, returning: r.returning });
