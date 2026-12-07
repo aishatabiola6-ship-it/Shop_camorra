@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Bloom Admin</title>
+<meta name="theme-color" content="#c2185b">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+  /* Layout: a phone-first admin view. Summary tiles, then sign-ups chart, then the tester list. */
+  :root { --bg: #f6f3f8; --surface: #ffffff; --ink: #241a2b; --muted: #6c6174; --line: #e5dde9; --accent: #c2185b; --accent-soft: #f9dce8; --good: #1f8f82; --good-soft: #d3efea;
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif; --body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif; color-scheme: light }
+  @media (prefers-color-scheme: dark) { :root { --bg: #16111a; --surface: #221b28; --ink: #f2ecf4; --muted: #a99fb0; --line: #3a3042; --accent: #ff5c93; --accent-soft: #4a1d32; --good: #4fd1c0; --good-soft: #163a36; color-scheme: dark } }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body);
+    padding: max(18px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)) }
+  main { max-width: 900px; margin: 0 auto; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) }
+  #content { min-width: 0 }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+  .brand { display: flex; align-items: center; gap: 10px }
+  .brand img { width: 34px; height: 34px; border-radius: 10px }
+  h1 { font-family: var(--display); font-size: 1.5rem; margin: 0 }
+  h2 { font-family: var(--display); font-size: 1.1rem; margin: 0 0 12px }
+  .muted { color: var(--muted) }
+  .btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 16px; font: 600 .9rem var(--body); cursor: pointer; text-decoration: none; display: inline-block }
+  .btn:hover { border-color: var(--accent) }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; min-width: 0 }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px }
+  .tile .k { font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600 }
+  .tile .v { font-family: var(--display); font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; margin-top: 4px }
+  .tile .s { font-size: .82rem; color: var(--muted) }
+  .chart { position: relative }
+  .chart svg { width: 100%; height: auto; display: block; overflow: visible }
+  .chart .grid { stroke: var(--line) }
+  .chart .tick { fill: var(--muted); font: 11px var(--body) }
+  .chart .bar { fill: var(--accent) }
+  .chart .bar:hover, .chart .bar:focus { fill: var(--good); outline: none }
+  .tip { position: absolute; transform: translate(-50%, calc(-100% - 8px)); background: var(--ink); color: var(--bg); font-size: .8rem; padding: 4px 9px; border-radius: 8px; white-space: nowrap; pointer-events: none }
+  .goals { display: flex; flex-wrap: wrap; gap: 8px }
+  .goal { background: var(--bg); border-radius: 999px; padding: 6px 12px; font-size: .88rem }
+  .goal b { font-variant-numeric: tabular-nums }
+  .table-wrap { overflow-x: auto; max-width: 100% }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 620px }
+  th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid var(--line); vertical-align: top }
+  th { font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600 }
+  td.num { font-variant-numeric: tabular-nums; text-align: right } th.num { text-align: right }
+  .email { color: var(--muted); font-size: .8rem; word-break: break-all }
+  .pill { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px }
+  .pill.on { background: var(--good-soft); color: var(--good) }
+  .pill.off { background: var(--bg); color: var(--muted) }
+  .state { text-align: center; padding: 40px 16px; display: grid; gap: 12px; justify-items: center }
+  .note { font-size: .82rem; color: var(--muted) }
+  .copy { border: 0; background: none; color: var(--accent); font: 600 .78rem var(--body); cursor: pointer; padding: 0; margin-left: 4px }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><img src="icons/icon-192.png" alt=""><div><h1>Bloom Admin</h1><div class="muted" id="updated">Loading…</div></div></div>
+    <div><button class="btn" id="refresh" type="button">Refresh</button> <a class="btn" href="./">Open Bloom</a></div>
+  </header>
+
+  <section class="card state" id="state" hidden></section>
+
+  <div id="content" hidden>
+    <div class="tiles" id="tiles" style="margin-bottom:18px"></div>
+
+    <section class="card" aria-labelledby="sgTitle" style="margin-bottom:18px">
+      <h2 id="sgTitle">Sign-ups, last 14 days</h2>
+      <div class="chart" id="chart"></div>
+      <details style="margin-top:8px"><summary class="note">Show as a table</summary><div class="table-wrap"><table style="min-width:0"><tbody id="sgTable"></tbody></table></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="goalTitle" style="margin-bottom:18px">
+      <h2 id="goalTitle">What people use Bloom for</h2>
+      <div class="goals" id="goals"></div>
+    </section>
+
+    <section class="card" aria-labelledby="pplTitle">
+      <h2 id="pplTitle">Testers</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Joined</th><th>Last active</th><th class="num">Days logged</th><th>Setup</th><th>Notifications</th></tr></thead>
+        <tbody id="people"></tbody>
+      </table></div>
+      <p class="note" style="margin-top:10px">Cycle details, symptoms and notes stay private and aren't shown here.</p>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+(() => {
+  const CFG = window.BLOOM_CONFIG || {}, $ = id => document.getElementById(id);
+  const el = (tag, props, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props || {})) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); } for (const c of kids) if (c != null) e.append(c); return e; };
+  const GOALS = { track: "Track my period", conceive: "Get pregnant", avoid: "Avoid pregnancy", understand: "Understand my body", "not set": "Not set" };
+  const ago = t => { if (!t) return "Never"; const m = Math.round((Date.now() - new Date(t)) / 60000); if (m < 60) return m <= 1 ? "Just now" : m + " min ago"; const h = Math.round(m / 60); if (h < 24) return h + " h ago"; const d = Math.round(h / 24); return d === 1 ? "Yesterday" : d + " days ago"; };
+  const date = t => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  function state(msg, link) { $("content").hidden = true; const s = $("state"); s.hidden = false; s.replaceChildren(el("p", { text: msg })); if (link) s.append(el("a", { class: "btn", href: link[1] }, link[0])); $("updated").textContent = ""; }
+
+  if (!window.supabase || !CFG.SUPABASE_URL) { state("Bloom's server can't be reached. Check your connection and refresh."); return; }
+  const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { persistSession: true, detectSessionInUrl: false } });
+
+  function tiles(t) {
+    const box = $("tiles"); box.replaceChildren();
+    const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "–";
+    for (const [k, v, s] of [["Accounts", t.accounts, `${t.new_7d} new this week`], ["Finished setup", t.finished_setup, pct(t.finished_setup, t.accounts) + " of accounts"],
+      ["Active this week", t.active_7d, pct(t.active_7d, t.accounts) + " of accounts"], ["Notifications on", t.notifications_on, pct(t.notifications_on, t.accounts) + " of accounts"], ["Days logged", t.days_logged, "by everyone"]])
+      box.append(el("div", { class: "tile" }, el("div", { class: "k", text: k }), el("div", { class: "v", text: String(v) }), el("div", { class: "s", text: s })));
+  }
+  function chart(rows) {
+    const box = $("chart"); box.replaceChildren();
+    const W = Math.max(300, box.clientWidth || 600), H = 180, m = { l: 28, r: 6, t: 10, b: 24 };
+    const max = Math.max(4, ...rows.map(r => r.n)), step = max <= 5 ? 1 : Math.ceil(max / 4);
+    const top = Math.ceil(max / step) * step, bw = (W - m.l - m.r) / rows.length;
+    const y = v => m.t + (1 - v / top) * (H - m.t - m.b);
+    const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg");
+    const mk = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (txt != null) e.textContent = txt; return e; };
+    s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Sign-ups per day for the last 14 days");
+    for (let v = 0; v <= top; v += step) { s.append(mk("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: "grid" })); s.append(mk("text", { x: m.l - 6, y: y(v) + 4, "text-anchor": "end", class: "tick" }, String(v))); }
+    const tip = el("div", { class: "tip", hidden: "" });
+    rows.forEach((r, i) => {
+      const x = m.l + i * bw + 2, w = Math.max(2, bw - 4), h = y(0) - y(r.n);
+      const label = new Date(r.day + "T00:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+      const bar = mk("rect", { x, y: r.n ? y(r.n) : y(0) - 1, width: w, height: r.n ? h : 1, rx: Math.min(4, w / 2), class: "bar", tabindex: "0", "aria-label": `${label}: ${r.n} sign-up${r.n === 1 ? "" : "s"}` });
+      const show = () => { tip.textContent = `${label}: ${r.n}`; tip.hidden = false; const bx = box.getBoundingClientRect(); tip.style.left = ((x + w / 2) / W * bx.width) + "px"; tip.style.top = (y(r.n) / H * bx.height) + "px"; };
+      bar.addEventListener("mouseenter", show); bar.addEventListener("focus", show); bar.addEventListener("mouseleave", () => { tip.hidden = true; }); bar.addEventListener("blur", () => { tip.hidden = true; });
+      s.append(bar);
+      if (i % (W < 420 ? 3 : 2) === 0 || i === rows.length - 1) s.append(mk("text", { x: x + w / 2, y: H - 6, "text-anchor": "middle", class: "tick" }, new Date(r.day + "T00:00:00").getDate()));
+    });
+    box.append(s, tip);
+    $("sgTable").replaceChildren(...rows.map(r => el("tr", null, el("td", { text: date(r.day + "T00:00:00") }), el("td", { class: "num", text: String(r.n) }))));
+  }
+  function goals(g) {
+    const box = $("goals"); box.replaceChildren();
+    const entries = Object.entries(g).sort((a, b) => b[1] - a[1]);
+    if (!entries.length) { box.append(el("span", { class: "muted", text: "No answers yet." })); return; }
+    for (const [k, n] of entries) box.append(el("span", { class: "goal" }, (GOALS[k] || k) + " · ", el("b", { text: String(n) })));
+  }
+  function people(list) {
+    const tb = $("people"); tb.replaceChildren();
+    if (!list.length) { tb.append(el("tr", null, el("td", { colspan: "6", class: "muted", text: "No testers yet." }))); return; }
+    for (const p of list) {
+      const copy = el("button", { class: "copy", type: "button", "aria-label": "Copy email" }, "Copy");
+      copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText(p.email); copy.textContent = "Copied"; } catch { copy.textContent = "Couldn't copy"; } setTimeout(() => { copy.textContent = "Copy"; }, 1500); });
+      tb.append(el("tr", null,
+        el("td", null, el("div", { text: p.name || "(no name)" }), el("div", { class: "email" }, p.email || "", copy)),
+        el("td", { text: date(p.joined) }), el("td", { text: ago(p.last_active) }), el("td", { class: "num", text: String(p.days_logged) }),
+        el("td", null, el("span", { class: "pill " + (p.finished_setup ? "on" : "off"), text: p.finished_setup ? "Done" : "Not yet" })),
+        el("td", null, el("span", { class: "pill " + (p.notifications_on ? "on" : "off"), text: p.notifications_on ? "On" : "Off" }))));
+    }
+  }
+  async function load() {
+    $("refresh").disabled = true; $("updated").textContent = "Loading…";
+    try {
+      const { data: sess } = await sb.auth.getSession();
+      if (!sess.session) { state("Sign in to Bloom with your admin account first, then come back to this page.", ["Open Bloom", "./"]); return; }
+      const { data, error } = await sb.rpc("bloom_admin_overview");
+      if (error) { if (error.code === "42501" || /not allowed/i.test(error.message)) state(`This account (${sess.session.user.email}) doesn't have admin access.`, ["Back to Bloom", "./"]); else state("Couldn't load the numbers. Check your connection and tap Refresh."); return; }
+      $("state").hidden = true; $("content").hidden = false;
+      tiles(data.totals); chart(data.signups || []); goals(data.goals || {}); people(data.people || []);
+      $("updated").textContent = "Updated " + new Date(data.generated_at).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    } catch { state("Couldn't load the numbers. Check your connection and tap Refresh."); }
+    finally { $("refresh").disabled = false; }
+  }
+  $("refresh").addEventListener("click", load);
+  load();
+})();
+</script>
+</body>
+</html>

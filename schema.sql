@@ -120,3 +120,49 @@ grant execute on function public.claim_push_subscription(text, text, text, text)
 
 -- The reminders function runs as service_role and needs table access
 grant select, insert, update, delete on public.profiles, public.day_logs, public.push_subscriptions, public.notifications_sent to service_role;
+-- Bloom admin: who may open the admin page
+create table if not exists public.bloom_admins (email text primary key);
+alter table public.bloom_admins enable row level security;
+revoke all on public.bloom_admins from anon, authenticated;
+insert into public.bloom_admins (email) values ('aishatabiola6@gmail.com') on conflict do nothing;
+
+create or replace function public.bloom_is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.bloom_admins where lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')));
+$$;
+
+-- Totals and a tester list for the admin page. No cycle or health entries are returned.
+create or replace function public.bloom_admin_overview() returns json
+language plpgsql stable security definer set search_path = public as $$
+declare result json;
+begin
+  if not public.bloom_is_admin() then raise exception 'not allowed' using errcode = '42501'; end if;
+  select json_build_object(
+    'generated_at', now(),
+    'totals', json_build_object(
+      'accounts', (select count(*) from public.profiles),
+      'finished_setup', (select count(*) from public.profiles where onboarded),
+      'new_7d', (select count(*) from auth.users u join public.profiles p on p.id = u.id where u.created_at > now() - interval '7 days'),
+      'active_7d', (select count(distinct p.id) from public.profiles p join auth.users u on u.id = p.id
+                    where u.last_sign_in_at > now() - interval '7 days'
+                       or exists (select 1 from public.day_logs d where d.user_id = p.id and d.updated_at > now() - interval '7 days')),
+      'notifications_on', (select count(distinct user_id) from public.push_subscriptions),
+      'days_logged', (select count(*) from public.day_logs)),
+    'goals', (select coalesce(json_object_agg(g, n), '{}'::json) from (select coalesce(goal, 'not set') as g, count(*) as n from public.profiles group by 1) x),
+    'signups', (select json_agg(json_build_object('day', d::date, 'n',
+                  (select count(*) from auth.users u join public.profiles p on p.id = u.id where (u.created_at at time zone 'Africa/Lagos')::date = d::date)) order by d)
+                from generate_series((now() at time zone 'Africa/Lagos')::date - 13, (now() at time zone 'Africa/Lagos')::date, interval '1 day') d),
+    'people', (select coalesce(json_agg(row_to_json(t) order by t.joined desc), '[]'::json) from (
+        select p.name, u.email, u.created_at as joined,
+               greatest(u.last_sign_in_at, (select max(d.updated_at) from public.day_logs d where d.user_id = p.id)) as last_active,
+               p.onboarded as finished_setup,
+               (select count(*) from public.day_logs d where d.user_id = p.id) as days_logged,
+               exists (select 1 from public.push_subscriptions s where s.user_id = p.id) as notifications_on
+        from public.profiles p join auth.users u on u.id = p.id) t)
+  ) into result;
+  return result;
+end $$;
+revoke all on function public.bloom_admin_overview() from public, anon;
+grant execute on function public.bloom_admin_overview() to authenticated;
+revoke all on function public.bloom_is_admin() from public, anon;
+grant execute on function public.bloom_is_admin() to authenticated;
