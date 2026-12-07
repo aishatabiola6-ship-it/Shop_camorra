@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sartoria Nera | The Anatomy of a Suit</title>
+<meta name="claude:search" content="A dark, cinematic scroll-story website for a bespoke tailoring house. As you scroll, a suit draws itself under a spotlight: shirt, tie and waistcoat, horsehair canvas, cloth, hat, then a colour picker and a zoom into a hand-sewn cuff. Ends with a booking form that writes a WhatsApp message. Like an Awwwards-style luxury fashion landing page, drawn entirely in SVG.">
 <meta name="description" content="Bespoke tailoring in Ikoyi, Lagos. Scroll to watch a suit come together, layer by layer.">
 <meta name="theme-color" content="#0b0907">
 <meta property="og:title" content="Sartoria Nera: The Anatomy of a Suit">
@@ -527,7 +528,7 @@
       <label>Anything else<textarea name="notes" placeholder="Cloth you love, a suit you want to copy, the height of your heels…"></textarea></label>
       <button class="btn solid" type="submit">Send on WhatsApp</button>
       <p class="fine">Opens WhatsApp with your request written out. Nothing is sent until you press send there.</p>
-      <p class="sent" id="sent">Thank you. We'll speak soon.</p>
+      <p class="sent" id="sent">Thank you. If WhatsApp didn't open, <a id="waLink" href="#" target="_blank" rel="noopener" style="text-decoration:underline">tap here to send it</a>.</p>
     </form>
   </div>
 </section>
@@ -780,7 +781,9 @@ $("#bookForm").addEventListener("submit",e=>{
   if(!v("name")||!v("phone")){ (v("name")?f.elements.phone:f.elements.name).focus(); return; }
   const date=v("date") ? new Date(v("date")+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}) : "No fixed date";
   const msg=[`Good day ${SHOP.name}, I'd like to book a fitting.`,"",`Name: ${v("name")}`,`WhatsApp: ${v("phone")}`,`Occasion: ${v("occasion")}`,`Needed by: ${date}`,v("notes")?`Notes: ${v("notes")}`:""].filter(Boolean).join("\n");
-  window.open(`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(msg)}`,"_blank");
+  const url=`https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(msg)}`;
+  $("#waLink").href=url;
+  try{ window.open(url,"_blank"); }catch(_){}
   $("#sent").style.display="block";
 });
 </script>
