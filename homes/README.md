@@ -25,8 +25,8 @@ Live demo: https://keyhaven-concept.aishatabiola6.workers.dev
 Every apartment has `deal:"shortlet"`. `price` is the usual price per night, and its `shortlet:{...}` block sets the rest (see `listings.js`):
 
 - `weekend`: price for Friday and Saturday nights
-- `seasons`: price for a date range, e.g. `{name:"Detty December", from:"2026-12-15", to:"2027-01-05", price:140000, minNights:3}` (`to` is the last night)
-- `dates`: a price for one night, e.g. `{"2026-12-31":250000}`
+- `seasons`: price for a date range, e.g. `{name:"Detty December", from:"2026-12-15", to:"2027-01-05", price:200000, minNights:3}` (`to` is the last night)
+- `dates`: a price for one night, e.g. `{"2026-12-31":350000}`
 - `minNights`, `discounts` (e.g. `{nights:7, pct:10}`), `cleaning`, `caution` (refundable deposit)
 - `maxGuests`, `includedGuests`, `extraGuest` (price per extra guest per night)
 - `checkIn`, `checkOut`, `rules`

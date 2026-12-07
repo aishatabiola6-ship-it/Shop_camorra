@@ -417,7 +417,7 @@ body.locked{overflow:hidden}
     <video id="heroVideo" muted loop playsinline preload="metadata" hidden aria-label="Video tour of an apartment"></video>
     <figcaption id="heroCap" hidden><span class="vt">Video tour</span>
       <button class="vp" id="heroVideoBtn" type="button" aria-label="Pause video"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button></figcaption>
-    <a class="slide-cap" id="slideCap" href="#"><span><b id="capTitle">Luxury duplex with pool and game room</b><span class="ca"> · <span id="capArea">Lekki</span></span></span><i id="capPrice">₦450k / night</i></a>
+    <a class="slide-cap" id="slideCap" href="#"><span><b id="capTitle">Luxury duplex with pool and game room</b><span class="ca"> · <span id="capArea">Lekki</span></span></span><i id="capPrice">₦850k / night</i></a>
     <div class="dots" id="dots" aria-label="Choose a photo"></div>
   </figure>
   <form class="search" id="searchForm" role="search" aria-label="Find a stay">
@@ -652,7 +652,7 @@ function updSaved(){ const n = saved.size, c = $("#savedCount"); c.textContent =
 const TYPES = ["Duplex","Apartment","Terrace","Bungalow","Land","Commercial"];
 const PRICE_SALE = [0,25e6,50e6,100e6,200e6,500e6,1e9];
 const PRICE_RENT = [0,2e6,5e6,10e6,20e6,50e6];
-const PRICE_SHORT = [0,50e3,100e3,150e3,250e3,500e3];
+const PRICE_SHORT = [0,100e3,150e3,200e3,300e3,500e3,1e6];
 
 /* ===== setup ===== */
 document.querySelectorAll(".js-name").forEach(e => e.textContent = SITE.name);
