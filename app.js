@@ -62,7 +62,7 @@ const Backend = PREVIEW ? previewBackend() : LIB_MISSING ? offlineBackend() : su
 
 function offlineBackend() {
   const fail = async () => { throw new Error("Bloom can't reach the sign-in server. Check your connection, then refresh the page."); };
-  return { session: async () => null, onAuth() {}, email: () => null, uid: () => null, sendCode: fail, verify: fail, oauth: fail, signInPassword: fail, setPassword: fail, savePush: fail, deletePush: async () => {}, testPush: fail, signOut: async () => {},
+  return { session: async () => null, onAuth() {}, email: () => null, uid: () => null, sendCode: fail, verify: fail, oauth: fail, signInPassword: fail, setPassword: fail, savePush: fail, deletePush: async () => {}, testPush: fail, isAdmin: async () => false, signOut: async () => {},
     loadProfile: fail, saveProfile: fail, loadDays: fail, saveDay: fail, deleteAccount: fail, userMeta: () => ({}) };
 }
 
@@ -118,6 +118,7 @@ function supabaseBackend() {
       if (error) throw error;
     },
     async deletePush(endpoint) { await sb.from("push_subscriptions").delete().eq("endpoint", endpoint); },
+    async isAdmin() { const { data, error } = await sb.rpc("bloom_is_admin"); return !error && data === true; },
     async testPush() {
       const { data } = await sb.auth.getSession();
       const res = await fetch(CFG.SUPABASE_URL + "/functions/v1/bloom-reminders", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (data.session && data.session.access_token), apikey: CFG.SUPABASE_ANON_KEY }, body: "{}" });
@@ -153,7 +154,7 @@ function previewBackend() {
     async oauth(provider) { const e = new Error(provider + " sign-in isn't available in preview mode."); e.code = "preview"; throw e; },
     async signInPassword(email, password) { const acc = st.accounts && st.accounts[email]; if (!acc || acc.password !== password) throw new Error("Invalid login credentials"); st.user = { email, id: email, user_metadata: { name: acc.name } }; write(st); return st.user; },
     async setPassword(password) { st.accounts[st.user.email].password = password; write(st); },
-    async savePush() {}, async deletePush() {}, async testPush() { return { sent: 0 }; },
+    async savePush() {}, async deletePush() {}, async testPush() { return { sent: 0 }; }, async isAdmin() { return false; },
     async signOut() { st.user = null; write(st); },
     async loadProfile() { return st.accounts[st.user.email].profile; },
     async saveProfile(p) { const a = st.accounts[st.user.email]; a.profile = Object.assign(a.profile || {}, p); write(st); },
@@ -1242,6 +1243,7 @@ function openSettings() {
   for (const [u, l] of [["C", "Celsius (°C)"], ["F", "Fahrenheit (°F)"]]) us.append(chip(l, profile.temp_unit === u, () => { profile.temp_unit = u; saveProfileSoon(); openSettings(); render(); }));
   $("remToggles").replaceChildren(reminderToggles(profile.reminders, () => { saveProfileSoon(); render(); }));
   $("acctEmail").textContent = Backend.email() ? `Signed in as ${Backend.email()}` : "";
+  $("adminLink").hidden = true; Backend.isAdmin().then(ok => { $("adminLink").hidden = !ok; }).catch(() => {});
   $("deleteConfirm").hidden = true;
   $("closeSettings").focus();
 }
