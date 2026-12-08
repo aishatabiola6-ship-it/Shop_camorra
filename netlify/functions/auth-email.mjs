@@ -9,7 +9,7 @@
  * so it can't be read from the page. Uses SHEET_TOKEN as the signing secret.
  */
 import crypto from "node:crypto";
-import { json, clip, loadSite, sendEmail, emailLayout, escHtml, env, supa, signingSecret, emailScriptUrl } from "../lib/shared.mjs";
+import { json, clip, loadSite, sendEmail, emailLayout, escHtml, env, supa, signingSecret, emailScriptUrl, emailOn } from "../lib/shared.mjs";
 
 const isEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const sign = (email, code, expires) =>
@@ -28,7 +28,7 @@ export default async (req) => {
 
 async function handle(req) {
   if (req.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" });
-  if (!emailScriptUrl() || !signingSecret()) return json(503, { ok: false, error: "not_configured" });
+  if (!emailOn() || !signingSecret()) return json(503, { ok: false, error: "not_configured" });
 
   let b;
   try { b = await req.json(); } catch (e) { return json(400, { ok: false, error: "bad_request" }); }

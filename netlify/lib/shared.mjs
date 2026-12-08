@@ -214,8 +214,33 @@ export async function callScript(payload) {
   }
 }
 
-/** Send an email through the Google account that owns the order sheet. */
-export function sendEmail({ to, subject, html, text }) {
+/** Mail service (no Google login needed): BREVO_API_KEY or RESEND_API_KEY, plus EMAIL_FROM = the sender address. */
+export const mailService = () => (env("BREVO_API_KEY") && env("EMAIL_FROM") ? "brevo" : env("RESEND_API_KEY") && env("EMAIL_FROM") ? "resend" : "");
+/** True when some way of sending emails is set up. */
+export const emailOn = () => !!(mailService() || emailScriptUrl());
+
+async function sendViaService(kind, { to, subject, html, text }) {
+  const from = env("EMAIL_FROM"), name = "Preshy Emporium";
+  try {
+    const r = kind === "brevo"
+      ? await fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST", headers: { "api-key": env("BREVO_API_KEY"), "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ sender: { name, email: from }, to: [{ email: to }], subject, htmlContent: html || `<p>${escHtml(text || "")}</p>`, textContent: text || undefined })
+        })
+      : await fetch("https://api.resend.com/emails", {
+          method: "POST", headers: { Authorization: "Bearer " + env("RESEND_API_KEY"), "content-type": "application/json" },
+          body: JSON.stringify({ from: `${name} <${from}>`, to: [to], subject, html: html || undefined, text: text || undefined })
+        });
+    if (r.ok) { console.log(`[email] OK via ${kind}: "${String(subject).slice(0, 60)}"`); return true; }
+    console.error(`[email] FAILED via ${kind}: HTTP ${r.status} ${(await r.text()).slice(0, 400)}`);
+  } catch (e) { console.error(`[email] FAILED via ${kind}: ${e && e.message}`); }
+  return false;
+}
+
+/** Send an email: through the mail service if set up, otherwise through the Gmail script. */
+export async function sendEmail({ to, subject, html, text }) {
+  const kind = mailService();
+  if (kind) return sendViaService(kind, { to, subject, html, text });
   return sendToSheet({ action: "email", to, subject, html, text });
 }
 

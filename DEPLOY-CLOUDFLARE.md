@@ -18,6 +18,14 @@ Signed in as **egwuenuprecious18@gmail.com**:
 4. **Deploy → New deployment → ⚙ → Web app**. Execute as **Me**, Who has access **Anyone** → **Deploy**.
 5. Copy the **Web app URL** (ends in `/exec`).
 
+### 1b. Or: send emails without any Google login (Brevo)
+
+If you'd rather not use a Google script, create a free **Brevo** account (brevo.com, 300 emails/day):
+1. **Senders, Domains & Dedicated IPs → Senders → Add a sender**: name *Preshy Emporium*, the address emails should come from (e.g. egwuenuprecious18@gmail.com). Brevo emails that address a verification link – the owner clicks it once.
+2. **SMTP & API → API Keys → Generate a new API key** → copy it.
+3. In Cloudflare add the secrets `BREVO_API_KEY` (the key) and `EMAIL_FROM` (the verified sender address). `EMAIL_SCRIPT_URL` / `EMAIL_TOKEN` are then not needed.
+   (Resend works the same way with `RESEND_API_KEY` + `EMAIL_FROM`, but needs a verified domain to email customers.)
+
 ## 2. Supabase (already set up)
 
 The database, security rules, stock rules, photo storage and the 32 products are already loaded.

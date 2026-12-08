@@ -5,7 +5,7 @@
  * Data lives in the Google Sheet (Products + Orders tabs) through the Apps Script; photos go to Google Drive.
  */
 import crypto from "node:crypto";
-import { json, clip, callScript, sheetProducts, clearProductCache, loadSite, env, sendEmail, emailLayout, supa, productToRow, signingSecret, emailScriptUrl, waNumber } from "../lib/shared.mjs";
+import { json, clip, callScript, sheetProducts, clearProductCache, loadSite, env, sendEmail, emailLayout, supa, productToRow, signingSecret, emailScriptUrl, emailOn, waNumber } from "../lib/shared.mjs";
 
 const STATUSES = ["PAID ✓ – arrange delivery", "Delivery arranged", "Delivered ✓", "Cancelled / refunded", "⚠ CHECK PAYMENT", "PAID – waiting for delivery details"];
 const pw = () => env("ADMIN_PASSWORD");
@@ -47,7 +47,7 @@ function toRow(p) {
 
 export default async (req) => {
   if (req.method !== "POST") return fail(405, "method_not_allowed");
-  if (!signingSecret() || (!supa.on() && !emailScriptUrl())) return fail(503, "not_configured", "The backend isn't set up yet (Supabase and the email script settings).");
+  if (!signingSecret() || (!supa.on() && !emailOn())) return fail(503, "not_configured", "The backend isn't set up yet (Supabase and the email script settings).");
   if (!adminEmail() && !pw()) return fail(503, "not_configured", "Set adminEmail in config.js (or ADMIN_PASSWORD).");
 
   let b;
