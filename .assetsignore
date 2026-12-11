@@ -1,0 +1,15 @@
+# Server code, setup files and notes are not part of the public website.
+.git
+.gitignore
+.dev.vars
+.wrangler
+node_modules
+functions
+netlify
+netlify.toml
+supabase
+automation
+worker.js
+wrangler.toml
+.assetsignore
+*.md

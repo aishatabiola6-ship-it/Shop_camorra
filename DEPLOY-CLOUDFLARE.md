@@ -45,13 +45,19 @@ The database, security rules, stock rules, photo storage and the 32 products are
 
 ## 3. Create the Cloudflare project
 
-1. **dash.cloudflare.com → Workers & Pages → Create → Pages → Connect to Git** → GitHub → **Shop_camorra**.
-2. Production branch **`claude/clever-keller-8zg6mw`**, Framework **None**, Build command *(empty)*, Build output directory **`/`**.
-3. **Save and Deploy**. You get an address like `preshy-emporium.pages.dev`.
+The repo deploys as a Cloudflare **Worker with static assets** (`wrangler.toml` + `worker.js`) – this is what Cloudflare's
+"Create application → Import a repository" creates by default.
+
+1. **dash.cloudflare.com → Workers & Pages → Create application → Import a repository** → GitHub → **Shop_camorra**.
+2. Project/Worker name **`preshy-emporium`** (it must match `name` in `wrangler.toml`).
+3. Production branch **`claude/clever-keller-8zg6mw`**, Build command *(empty)*, Deploy command **`npx wrangler deploy`** (the default).
+4. **Save and Deploy**. You get an address like `preshy-emporium.<your-name>.workers.dev`.
+
+(The older Pages route still works too: Pages → Connect to Git, output directory `/`, and the `functions/` folder serves `/api`.)
 
 ## 4. Add the secret settings
 
-**Project → Settings → Variables and Secrets → Add** (type **Secret**, Production):
+**Project → Settings → Variables and secrets → Add** (type **Secret**):
 
 | Name | Value |
 |---|---|
@@ -67,18 +73,18 @@ The database, security rules, stock rules, photo storage and the 32 products are
 ### 4b. Bachs webhook
 
 Bachs → **Developer Portal → Webhooks → Add endpoint**:
-- URL: `https://<your-project>.pages.dev/api/bachs-webhook`
+- URL: `https://<your-site>/api/bachs-webhook`
 - Events: `collection.succeeded` (and `payment.failed` if offered)
 - Copy the signing secret (`whsec_…`) into `BACHS_WEBHOOK_SECRET`.
 
 The webhook means an order is still marked paid even if the customer closes the page after paying.
 
-Then **Deployments → ⋯ on the latest → Retry deployment**.
+After saving, Cloudflare redeploys; if not, push any small change or use **Deployments** to deploy again.
 
 ## 5. Check
 
-- `https://<your-project>.pages.dev/api/check-setup` → everything ✅ (it also says which Gmail sends the emails).
-- `https://<your-project>.pages.dev/admin` → type **egwuenuprecious18@gmail.com**, enter the emailed code.
+- `https://<your-site>/api/check-setup` → everything ✅ (it also says which Gmail sends the emails).
+- `https://<your-site>/admin` → type **egwuenuprecious18@gmail.com**, enter the emailed code.
 - Place a test order: you're sent to the Bachs sandbox page → **simulate a successful transfer** → you come back to
   the delivery-details page. The order shows **Paid ✓** in the admin page and under **Account → My orders**.
 - If the payment page doesn't open: **Cloudflare → Deployments → latest → Functions → Real-time logs**, try again,
