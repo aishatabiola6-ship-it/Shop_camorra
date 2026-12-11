@@ -2,7 +2,7 @@
  * Starts a Bachs payment for an order created by order-start.
  * Returns the Bachs checkout link; the website sends the customer there.
  */
-import { json, clip, supa } from "../lib/shared.mjs";
+import { json, clip, supa, guestTokenOk } from "../lib/shared.mjs";
 import { bachs } from "../lib/bachs.mjs";
 
 export default async (req) => {
@@ -11,17 +11,18 @@ export default async (req) => {
   let b;
   try { b = await req.json(); } catch (e) { return json(400, { ok: false, error: "bad_request" }); }
   const user = await supa.userFromToken(clip(b.token, 4000));
-  if (!user) return json(401, { ok: false, error: "login_required", message: "Please sign in again to check out." });
-
   const no = clip(b.no, 60);
+  const guest = !user && guestTokenOk(no, clip(b.guestToken, 100));
+  if (!user && !guest) return json(401, { ok: false, error: "login_required", message: "Please sign in again to check out." });
+
   const r = await supa.rest("orders?select=*&no=eq." + encodeURIComponent(no));
   const o = r.ok && Array.isArray(r.data) ? r.data[0] : null;
-  if (!o || o.user_id !== user.id) return json(404, { ok: false, error: "order_not_found" });
+  if (!o || (user ? o.user_id !== user.id : o.user_id)) return json(404, { ok: false, error: "order_not_found" });
   if (o.payment !== "pending") return json(409, { ok: false, error: "already_paid" });
 
   const origin = new URL(req.url).origin;
   const s = await bachs.createSession({
-    orderNo: o.no, amount: o.total, email: o.email || user.email, name: (user.user_metadata && user.user_metadata.name) || "",
+    orderNo: o.no, amount: o.total, email: o.email || (user && user.email) || "", name: (user && user.user_metadata && user.user_metadata.name) || o.name || "",
     successUrl: `${origin}/?pay=bachs&no=${encodeURIComponent(o.no)}#/pay-return`,
     cancelUrl: `${origin}/?pay=cancelled#/checkout`
   });

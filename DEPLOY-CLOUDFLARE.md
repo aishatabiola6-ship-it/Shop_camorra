@@ -28,6 +28,9 @@ If you'd rather not use a Google script, create a free **Brevo** account (brevo.
 
 ### 1c. Launching before email is set up
 
+Customers don't need an account at all: at checkout they enter a name and email, pay through Bachs, and add their
+delivery details afterwards. (Signing up is optional and only gives saved details + order history.)
+
 The shop works with **no email at all**:
 - Customers create an account with a password (no emailed code). An email that already has an account can't be re-registered.
 - The admin logs in at `/admin` with **"Log in with a password instead"** – add the secret `ADMIN_PASSWORD` in Cloudflare (a strong password only the owner knows).

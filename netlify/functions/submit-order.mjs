@@ -6,7 +6,7 @@
  *    and emails the shop owner.
  * 4. Emails the customer an order confirmation (only when the payment is verified).
  */
-import { json, clip, verifyTransaction, loadSite, priceOrder, waNumber, sendToSheet, sendEmail, emailLayout, escHtml, supa } from "../lib/shared.mjs";
+import { json, clip, verifyTransaction, loadSite, priceOrder, waNumber, sendToSheet, sendEmail, emailLayout, escHtml, supa, guestTokenOk } from "../lib/shared.mjs";
 import { confirmBachsOrder } from "./bachs-verify.mjs";
 
 const naira = (n) => "₦" + Number(n || 0).toLocaleString("en-NG");
@@ -33,8 +33,11 @@ export default async (req) => {
   // Bachs orders are confirmed with Bachs (and may already be marked paid by the return page or webhook).
   let v = null;
   if (supa.on()) {
-    const pre = await supa.rest("orders?select=provider,payment,paid,total,pay_ref&no=eq." + encodeURIComponent(order.ref));
+    const pre = await supa.rest("orders?select=provider,payment,paid,total,pay_ref,user_id&no=eq." + encodeURIComponent(order.ref));
     const po = pre.ok && Array.isArray(pre.data) ? pre.data[0] : null;
+    // Guest orders (no account) can only be completed by the browser that started them.
+    if (po && !po.user_id && !guestTokenOk(order.ref, clip(b.guestToken, 100)))
+      return json(403, { ok: false, error: "forbidden", message: "We couldn't match this order to your browser. Please message us on WhatsApp with your order ref." });
     if (po && po.provider === "bachs") {
       const res = await confirmBachsOrder(order.ref);
       const fresh = res.order || po;

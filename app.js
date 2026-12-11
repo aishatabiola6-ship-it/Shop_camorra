@@ -397,7 +397,7 @@
 
   function viewCheckout() {
     const u = auth.current();
-    if (!u) {
+    if (!u && !SB) {
       store.set("after_login", "#/checkout");
       return `<section class="container narrow"><div class="empty"><div class="ic">🔐</div>
         <h2>Sign in to checkout</h2>
@@ -407,11 +407,18 @@
     if (store.get("paid_order", null)) { location.hash = "#/delivery"; return ""; }
     if (!cart.count()) { location.hash = "#/cart"; return ""; }
     const lines = cartLines(cart.items());
+    const gc = store.get("guest_contact", {}) || {};
     return `
     <section class="container narrow">
       <h1>Checkout</h1>
       <p class="sec-label">Contact</p>
-      <div class="info-row"><div class="ic">👤</div><div><p><strong>${esc(u.name || "Customer")}</strong></p><p class="muted">${esc(u.email)}</p></div></div>
+      ${u
+        ? `<div class="info-row"><div class="ic">👤</div><div><p><strong>${esc(u.name || "Customer")}</strong></p><p class="muted">${esc(u.email)}</p></div></div>`
+        : `<form id="guestForm" class="form" onsubmit="return false">
+            <label>Your name<input name="gname" autocomplete="name" required value="${esc(gc.name || "")}"></label>
+            <label>Email<input name="gemail" type="email" autocomplete="email" required value="${esc(gc.email || "")}"></label>
+            <p class="muted small">No account needed. We use your email only for your payment and order. <a href="#/account">Have an account? Sign in</a></p>
+          </form>`}
       <p class="sec-label">Order summary</p>
       <div class="summary" style="margin-top:0">
         ${lines.map((l) => `<div class="row between line"><span>${esc(l.p.name + optLabel(l))} × ${l.q}</span><span>${money(l.p.price * l.q)}</span></div>`).join("")}
@@ -438,7 +445,7 @@
       <p class="center-text muted">We've received ${money(o.total)} · Ref: <strong>${esc(o.txRef)}</strong></p>
       <h2 class="section-title">Where should we deliver?</h2>
       <form id="deliveryForm" class="form">
-        <label>Full name<input name="name" required autocomplete="name" value="${esc(u.name || "")}"></label>
+        <label>Full name<input name="name" required autocomplete="name" value="${esc(u.name || o.guestName || "")}"></label>
         <label>WhatsApp number<input name="whatsapp" type="tel" required autocomplete="tel" placeholder="e.g. 0803 123 4567" pattern="[0-9+ ]{10,16}"></label>
         <label>Delivery address<textarea name="address" required rows="3" placeholder="House number, street, area, town/city and a nearby landmark"></textarea></label>
         <label>Anything else? (optional)<textarea name="note" rows="2" placeholder="Size, colour/design, best time to deliver…"></textarea></label>
@@ -879,23 +886,37 @@
       const btn = document.getElementById("payBtn");
       if (btn) btn.addEventListener("click", async () => {
         const u = auth.current();
+        let guest = null;
+        if (!u) {
+          const gf = document.getElementById("guestForm");
+          const gname = gf ? gf.elements.gname.value.trim() : "", gemail = gf ? gf.elements.gemail.value.trim().toLowerCase() : "";
+          if (!gname) return toast("Please enter your name");
+          if (!isEmail(gemail)) return toast("Please enter a valid email address");
+          guest = { name: gname, email: gemail };
+          store.set("guest_contact", guest);
+        }
         const order = {
           txRef: "PE-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
-          items: cart.items(), total: cart.total(), email: u.email, createdAt: new Date().toISOString()
+          items: cart.items(), total: cart.total(), email: u ? u.email : guest.email, guestName: guest ? guest.name : "", createdAt: new Date().toISOString()
         };
         if (SB) {
           // Create the order first: this reserves the stock and fixes the price on the server.
           btn.disabled = true; btn.textContent = "Getting your order ready…";
           const session = await sbSession();
-          const r = await callFn("order-start", { items: order.items, token: session ? session.access_token : "" });
+          const prevPay = store.get("pending_pay", null);
+          const r = await callFn("order-start", {
+            items: order.items, token: session ? session.access_token : "",
+            ...(guest ? { guest, prev: prevPay && prevPay.guestToken ? { no: prevPay.txRef, guestToken: prevPay.guestToken } : undefined } : {})
+          });
           btn.disabled = false; btn.textContent = "Pay " + money(cart.total());
           if (r.status === 401) { store.set("after_login", "#/checkout"); toast("Please sign in again to check out"); location.hash = "#/account"; return; }
+          if (r.status === 400 || r.status === 429) return toast((r.body && r.body.message) || "Please check your details and try again.", 5000);
           if (r.status === 409) { toast(r.body.message || "Something in your bag just sold out", 6000); await loadProducts(); location.hash = "#/cart"; render(); return; }
-          if (r.status === 200 && r.body.no) { order.txRef = r.body.no; order.total = r.body.total; }
+          if (r.status === 200 && r.body.no) { order.txRef = r.body.no; order.total = r.body.total; if (r.body.guestToken) order.guestToken = r.body.guestToken; }
           else if (!(r.status === 200 && r.body.mode === "legacy")) return toast((r.body && r.body.message) || "We couldn't start your order. Please try again.", 5000);
           if (BACHS && r.body.no) {
             btn.disabled = true; btn.textContent = "Opening secure payment…";
-            const c = await callFn("bachs-checkout", { no: order.txRef, token: session ? session.access_token : "" });
+            const c = await callFn("bachs-checkout", { no: order.txRef, token: session ? session.access_token : "", guestToken: order.guestToken || "" });
             if (!(c.status === 200 && c.body.url)) { btn.disabled = false; btn.textContent = "Pay " + money(order.total); return toast((c.body && c.body.message) || "We couldn't open the payment page. Please try again.", 5000); }
             store.set("pending_pay", { ...order, provider: "bachs" });
             window.location.href = c.body.url;
@@ -986,7 +1007,7 @@
           try {
             const res = await fetch("/api/submit-order", {
               method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ txRef: o.txRef, transactionId: o.transactionId, items: o.items,
+              body: JSON.stringify({ txRef: o.txRef, transactionId: o.transactionId, items: o.items, guestToken: o.guestToken || "",
                 name: o.name, whatsapp: o.whatsapp, address: o.address, note: o.note, email: o.email || u.email })
             });
             if (res.ok) { const r = await res.json(); o.verified = !!r.verified; }

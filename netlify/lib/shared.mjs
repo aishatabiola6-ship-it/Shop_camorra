@@ -29,6 +29,14 @@ export const emailToken = () => env("EMAIL_TOKEN") || env("SHEET_TOKEN");
 // Secret used to sign login codes and admin logins.
 export const signingSecret = () => emailToken() || env("SUPABASE_SERVICE_ROLE_KEY");
 
+// Guest checkout: a guest order's access token is derived from the order number with a server secret (nothing extra is stored).
+import nodeCrypto from "node:crypto";
+export const guestTokenFor = (no) => nodeCrypto.createHmac("sha256", signingSecret()).update("guest|" + no).digest("hex").slice(0, 40);
+export const guestTokenOk = (no, tok) => {
+  const a = Buffer.from(guestTokenFor(no)), b = Buffer.from(String(tok || ""));
+  return a.length === b.length && nodeCrypto.timingSafeEqual(a, b);
+};
+
 export const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
