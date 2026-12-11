@@ -6,6 +6,9 @@ compatibility_flags = ["nodejs_compat"]
 # Keep the variables added in the Cloudflare dashboard when a new version is deployed from GitHub.
 keep_vars = true
 
+[build]
+command = "node scripts/inject-env.mjs"
+
 [assets]
 directory = "."
 binding = "ASSETS"
