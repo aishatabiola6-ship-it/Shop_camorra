@@ -3,6 +3,8 @@ name = "preshy-emporium"
 main = "worker.js"
 compatibility_date = "2025-07-01"
 compatibility_flags = ["nodejs_compat"]
+# Keep the variables added in the Cloudflare dashboard when a new version is deployed from GitHub.
+keep_vars = true
 
 [assets]
 directory = "."
