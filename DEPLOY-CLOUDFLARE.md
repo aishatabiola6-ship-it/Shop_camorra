@@ -46,21 +46,18 @@ The database, security rules, stock rules, photo storage and the 32 products are
 2. **Authentication → Sign In / Providers → Email**: turn **off** "Allow new users to sign up".
    (Customers still sign up on the shop – the shop creates accounts after checking the emailed code.)
 
-## 3. Create the Cloudflare project
+## 3. Create the Cloudflare project (Pages – gives a clean `preshy-emporium.pages.dev` link)
 
-The repo deploys as a Cloudflare **Worker with static assets** (`wrangler.toml` + `worker.js`) – this is what Cloudflare's
-"Create application → Import a repository" creates by default.
+1. **dash.cloudflare.com → Workers & Pages → Create application → Pages → Import an existing Git repository** → GitHub → **Shop_camorra**.
+2. Project name **`preshy-emporium`**, Production branch **`claude/clever-keller-8zg6mw`**, Framework **None**,
+   Build command *(empty)*, Build output directory **`/`**.
+3. **Save and Deploy**. The address is `https://preshy-emporium.pages.dev` (no account name in it).
 
-1. **dash.cloudflare.com → Workers & Pages → Create application → Import a repository** → GitHub → **Shop_camorra**.
-2. Project/Worker name **`preshy-emporium`** (it must match `name` in `wrangler.toml`).
-3. Production branch **`claude/clever-keller-8zg6mw`**, Build command *(empty)*, Deploy command **`npx wrangler deploy`** (the default).
-4. **Save and Deploy**. You get an address like `preshy-emporium.<your-name>.workers.dev`.
-
-(The older Pages route still works too: Pages → Connect to Git, output directory `/`, and the `functions/` folder serves `/api`.)
+(Optional Worker version for a `workers.dev` link: `wrangler.worker.toml`, deploy command `npx wrangler deploy -c wrangler.worker.toml`.)
 
 ## 4. Add the secret settings
 
-**Project → Settings → Variables and secrets → Add** (type **Secret**):
+**Project → Settings → Variables and Secrets → Add** (type **Secret**, Production):
 
 | Name | Value |
 |---|---|

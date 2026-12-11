@@ -1,16 +1,6 @@
-# Cloudflare settings for Preshy Emporium (no build step): static website + /api handlers in worker.js.
+# Cloudflare Pages settings for Preshy Emporium (no build step).
+# Pages project: Build command empty, Build output directory "/", /api served from functions/api/[name].js.
 name = "preshy-emporium"
-main = "worker.js"
+pages_build_output_dir = "."
 compatibility_date = "2025-07-01"
 compatibility_flags = ["nodejs_compat"]
-# Keep the variables added in the Cloudflare dashboard when a new version is deployed from GitHub.
-keep_vars = true
-
-[build]
-command = "node scripts/inject-env.mjs"
-
-[assets]
-directory = "."
-binding = "ASSETS"
-# Only /api/* wakes the Worker; photos, pages and scripts are served straight from the assets.
-run_worker_first = ["/api/*"]
