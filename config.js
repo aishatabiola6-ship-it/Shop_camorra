@@ -47,7 +47,7 @@ window.STORE_CONFIG = {
   // Which payment company the checkout uses: "bachs" or "flutterwave".
   paymentProvider: "bachs",
   // true while using the Bachs sandbox (shows a "Test mode" note). Set to false when going live.
-  bachsSandbox: true,
+  bachsSandbox: false,
 
   flutterwave: {
     publicKey: "FLWPUBK_TEST-898a4a29e06abf6a3167fb6c45eafdb4-X"   // TEST key – replace with the LIVE key when going live
