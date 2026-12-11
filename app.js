@@ -1118,7 +1118,7 @@
           const r = pend.noEmail
             ? await callFn("auth-email", { action: "signup", email: pend.email, name: pend.name || local.name || "", password: f.pw.value })
             : await callFn("auth-email", { action: "set_password", email: pend.email, name: local.name || "", code: pend.code, token: pend.token, expires: pend.expires, password: f.pw.value });
-          if (!(r.status === 200 && r.body.ok)) { btn.disabled = false; btn.textContent = "Save and continue"; return toast((r.body && r.body.message) || "Couldn't save your password. Please try again.", 5000); }
+          if (!(r.status === 200 && r.body.ok)) { btn.disabled = false; btn.textContent = "Save and continue"; return toast((r.body && r.body.message) || ("Couldn't save your password (error " + r.status + (r.body && r.body.error ? ": " + r.body.error : "") + "). Please try again."), 6000); }
           const { data, error } = await SB.auth.signInWithPassword({ email: pend.email, password: f.pw.value });
           if (error || !data || !data.user) { btn.disabled = false; btn.textContent = "Save and continue"; return toast("Password saved – please log in.", 5000); }
           pending.clear();
