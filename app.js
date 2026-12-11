@@ -137,8 +137,9 @@
   // Calls a Netlify function; returns { status, body } (status 0 = network error).
   async function callFn(name, payload) {
     try {
+      // Give up after 25 seconds instead of leaving the customer staring at a spinner.
       const res = await fetch("/api/" + name, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(25000)
       });
       return { status: res.status, body: await res.json().catch(() => ({})) };
     } catch (e) {
@@ -913,7 +914,7 @@
           if (r.status === 400 || r.status === 429) return toast((r.body && r.body.message) || "Please check your details and try again.", 5000);
           if (r.status === 409) { toast(r.body.message || "Something in your bag just sold out", 6000); await loadProducts(); location.hash = "#/cart"; render(); return; }
           if (r.status === 200 && r.body.no) { order.txRef = r.body.no; order.total = r.body.total; if (r.body.guestToken) order.guestToken = r.body.guestToken; }
-          else if (!(r.status === 200 && r.body.mode === "legacy")) return toast((r.body && r.body.message) || "We couldn't start your order. Please try again.", 5000);
+          else if (!(r.status === 200 && r.body.mode === "legacy")) return toast((r.body && r.body.message) || (r.status === 0 ? "The shop is taking too long to respond. Please try again in a minute." : "We couldn't start your order (error " + r.status + "). Please try again."), 6000);
           if (BACHS && r.body.no) {
             btn.disabled = true; btn.textContent = "Opening secure payment…";
             const c = await callFn("bachs-checkout", { no: order.txRef, token: session ? session.access_token : "", guestToken: order.guestToken || "" });
