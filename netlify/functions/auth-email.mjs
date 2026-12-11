@@ -28,13 +28,27 @@ export default async (req) => {
 
 async function handle(req) {
   if (req.method !== "POST") return json(405, { ok: false, error: "method_not_allowed" });
-  if (!emailOn() || !signingSecret()) return json(503, { ok: false, error: "not_configured" });
-
   let b;
   try { b = await req.json(); } catch (e) { return json(400, { ok: false, error: "bad_request" }); }
   const action = clip(b.action, 20);
   const email = clip(b.email, 120).toLowerCase();
   const name = clip(b.name, 80);
+
+  // Email isn't set up yet: customers make an account with just a password (no emailed code).
+  // Only possible while email is off, and only for emails that have no account – it can never overwrite one.
+  if (!emailOn() && action === "signup") {
+    if (!supa.on()) return json(503, { ok: false, error: "not_configured" });
+    if (!isEmail(email)) return json(400, { ok: false, error: "bad_email" });
+    const password = String(b.password || "");
+    if (password.length < 6 || password.length > 72) return json(200, { ok: false, error: "weak_password", message: "Use at least 6 characters." });
+    const found = await supa.rest("profiles?select=id&email=eq." + encodeURIComponent(email));
+    if (found.ok && Array.isArray(found.data) && found.data[0]) return json(200, { ok: false, error: "exists", message: "You already have an account with this email – please log in with your password. If you forgot it, message us on WhatsApp." });
+    const r = await supa.auth("admin/users", { method: "POST", body: { email, password, email_confirm: true, user_metadata: { name } } });
+    if (!r.ok) return json(200, { ok: false, error: "exists", message: "We couldn't create that account. If you already have one, please log in." });
+    return json(200, { ok: true, created: true });
+  }
+
+  if (!emailOn() || !signingSecret()) return json(503, { ok: false, error: "not_configured" });
   if (!isEmail(email)) return json(400, { ok: false, error: "bad_email" });
 
   if (action === "verify") {

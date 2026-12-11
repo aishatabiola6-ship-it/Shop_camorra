@@ -163,7 +163,12 @@
       toast("Sorry, we couldn't send the code right now (error " + r.status + "). Please try again in a minute or contact us on WhatsApp.", 7000);
       return false;
     }
-    // 2) Email automation not set up (503) or not available (404 / offline): demo mode, show the code on screen.
+    // 2) Email not set up yet but the shop has accounts: skip the code, the customer just creates a password.
+    if (SB && r.status === 503) {
+      pending.set({ email, method, server: true, noEmail: true, name });
+      return "noemail";
+    }
+    // 3) Email automation not set up (503) or not available (404 / offline): demo mode, show the code on screen.
     const code = String(Math.floor(100000 + Math.random() * 900000));
     pending.set({ email, method, server: false, codeHash: await hash(code), expires: Date.now() + 10 * 60 * 1000 });
     try { sessionStorage.setItem("pe_demo_code", code); } catch (e) { /* ignore */ }
@@ -593,11 +598,12 @@
   function viewSetPassword() {
     const u = auth.current();
     const pend = pending.get();
-    if (SB && pend && pend.code) {
+    if (SB && pend && (pend.code || pend.noEmail)) {
       return `
     <section class="container auth">
+      <a href="#/account" class="back">← Back</a>
       <h1>Create your password</h1>
-      <p class="muted">You're verified! 🎉 Choose a password for <strong>${esc(pend.email)}</strong>. You'll use it to log in on any phone.</p>
+      <p class="muted">${pend.noEmail ? "Almost there! " : "You're verified! 🎉 "}Choose a password for <strong>${esc(pend.email)}</strong>. You'll use it to log in on any phone.</p>
       <form id="passwordForm" class="form">
         <label>Password<input name="pw" type="password" minlength="6" autocomplete="new-password" required></label>
         <label>Confirm password<input name="pw2" type="password" minlength="6" autocomplete="new-password" required></label>
@@ -1058,7 +1064,8 @@
         btn.disabled = true; btn.textContent = "Sending…";
         const ok = await sendCode(email, method, name);
         btn.disabled = false; btn.textContent = "Send code";
-        if (ok) location.hash = "#/verify";
+        if (ok === "noemail") location.hash = "#/set-password";
+        else if (ok) location.hash = "#/verify";
       });
     }
 
@@ -1105,10 +1112,12 @@
         e.preventDefault();
         if (f.pw.value !== f.pw2.value) return toast("Passwords don't match");
         const pend = pending.get();
-        if (SB && pend && pend.code) {
+        if (SB && pend && (pend.code || pend.noEmail)) {
           const btn = f.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Saving…";
           const local = auth.users()[pend.email] || {};
-          const r = await callFn("auth-email", { action: "set_password", email: pend.email, name: local.name || "", code: pend.code, token: pend.token, expires: pend.expires, password: f.pw.value });
+          const r = pend.noEmail
+            ? await callFn("auth-email", { action: "signup", email: pend.email, name: pend.name || local.name || "", password: f.pw.value })
+            : await callFn("auth-email", { action: "set_password", email: pend.email, name: local.name || "", code: pend.code, token: pend.token, expires: pend.expires, password: f.pw.value });
           if (!(r.status === 200 && r.body.ok)) { btn.disabled = false; btn.textContent = "Save and continue"; return toast((r.body && r.body.message) || "Couldn't save your password. Please try again.", 5000); }
           const { data, error } = await SB.auth.signInWithPassword({ email: pend.email, password: f.pw.value });
           if (error || !data || !data.user) { btn.disabled = false; btn.textContent = "Save and continue"; return toast("Password saved – please log in.", 5000); }

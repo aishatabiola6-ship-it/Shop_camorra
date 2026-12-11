@@ -26,6 +26,14 @@ If you'd rather not use a Google script, create a free **Brevo** account (brevo.
 3. In Cloudflare add the secrets `BREVO_API_KEY` (the key) and `EMAIL_FROM` (the verified sender address). `EMAIL_SCRIPT_URL` / `EMAIL_TOKEN` are then not needed.
    (Resend works the same way with `RESEND_API_KEY` + `EMAIL_FROM`, but needs a verified domain to email customers.)
 
+### 1c. Launching before email is set up
+
+The shop works with **no email at all**:
+- Customers create an account with a password (no emailed code). An email that already has an account can't be re-registered.
+- The admin logs in at `/admin` with **"Log in with a password instead"** – add the secret `ADMIN_PASSWORD` in Cloudflare (a strong password only the owner knows).
+- Orders still appear in the admin page; only the emails (order confirmations, alerts) are missing until you add Brevo or the script.
+- When email is added later (step 1 or 1b), customers go back to the emailed-code sign-up automatically.
+
 ## 2. Supabase (already set up)
 
 The database, security rules, stock rules, photo storage and the 32 products are already loaded.
