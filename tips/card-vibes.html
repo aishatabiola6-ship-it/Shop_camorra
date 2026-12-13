@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Same product card, six vibes</title>
+<meta name="claude:search" content="An interactive CSS lesson on one portrait screen. It shows the same shoe product card styled six ways: tilt, quick add, spotlight border, flip, heart save and colour reveal. Swipe between cards, tap a card to see its animation, and read the CSS trick printed beside it. Made to be screen-recorded for short-form video, as a follow-up to a same-component-different-vibes design tip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout idea: header, then a swipeable row of six slides (label, card, tip), dots and arrows below. One screen on a phone. */
+  @property --mx { syntax: "<length-percentage>"; inherits: true; initial-value: 50%; }
+  @property --my { syntax: "<length-percentage>"; inherits: true; initial-value: 50%; }
+  :root {
+    --ink: #111215;
+    --panel: #1a1c21;
+    --line: #2d3037;
+    --cream: #f1ece4;
+    --muted: #8d919c;
+    --coral: #ee6f5f;
+    --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+    --body: "Figtree", system-ui, sans-serif;
+    --mono: "DM Mono", ui-monospace, Menlo, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { background: var(--ink); color: var(--cream); font-family: var(--body); -webkit-tap-highlight-color: transparent; padding: max(14px, env(safe-area-inset-top)) 0 max(14px, env(safe-area-inset-bottom)); overflow-x: hidden; }
+  .wrap { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+  header { padding: 0 20px; display: flex; flex-direction: column; gap: 6px; }
+  .kicker { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--coral); }
+  h1 { font: 800 28px/1.02 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--coral); }
+  .sub { font-size: 14px; color: var(--muted); }
+
+  .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; scroll-behavior: smooth; }
+  .track::-webkit-scrollbar { display: none; }
+  .slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; padding: 0 20px; display: flex; flex-direction: column; gap: 8px; }
+  .label { display: flex; align-items: center; gap: 8px; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .label b { color: var(--cream); font-weight: 500; }
+  .label code { margin-left: auto; text-transform: none; letter-spacing: 0; font: 500 11px/1 var(--mono); color: var(--cream); background: rgba(241,236,228,.06); border: 1px solid var(--line); padding: 4px 6px; border-radius: 6px; white-space: nowrap; }
+  .tip { font-size: 13px; color: var(--muted); line-height: 1.25; min-height: 17px; }
+  .stage { perspective: 900px; display: flex; justify-content: center; }
+
+  /* ---- Shared card. Same markup for all six; only the class changes. ---- */
+  .card { position: relative; width: 100%; max-width: 350px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); cursor: pointer; touch-action: manipulation; transform-style: preserve-3d; user-select: none; -webkit-user-select: none; }
+  .card:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+  .media { position: relative; height: 470px; border-radius: 21px 21px 0 0; overflow: hidden; }
+  .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+  .info { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 16px 14px; }
+  .info h3 { font: 700 15px/1.2 var(--display); letter-spacing: -.005em; }
+  .info p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .price { font: 600 15px/1.2 var(--body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .heart { position: absolute; top: 12px; right: 12px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(17,18,21,.5); color: var(--cream); display: grid; place-items: center; z-index: 3; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .heart svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+  .quick { display: none; position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3; }
+  .quick span { display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 999px; background: var(--cream); color: #1a1c21; font: 700 14px/1 var(--body); }
+  .back { position: absolute; inset: 0; display: none; }
+  .saved { position: absolute; top: 14px; left: 50%; z-index: 4; display: none; }
+
+  /* 1 Tilt */
+  .v-tilt .card { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .18s ease-out, box-shadow .18s; box-shadow: 0 24px 40px -20px rgba(0,0,0,.7); }
+  .v-tilt .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(220px circle at var(--gx, 30%) var(--gy, 20%), rgba(255,255,255,.16), transparent 60%); }
+  .v-tilt .card.go { animation: tilt 1.8s ease-in-out; }
+  @keyframes tilt { 0%, 100% { transform: rotateX(0) rotateY(0); } 25% { transform: rotateX(8deg) rotateY(-14deg); } 55% { transform: rotateX(-7deg) rotateY(13deg); } 80% { transform: rotateX(3deg) rotateY(-5deg); } }
+
+  /* 2 Quick add */
+  .v-quick .media img { transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+  .v-quick .quick { display: block; transform: translateY(130%); opacity: 0; transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .35s; }
+  .v-quick .card.go .media img { transform: scale(1.08); }
+  .v-quick .card.go .quick { transform: translateY(0); opacity: 1; }
+  .v-quick .media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(17,18,21,.65), transparent 45%); opacity: 0; transition: opacity .5s; }
+  .v-quick .card.go .media::after { opacity: 1; }
+
+  /* 3 Spotlight border */
+  .v-spot .card { border: 0; padding: 1px; background: radial-gradient(220px circle at var(--mx) var(--my), var(--coral), rgba(255,255,255,.08) 70%); }
+  .v-spot .card .media { border-radius: 21px 21px 0 0; }
+  .v-spot .card .info { background: var(--panel); border-radius: 0 0 21px 21px; }
+  .v-spot .card.go { animation: sweep 2s ease-in-out; }
+  @keyframes sweep { 0% { --mx: 0%; --my: 10%; } 35% { --mx: 100%; --my: 40%; } 70% { --mx: 0%; --my: 80%; } 100% { --mx: 100%; --my: 100%; } }
+  .v-spot .card { --mx: -200px; --my: -200px; }
+
+  /* 4 Flip */
+  .v-flip .card { background: none; border: 0; transition: transform .9s cubic-bezier(.4,.1,.2,1); }
+  .v-flip .card.go { transform: rotateY(180deg); }
+  .v-flip .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 22px; }
+  .v-flip .front { position: relative; background: var(--panel); border: 1px solid var(--line); }
+  .v-flip .back { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 22px 20px; background: var(--cream); color: #1a1c21; transform: rotateY(180deg); }
+  .back h4 { font: 800 22px/1.05 var(--display); letter-spacing: -.01em; }
+  .back p { font-size: 13px; color: #55575f; margin-top: 6px; }
+  .sizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sizes span { display: grid; place-items: center; height: 40px; border-radius: 12px; border: 1px solid #cfc8bd; font: 600 14px/1 var(--body); }
+  .sizes span.on { background: #1a1c21; color: var(--cream); border-color: #1a1c21; }
+  .back .go-btn { display: grid; place-items: center; height: 44px; border-radius: 999px; background: var(--coral); color: #1a1c21; font: 700 14px/1 var(--body); }
+
+  /* 5 Heart */
+  .v-heart .heart svg { transition: fill .2s, stroke .2s; }
+  .v-heart .card.go .heart { animation: heartpop .9s cubic-bezier(.34,1.56,.64,1); }
+  .v-heart .card.go .heart svg { fill: var(--coral); stroke: var(--coral); }
+  .v-heart .card.go .heart::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--coral); animation: ring .8s ease-out; }
+  .v-heart .saved { display: block; transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: var(--cream); color: #1a1c21; font: 700 13px/1 var(--body); opacity: 0; pointer-events: none; }
+  .v-heart .card.go .saved { animation: toast 1.9s ease; }
+  @keyframes heartpop { 0% { transform: scale(1); } 25% { transform: scale(.78); } 55% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  @keyframes ring { from { transform: scale(1); opacity: 1; } to { transform: scale(2.1); opacity: 0; } }
+  @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -14px); } 15%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -8px); } }
+
+  /* 6 Colour reveal */
+  .v-reveal .media img.base { filter: grayscale(1) brightness(.78) contrast(1.05); }
+  .v-reveal .media img.top { clip-path: circle(0% at var(--cx, 50%) var(--cy, 55%)); transition: clip-path 1s cubic-bezier(.5,0,.2,1); }
+  .v-reveal .card.go .media img.top { clip-path: circle(150% at var(--cx, 50%) var(--cy, 55%)); }
+  .media img.top { display: none; }
+  .v-reveal .media img.top { display: block; }
+
+  .controls { display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+  .arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--cream); display: grid; place-items: center; cursor: pointer; }
+  .arrow:hover { border-color: var(--coral); }
+  .arrow:focus-visible, .dots button:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+  .arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .dots { display: flex; gap: 6px; }
+  .dots button { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 0; background: var(--line); cursor: pointer; transition: background .2s, width .2s; }
+  .dots button.on { background: var(--coral); width: 22px; border-radius: 999px; }
+
+  .tap { position: fixed; z-index: 9; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(241,236,228,.28); border: 1.5px solid rgba(241,236,228,.55); pointer-events: none; animation: tap .55s ease-out forwards; }
+  @keyframes tap { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+  .rec .arrow { visibility: hidden; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track { scroll-behavior: auto; }
+    .card, .card *, .card::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="kicker">CSS tip · one product card</div>
+    <h1>Same product card. <em>Six vibes.</em></h1>
+    <p class="sub">Swipe through. Tap the card. The trick is on top.</p>
+  </header>
+
+  <section class="track" id="track" aria-label="Six card styles"></section>
+
+  <div class="controls">
+    <button class="arrow" id="prev" type="button" aria-label="Previous style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="dots" id="dots"></div>
+    <button class="arrow" id="next" type="button" aria-label="Next style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</main>
+
+<script>
+  var VIBES = [
+    { cls: "v-tilt",   name: "Tilt",           code: "perspective + rotateY()", tip: "Tilt follows the pointer. A soft highlight slides with it." },
+    { cls: "v-quick",  name: "Quick add",      code: "translateY(130%) → 0",    tip: "The button waits below the photo until you touch it." },
+    { cls: "v-spot",   name: "Spotlight",      code: "radial-gradient + --mx",  tip: "A glow follows you, shown only in a 1px padding." },
+    { cls: "v-flip",   name: "Flip",           code: "backface-visibility",     tip: "Two faces back to back, one rotateY(180deg)." },
+    { cls: "v-heart",  name: "Save",           code: "fill + scale() keyframe", tip: "Fill the outline, then pop it. A ring does the rest." },
+    { cls: "v-reveal", name: "Colour reveal",  code: "clip-path: circle()",     tip: "A colour copy grows over the greyscale one." }
+  ];
+  var HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.700 3.700 4.500 7 4.500c2 0 3.400 1.100 5 3 1.600-1.900 3-3 5-3 3.300 0 5.400 3.200 4.200 6.600-1.700 4.800-9.200 9.400-9.200 9.400z"/></svg>';
+
+  function cardHTML(cls) {
+    var media =
+      '<div class="media"><img class="base" src="rose-crystal.jpg" alt="Rose gold crystal slingback heels held by hand">' +
+      (cls === "v-reveal" ? '<img class="top" src="rose-crystal.jpg" alt="">' : "") +
+      '<button class="heart" type="button" aria-label="Save to favourites">' + HEART + '</button>' +
+      '<div class="quick"><span>Add to cart</span></div>' +
+      '<div class="saved">Saved</div></div>';
+    var info = '<div class="info"><div><h3>Rose Gold Crystal Slingback</h3><p>Slingbacks · EU 36–41</p></div><span class="price">₦95,000</span></div>';
+    if (cls === "v-flip") {
+      return '<article class="card" tabindex="0" aria-label="Rose Gold Crystal Slingback, 95,000 naira">' +
+        '<div class="face front">' + media + info + '</div>' +
+        '<div class="face back"><div><h4>Pick your size</h4><p>Rose gold · Slingbacks</p></div>' +
+        '<div class="sizes"><span>36</span><span>37</span><span class="on">38</span><span>39</span><span>40</span><span>41</span></div>' +
+        '<div class="go-btn">Add to cart · ₦95,000</div></div></article>';
+    }
+    return '<article class="card" tabindex="0" aria-label="Rose Gold Crystal Slingback, 95,000 naira">' + media + info + "</article>";
+  }
+
+  var track = document.getElementById("track"), dotsEl = document.getElementById("dots");
+  VIBES.forEach(function (v, i) {
+    var s = document.createElement("div");
+    s.className = "slide " + v.cls;
+    s.innerHTML =
+      '<div class="label"><b>0' + (i + 1) + "</b>" + v.name + "<code>" + v.code + "</code></div>" +
+      '<div class="stage">' + cardHTML(v.cls) + "</div>" +
+      '<div class="tip">' + v.tip + "</div>";
+    track.appendChild(s);
+    var d = document.createElement("button");
+    d.type = "button"; d.setAttribute("aria-label", "Go to style " + (i + 1));
+    d.addEventListener("click", function () { go(i); });
+    dotsEl.appendChild(d);
+  });
+
+  var dots = Array.prototype.slice.call(dotsEl.children), index = 0;
+  function go(i) {
+    index = Math.max(0, Math.min(VIBES.length - 1, i));
+    track.children[index].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    mark();
+  }
+  function mark() { dots.forEach(function (d, k) { d.classList.toggle("on", k === index); }); }
+  track.addEventListener("scroll", function () {
+    var i = Math.round(track.scrollLeft / track.clientWidth);
+    if (i !== index) { index = i; mark(); }
+  });
+  document.getElementById("prev").addEventListener("click", function () { go(index - 1); });
+  document.getElementById("next").addEventListener("click", function () { go(index + 1); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") go(index - 1);
+    if (e.key === "ArrowRight") go(index + 1);
+  });
+  mark();
+
+  function tap(x, y) {
+    var t = document.createElement("div"); t.className = "tap";
+    t.style.left = x + "px"; t.style.top = y + "px";
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 600);
+  }
+  function fire(card, ms) {
+    if (card.classList.contains("go")) return;
+    card.classList.add("go");
+    setTimeout(function () { card.classList.remove("go"); }, ms);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".card"), function (card) {
+    var slide = card.closest(".slide");
+    var ms = slide.classList.contains("v-flip") ? 2600 : slide.classList.contains("v-reveal") ? 2600 : 2000;
+    card.addEventListener("click", function (e) {
+      tap(e.clientX, e.clientY);
+      var r = card.getBoundingClientRect();
+      card.style.setProperty("--cx", ((e.clientX - r.left) / r.width * 100) + "%");
+      card.style.setProperty("--cy", ((e.clientY - r.top) / r.height * 100) + "%");
+      fire(card, ms);
+    });
+    card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(card, ms); } });
+    card.addEventListener("pointermove", function (e) {
+      var r = card.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (slide.classList.contains("v-tilt") && !card.classList.contains("go")) {
+        card.style.setProperty("--ry", ((x / r.width - .5) * 22) + "deg");
+        card.style.setProperty("--rx", ((.5 - y / r.height) * 18) + "deg");
+        card.style.setProperty("--gx", (x / r.width * 100) + "%");
+        card.style.setProperty("--gy", (y / r.height * 100) + "%");
+      }
+      if (slide.classList.contains("v-spot") && !card.classList.contains("go")) {
+        card.style.setProperty("--mx", x + "px"); card.style.setProperty("--my", y + "px");
+      }
+    });
+    card.addEventListener("pointerleave", function () {
+      card.style.removeProperty("--rx"); card.style.removeProperty("--ry");
+    });
+  });
+  if (location.search.indexOf("rec") > -1) document.body.classList.add("rec");
+</script>
+</body>
+</html>
