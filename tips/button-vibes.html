@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Same button, six vibes</title>
+<meta name="claude:search" content="An interactive CSS lesson on one portrait screen. It shows the same Add to Cart button styled six ways: liquid glass, neon, bounce, wipe, morph and burst. Tap a button to see its animation and read the CSS trick printed beneath it. Made to be screen-recorded for short-form video, in the style of a 'same component, different vibes' design tip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Layout idea: one tall column, six stacked rows (label, button, tip), sized to fit a phone screen for recording. */
+  :root {
+    --ink: #150f1f;
+    --panel: #1f1730;
+    --line: #3a2d52;
+    --cream: #fff3e6;
+    --muted: #a99bc4;
+    --coral: #ff5d73;
+    --pink: #ff4fa3;
+    --mint: #2dd4a7;
+    --sun: #ffd166;
+    --display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+    --body: "Figtree", system-ui, sans-serif;
+    --mono: "DM Mono", ui-monospace, Menlo, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--ink);
+    color: var(--cream);
+    font-family: var(--body);
+    -webkit-tap-highlight-color: transparent;
+    padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
+    background-image:
+      radial-gradient(520px 300px at 85% -5%, rgba(255,93,115,.22), transparent 70%),
+      radial-gradient(520px 340px at -10% 105%, rgba(124,92,255,.22), transparent 70%);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+  header { display: flex; flex-direction: column; gap: 8px; }
+  .kicker { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--coral); }
+  h1 { font: 800 30px/1.02 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+  h1 em { font-style: normal; color: var(--coral); }
+  .sub { font-size: 14px; color: var(--muted); }
+
+  .rows { display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; flex-direction: column; gap: 6px; }
+  .label { display: flex; align-items: baseline; gap: 8px; font: 500 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .label b { color: var(--cream); font-weight: 500; }
+  .tip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; color: var(--muted); line-height: 1.3; }
+  .tip code { font: 500 12px/1 var(--mono); color: var(--sun); background: rgba(255,209,102,.1); border: 1px solid rgba(255,209,102,.25); padding: 4px 7px; border-radius: 6px; white-space: nowrap; }
+
+  .stage { display: flex; justify-content: center; align-items: center; border-radius: 22px; padding: 0; position: relative; }
+  .stage.glass { padding: 12px; background: var(--panel); overflow: hidden; }
+  .stage.glass::before, .stage.glass::after { content: ""; position: absolute; border-radius: 50%; filter: blur(2px); animation: drift 6s ease-in-out infinite alternate; }
+  .stage.glass::before { width: 90px; height: 90px; background: linear-gradient(135deg, var(--coral), #ff9a5c); left: 18%; top: -10px; }
+  .stage.glass::after { width: 110px; height: 110px; background: linear-gradient(135deg, #7c5cff, var(--pink)); right: 12%; bottom: -30px; animation-delay: -3s; }
+  @keyframes drift { to { transform: translateX(46px) translateY(6px); } }
+
+  /* ---- Shared button. Same markup for all six; only the class changes. ---- */
+  .btn {
+    position: relative; z-index: 1;
+    width: 100%; height: 50px; border: 0; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font: 700 16px/1 var(--body); color: #fff; cursor: pointer;
+    overflow: hidden; touch-action: manipulation;
+  }
+  .btn:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+  .btn .ic { width: 20px; height: 20px; flex: none; display: block; position: relative; z-index: 2; }
+  .btn .lab { position: relative; z-index: 2; height: 20px; overflow: hidden; display: block; }
+  .btn .lab span { display: block; height: 20px; line-height: 20px; transition: transform .45s cubic-bezier(.7,0,.2,1); }
+  .btn.go .lab span { transform: translateY(-100%); }
+  .btn .chk, .btn .ring { display: none; }
+
+  /* 1 Liquid glass */
+  .glass .btn {
+    background: linear-gradient(135deg, rgba(255,255,255,.30), rgba(255,255,255,.06));
+    backdrop-filter: blur(14px) saturate(1.7);
+    -webkit-backdrop-filter: blur(14px) saturate(1.7);
+    border: 1px solid rgba(255,255,255,.38);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -8px 16px rgba(255,255,255,.05), 0 10px 28px rgba(0,0,0,.35);
+    transition: transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .glass .btn:active { transform: scale(.97); }
+  .glass .btn::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -50%; width: 36%; transform: skewX(-22deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); }
+  .glass .btn.go::after { animation: shine .9s ease-out; }
+  @keyframes shine { from { left: -50%; } to { left: 130%; } }
+
+  /* 2 Neon */
+  .neon .btn {
+    background: rgba(255,79,163,.04); color: #ffd6ec; border: 1.5px solid var(--pink);
+    text-shadow: 0 0 8px rgba(255,79,163,.9);
+    box-shadow: 0 0 0 1px rgba(255,79,163,.2), 0 0 10px var(--pink), 0 0 30px rgba(255,79,163,.55), inset 0 0 14px rgba(255,79,163,.35);
+    overflow: visible;
+  }
+  .neon .btn.go { animation: flicker 1.5s steps(1, end) forwards, neonfill 1.5s ease forwards; }
+  @keyframes flicker { 0% { opacity: 1; } 8% { opacity: .35; } 14% { opacity: 1; } 22% { opacity: .5; } 30% { opacity: 1; } 100% { opacity: 1; } }
+  @keyframes neonfill {
+    0%, 28% { background: rgba(255,79,163,.04); }
+    45%, 80% { background: rgba(255,79,163,.4); box-shadow: 0 0 0 1px rgba(255,79,163,.3), 0 0 16px var(--pink), 0 0 50px rgba(255,79,163,.85), inset 0 0 22px rgba(255,79,163,.6); }
+    100% { background: rgba(255,79,163,.04); }
+  }
+
+  /* 3 Bounce */
+  .bounce .btn {
+    background: var(--coral); box-shadow: 0 6px 0 #b93049, 0 14px 24px rgba(0,0,0,.35);
+    margin-bottom: 6px; overflow: visible;
+    transition: transform .5s cubic-bezier(.34,1.56,.64,1), box-shadow .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  .bounce .btn:active { transform: translateY(5px) scale(.97); box-shadow: 0 1px 0 #b93049, 0 6px 12px rgba(0,0,0,.35); }
+  .bounce .btn.go { animation: squash .9s cubic-bezier(.34,1.56,.64,1); }
+  .bounce .btn.go .ic { animation: hop .9s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes squash { 0% { transform: scale(1,1); } 18% { transform: scale(1.1,.82); } 42% { transform: scale(.92,1.14); } 66% { transform: scale(1.03,.97); } 100% { transform: scale(1,1); } }
+  @keyframes hop { 0% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-16px) rotate(-18deg); } 70% { transform: translateY(2px) rotate(8deg); } 100% { transform: translateY(0) rotate(0); } }
+
+  /* 4 Wipe */
+  .wipe .btn { background: var(--panel); border: 1px solid #5b4478; transition: transform .2s ease; }
+  .wipe .btn:active { transform: scale(.98); }
+  .wipe .btn::before { content: ""; position: absolute; inset: 0; background: var(--cream); transform: scaleX(0); transform-origin: left; }
+  .wipe .btn.go::before { animation: wipe 1.5s cubic-bezier(.7,0,.2,1); }
+  .wipe .btn.go { animation: wipetext 1.5s linear; }
+  @keyframes wipe {
+    0% { transform: scaleX(0); transform-origin: left; }
+    38% { transform: scaleX(1); transform-origin: left; }
+    39% { transform: scaleX(1); transform-origin: right; }
+    100% { transform: scaleX(0); transform-origin: right; }
+  }
+  @keyframes wipetext { 0%, 12% { color: #fff; } 30%, 70% { color: #2a1d38; } 90%, 100% { color: #fff; } }
+
+  /* 5 Morph */
+  .morph .btn { background: linear-gradient(135deg, #1fc9a0, #2d8cf0); box-shadow: 0 10px 26px rgba(45,140,240,.35); }
+  .morph .btn.go { animation: morph 1.8s cubic-bezier(.7,0,.2,1); }
+  .morph .btn.go .lab, .morph .btn.go .ic { animation: fadeout 1.8s linear; }
+  .morph .ring { display: block; position: absolute; width: 26px; height: 26px; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; opacity: 0; }
+  .morph .chk { display: block; position: absolute; width: 28px; height: 28px; opacity: 0; }
+  .morph .chk path { stroke-dasharray: 26; stroke-dashoffset: 26; }
+  .morph .btn.go .ring { animation: spin 1.8s linear; }
+  .morph .btn.go .chk { animation: show 1.8s linear; }
+  .morph .btn.go .chk path { animation: draw 1.8s ease; }
+  @keyframes morph { 0% { width: 100%; } 18%, 82% { width: 50px; } 100% { width: 100%; } }
+  @keyframes fadeout { 0%, 6% { opacity: 1; } 12%, 88% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes spin { 0%, 14% { opacity: 0; transform: rotate(0); } 18% { opacity: 1; } 50% { opacity: 1; transform: rotate(540deg); } 52%, 100% { opacity: 0; transform: rotate(560deg); } }
+  @keyframes show { 0%, 50% { opacity: 0; } 52%, 80% { opacity: 1; } 84%, 100% { opacity: 0; } }
+  @keyframes draw { 0%, 50% { stroke-dashoffset: 26; } 66%, 100% { stroke-dashoffset: 0; } }
+
+  /* 6 Burst */
+  .burst .btn { background: var(--sun); color: #2a1d38; box-shadow: 0 10px 26px rgba(255,209,102,.28); overflow: visible; transition: transform .25s ease; }
+  .burst .btn:active { transform: scale(.95); }
+  .burst .btn.go { animation: pulse .5s ease-out; }
+  .burst .dots { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 3; pointer-events: none; }
+  .burst .dots i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); opacity: 0; }
+  .burst .btn.go .dots i { animation: fly .7s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes pulse { 0% { transform: scale(1); } 30% { transform: scale(.94); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  @keyframes fly { 0% { opacity: 1; transform: rotate(var(--a)) translateX(24px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(.2); } }
+
+  .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 2px; }
+  .play { height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--cream); font: 700 14px/1 var(--body); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .play:hover { border-color: var(--coral); }
+  .play:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+  .play[disabled] { opacity: .5; cursor: default; }
+  .foot { font: 500 11px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: right; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage.glass::before, .stage.glass::after { animation: none; }
+    .btn, .btn::before, .btn::after, .btn *, .dots i { animation-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="kicker">CSS tip · one button</div>
+    <h1>Same Add to Cart button. <em>Six vibes.</em></h1>
+    <p class="sub">Tap each one. The trick is under it.</p>
+  </header>
+
+  <section class="rows" id="rows" aria-label="Six button styles"></section>
+
+  <div class="actions">
+    <button class="play" id="play" type="button">▶ Play all</button>
+    <div class="foot">Save it for your<br>next product page</div>
+  </div>
+</main>
+
+<script>
+  var ROWS = [
+    { cls: "glass",  name: "Liquid glass", code: "backdrop-filter: blur(14px)", tip: "Blurs what sits behind the button." },
+    { cls: "neon",   name: "Neon",         code: "box-shadow ×3",                tip: "Tight glow, wide glow, inner glow." },
+    { cls: "bounce", name: "Bounce",       code: "cubic-bezier(.34,1.56,.64,1)", tip: "A value above 1 overshoots, so it springs." },
+    { cls: "wipe",   name: "Wipe",         code: "transform-origin",             tip: "Scale in from the left, out to the right." },
+    { cls: "morph",  name: "Morph",        code: "width: 100% → 56px",           tip: "Shrink to a circle. Radius stays 999px." },
+    { cls: "burst",  name: "Burst",        code: "--a: 30deg",                   tip: "One keyframe, each dot gets its own angle." }
+  ];
+  var DOT_COLORS = ["#ff5d73", "#ff4fa3", "#fff3e6", "#2dd4a7", "#7c5cff"];
+  var CART = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.6l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.6a1.6 1.6 0 0 0 1.6-1.2L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>';
+  var CHECK = '<svg class="chk" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  function buttonHTML(cls) {
+    var dots = "";
+    if (cls === "burst") {
+      dots = '<span class="dots" aria-hidden="true">';
+      for (var i = 0; i < 12; i++) {
+        dots += '<i style="--a:' + (i * 30) + 'deg;--d:' + (62 + (i % 3) * 14) + 'px;--c:' + DOT_COLORS[i % DOT_COLORS.length] + '"></i>';
+      }
+      dots += "</span>";
+    }
+    return '<button class="btn" type="button" aria-label="Add to cart">' + CART +
+      '<span class="lab"><span>Add to cart</span><span>Added</span></span>' +
+      '<span class="ring" aria-hidden="true"></span>' + CHECK + dots + "</button>";
+  }
+
+  var host = document.getElementById("rows");
+  ROWS.forEach(function (r, i) {
+    var el = document.createElement("div");
+    el.className = "row";
+    el.innerHTML =
+      '<div class="label"><b>0' + (i + 1) + '</b>' + r.name + "</div>" +
+      '<div class="stage ' + r.cls + '">' + buttonHTML(r.cls) + "</div>" +
+      '<div class="tip"><code>' + r.code + "</code><span>" + r.tip + "</span></div>";
+    host.appendChild(el);
+  });
+
+  var DURATION = 1900;
+  function fire(btn) {
+    if (btn.classList.contains("go")) return;
+    btn.classList.add("go");
+    setTimeout(function () { btn.classList.remove("go"); }, DURATION);
+  }
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".btn"));
+  buttons.forEach(function (b) { b.addEventListener("click", function () { fire(b); }); });
+
+  var play = document.getElementById("play");
+  play.addEventListener("click", function () {
+    play.disabled = true;
+    buttons.forEach(function (b, i) { setTimeout(function () { fire(b); }, i * 1000); });
+    setTimeout(function () { play.disabled = false; }, buttons.length * 1000 + DURATION);
+  });
+</script>
+</body>
+</html>
